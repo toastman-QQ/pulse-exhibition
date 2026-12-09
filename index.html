@@ -560,6 +560,39 @@
         return { x: (px - tf.ox) / tf.scale, y: (py - tf.oy) / tf.scale };
       }
 
+      // Smooth 2D value noise returning [0, 1] to match Processing noise()
+      function pNoise2D(x, y) {
+        const xi = Math.floor(x), yi = Math.floor(y);
+        const xf = x - xi, yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf);
+        const v = yf * yf * (3 - 2 * yf);
+        function hash(ix, iy) {
+          const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
+          return n - Math.floor(n);
+        }
+        const a = hash(xi, yi), b = hash(xi + 1, yi);
+        const c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+        return lerp(lerp(a, b, u), lerp(c, d, u), v);
+      }
+
+      // Exact port of Processing drawStar(x, y, radius1, radius2, npoints)
+      function drawProcessingStar(ctx, x, y, radius1, radius2, npoints) {
+        const angle = TWO_PI / npoints;
+        const halfAngle = angle * 0.5;
+        ctx.beginPath();
+        let first = true;
+        for (let a = 0; a < TWO_PI - 0.0001; a += angle) {
+          const sx1 = x + Math.cos(a) * radius2;
+          const sy1 = y + Math.sin(a) * radius2;
+          if (first) { ctx.moveTo(sx1, sy1); first = false; }
+          else ctx.lineTo(sx1, sy1);
+          const sx2 = x + Math.cos(a + halfAngle) * radius1;
+          const sy2 = y + Math.sin(a + halfAngle) * radius1;
+          ctx.lineTo(sx2, sy2);
+        }
+        ctx.closePath();
+      }
+
       /* ---------------------------------------------------
          2. FILTERS & 16 ARTWORKS DATASET (SCHEME A)
          --------------------------------------------------- */
@@ -584,29 +617,13 @@
           mediaSrc: './assets/videos/01_infinite_geometry.mp4',
           codeSrc: './assets/code/01_infinite_geometry.pde',
           pdeFilename: '01_infinite_geometry.pde',
-          tech: 'Hilbert Curve / State Machine / HSB',
+          tech: 'Hilbert Curve / 8-State Machine / HSB',
           tags: ['空間填充曲線', '狀態機', '包浩斯色彩', '遞迴結構'],
-          interactHint: '互動提示：畫面依 8 階段狀態機自動循環演化（生長 → 擴充 → 淡白 → 黑線覆蓋）；點擊畫布可立即重新開始。',
+          interactHint: '互動提示：畫面依 8 階段狀態機自動循環演化（逐階生長 → 滿階擴充 → 淡白 → 0.92 黑線留白 → 吞噬歸零）；點擊畫布可重新啟動。',
           fullStatement: '以數學家希爾伯特提出的空間填充曲線為核心，透過狀態機控制 1 階至高階的遞迴演化過程。\n\n線條從極簡的單一折線開始逐階倍增，在 HSB 漸層色相中擴張填滿整個平面，再逐步淡化為白並由高密度黑線重新覆寫歸零，象徵秩序、滿溢與重生的無盡幾何循環。'
         },
         {
           id: 'PF-02',
-          title: '冬季的節奏',
-          author: '張怡東 × 黃宥淳 ‧ 機電 × 音樂',
-          deptIds: ['mechatronics', 'music'],
-          deptLabel: '機電 × 音樂',
-          accentColor: '#38bdf8',
-          mediaType: 'video',
-          mediaSrc: './assets/videos/02_winter_rhythm.mp4',
-          codeSrc: './assets/code/02_winter_rhythm.pde',
-          pdeFilename: '02_winter_rhythm.pde',
-          tech: 'Collision Physics / Shockwave / Particles',
-          tags: ['動量碰撞', '衝擊波', '雪花粒子', '跨界共創'],
-          interactHint: '互動提示：點擊或拖曳畫布可在指定位置產生發光排斥圓環，擾動飄落雪花與視覺節奏。',
-          fullStatement: '結合機電的剛體碰撞邏輯與音樂的節拍律動，在 40×40 的對角漸層色塊背景之上，排列兩組互撞的色彩方塊。\n\n每次碰撞皆會激發出如音響低頻般的擴散衝擊波，同時牽動畫面中數百顆雪花粒子反彈與閃爍，將冬夜裡清脆而規律的敲擊聲轉化為視覺節奏。'
-        },
-        {
-          id: 'PF-03',
           title: '冬季的秩序',
           author: '張怡東 ‧ 機電系大四',
           deptIds: ['mechatronics'],
@@ -616,10 +633,26 @@
           mediaSrc: './assets/videos/03_winter_order.mp4',
           codeSrc: './assets/code/03_winter_order.pde',
           pdeFilename: '03_winter_order.pde',
-          tech: 'Flow Field / Concentric Geometry / Repulsion',
+          tech: '800×800 / Perlin Flow Field / Concentric Squares',
           tags: ['同心幾何', '粒子流場', '邊界反彈', '互動干擾'],
-          interactHint: '互動提示：按住滑鼠或觸控螢幕並移動，可生成發光力場圓環推開周圍流動的雪白粒子。',
+          interactHint: '互動提示：點擊畫布可發射同色相發光圓環；按住滑鼠並移動可強烈排斥周圍 200px 內的雪白粒子。',
           fullStatement: '以多層同心正方形構成冷峻而穩定的幾何框架，象徵工程世界中的結構與規則；而穿梭其間的雪白粒子流場，則代表自然界中不可預測的隨機擾動。\n\n當觀眾介入並施加外力圓環時，粒子在秩序邊界與外力排斥之間重新尋找平衡。'
+        },
+        {
+          id: 'PF-03',
+          title: '冬季的節奏',
+          author: '張怡東 × 黃宥淳 ‧ 機電 × 音樂',
+          deptIds: ['mechatronics', 'music'],
+          deptLabel: '機電 × 音樂',
+          accentColor: '#38bdf8',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/02_winter_rhythm.mp4',
+          codeSrc: './assets/code/02_winter_rhythm.pde',
+          pdeFilename: '02_winter_rhythm.pde',
+          tech: '800×800 / Newton Cradle Collision / Disco Shockwave',
+          tags: ['動量碰撞', '衝擊波', '雪花粒子', '跨界共創'],
+          interactHint: '互動提示：點擊任一方塊可啟動或停止碰撞動能；點擊空白處會釋放發光圓環，按住可推開周圍雪花。',
+          fullStatement: '結合機電的剛體碰撞邏輯與音樂的節拍律動，在 40×40 的對角漸層色塊背景之上，排列兩組互撞的色彩方塊。\n\n每次碰撞皆會激發出如音響低頻般的擴散衝擊波，同時牽動畫面中數百顆雪花粒子反彈與閃爍，將冬夜裡清脆而規律的敲擊聲轉化為視覺節奏。'
         },
         {
           id: 'PF-04',
@@ -632,9 +665,9 @@
           mediaSrc: './assets/videos/04_star_blazing.mp4',
           codeSrc: './assets/code/04_star_blazing.pde',
           pdeFilename: '04_star_blazing.pde',
-          tech: 'Orbital Kinematics / HSB Trails / Charge System',
+          tech: '1000×1000 / Orbital Star Rings / 5-Click Charge',
           tags: ['星爆特效', '蓄力機制', '公轉自轉', '迷幻光譜'],
-          interactHint: '互動提示：點擊畫布可立即召喚高速墜落的巨型五芒星並累積能量（滿 5 次觸發三層超巨型星環爆破）。',
+          interactHint: '互動提示：點擊畫布任意位置召喚 45 度墜落巨型五芒星；累積點擊 5 次將觸發三層超巨型星環爆破！',
           fullStatement: '致敬經典彈幕與星光視覺特效，利用 HSB 全彩循環與高速飛散的背景粒子營造星際穿梭感。\n\n五芒星以 45 度角墜落並在衝擊瞬間綻放公轉星環，累積五次能量蓄力後更會釋放三層超巨型星環，呈現高頻脈衝爆發的視覺張力。'
         },
         {
@@ -648,9 +681,9 @@
           mediaSrc: './assets/images/05_city_gaps.png',
           codeSrc: './assets/code/05_city_gaps.pde',
           pdeFilename: '05_city_gaps.pde',
-          tech: 'Bauhaus Geometry / Urban Landscape / Composition',
+          tech: '600×600 / Bauhaus Geometry / Static Composition',
           tags: ['包浩斯構成', '都市懸日', '空間切片', '幾何節奏'],
-          interactHint: '互動提示：點擊畫布可重新生成不同比例的都市高樓建築群與懸日落點；移動滑鼠可微調日照高度。',
+          interactHint: '互動提示：忠實還原 600×600 靜態包浩斯幾何構成（7 根垂直長條、半透明圓形懸日、同心圓框與 4 道彩線）。',
           fullStatement: '以地理空間的視角觀察高密度都市，運用包浩斯風格的垂直幾何長條、色塊與線條勾勒出層層疊疊的建築天際線。\n\n在剛硬規律的大樓縫隙之間，夾著一輪緩緩升降的橘紅「懸日」，在理性網格與自然光影的交界處捕捉城市短暫而溫柔的呼吸。'
         },
         {
@@ -664,9 +697,9 @@
           mediaSrc: './assets/videos/06_vortex.mp4',
           codeSrc: './assets/code/06_vortex.pde',
           pdeFilename: '06_vortex.pde',
-          tech: 'Op-Art / Polar Coordinates / Interactive Distortion',
+          tech: '600×600 / Op-Art 18×48 Dot Matrix / Dual Mode',
           tags: ['歐普藝術', '渦旋流場', '極座標', '互動變形'],
-          interactHint: '互動提示：移動滑鼠可攪動並扭曲漩渦波形；按住滑鼠加速旋轉；點擊可切換不同流動型態。',
+          interactHint: '互動提示：移動滑鼠攪動扭曲波形（MOVE: DISTORT）；按住加速旋轉（HOLD: SPEED UP）；點擊切換模式（CLICK: CHANGE MODE）。',
           fullStatement: '靈感源自大氣環流、洋流渦旋與歐普藝術的視覺錯覺。透過極座標與正弦波疊加，建構出不斷向內收斂又向外擴張的動態螺旋場。\n\n觀眾的游標位置即成為攪動流體的外力核心，展現自然環境中能量流動與空間形變的動態美感。'
         },
         {
@@ -680,9 +713,9 @@
           mediaSrc: './assets/videos/07_mental_image.mp4',
           codeSrc: './assets/code/07_mental_image.pde',
           pdeFilename: '07_mental_image.pde',
-          tech: 'Multi-State Visualizer / Noise / Emotional Core',
+          tech: '600×600 / HSB Wavy Grid / 3 Overload States',
           tags: ['情緒狀態機', '過度思考', '扭曲張力', '精神意識'],
-          interactHint: '互動提示：點擊畫布可在 Overthinking / Distortion / Mental Chaos 三種意識狀態間切換；移動滑鼠影響核心偏移。',
+          interactHint: '互動提示：左右移動滑鼠控制混亂程度（MOVE: DISTORT）；按住加速（HOLD: CHAOS）；點擊切換 Overthinking / Distortion / Mental Chaos。',
           fullStatement: '將不可見的內在精神意識與情緒波動具象化為三個階段的動態核心：從繁複交織的「Overthinking（過度思考）」、產生撕裂波紋的「Distortion（扭曲）」到高頻震盪的「Mental Chaos（思緒混亂）」，讓觀眾在互動中直視情緒頻率的劇烈轉換。'
         },
         {
@@ -836,19 +869,22 @@
          --------------------------------------------------- */
       function createArtworkEngine(id, isThumb) {
         let frame = 0;
-        let pointerX = 0.5, pointerY = 0.5, pointerDown = false;
 
-        // ---- PF-01: Hilbert Curve State Machine ----
+        // ---- PF-01: 無盡幾何 (Exact 8-state Hilbert Curve machine) ----
         if (id === 'PF-01') {
-          const maxOrder = isThumb ? 5 : 6;
-          let order = 1, state = 0, stateFrame = 0, pts = [];
+          const maxOrder = isThumb ? 5 : 7;
+          let order = 1, state = 0, pauseTimer = 0, counter = 0;
+          let pathHue = 0, maxOrderStartHue = 0, fadeAlpha = 0, expandWeight = 0;
+          const curveCache = new Map();
+
           function hilbertPoint(idx, ord) {
             const base = [[0, 0], [0, 1], [1, 1], [1, 0]];
             let p = base[idx & 3].slice();
+            let cur = idx;
             for (let j = 1; j < ord; j++) {
-              idx >>>= 2;
+              cur >>>= 2;
               const len = 1 << j;
-              const q = idx & 3;
+              const q = cur & 3;
               if (q === 0) { const t = p[0]; p[0] = p[1]; p[1] = t; }
               else if (q === 1) { p[1] += len; }
               else if (q === 2) { p[0] += len; p[1] += len; }
@@ -856,72 +892,121 @@
             }
             return p;
           }
-          function buildOrder(ord) {
+
+          function getCurve(ord) {
+            if (curveCache.has(ord)) return curveCache.get(ord);
             const n = 1 << ord;
             const total = n * n;
-            const cell = 800 / n;
-            pts = new Array(total);
+            const len = 800 / n;
+            const arr = new Float32Array(total * 2);
             for (let i = 0; i < total; i++) {
               const p = hilbertPoint(i, ord);
-              pts[i] = [(p[0] + 0.5) * cell, (p[1] + 0.5) * cell];
+              arr[i * 2] = p[0] * len + len * 0.5;
+              arr[i * 2 + 1] = p[1] * len + len * 0.5;
             }
+            curveCache.set(ord, arr);
+            return arr;
           }
-          buildOrder(order);
+
+          function reset() {
+            order = 1; state = 0; pauseTimer = 0; counter = 0;
+            pathHue = 0; maxOrderStartHue = 0; fadeAlpha = 0;
+            expandWeight = (800 / 2) * 0.4;
+          }
+          reset();
 
           return {
-            reset() { order = 1; state = 0; stateFrame = 0; buildOrder(1); },
-            onPointerDown() { this.reset(); },
+            reset,
+            onPointerDown() { reset(); },
             update() {
-              stateFrame++;
-              if (state === 0 && stateFrame > 36) {
-                if (order < maxOrder) { order++; buildOrder(order); stateFrame = 0; }
-                else { state = 1; stateFrame = 0; }
-              } else if (state === 1 && stateFrame > 70) { state = 2; stateFrame = 0; }
-              else if (state === 2 && stateFrame > 60) { state = 3; stateFrame = 0; }
-              else if (state === 3 && stateFrame > 75) { this.reset(); }
+              frame++;
+              const n = 1 << order;
+              const totalPoints = n * n;
+              const cell = 800 / n;
+
+              if (state === 0) {
+                if (order === maxOrder && counter === 0) maxOrderStartHue = pathHue;
+                let spd = 1;
+                if (order === 1) spd = (frame % 15 === 0) ? 1 : 0;
+                else if (order === 2) spd = (frame % 4 === 0) ? 1 : 0;
+                else if (order === 3) spd = 1;
+                else if (order === 4) spd = 4;
+                else if (order === 5) spd = 16;
+                else if (order === 6) spd = 64;
+                else spd = 256;
+
+                for (let i = 0; i < spd; i++) {
+                  if (counter < totalPoints - 1) {
+                    counter++;
+                    pathHue = (pathHue + 0.1) % 360;
+                  } else {
+                    if (order < maxOrder) { state = 1; pauseTimer = 30; }
+                    else { state = 2; pauseTimer = 35; expandWeight = cell * 0.4; }
+                    break;
+                  }
+                }
+              } else if (state === 1) {
+                if (--pauseTimer <= 0) { order++; counter = 0; state = 0; }
+              } else if (state === 2) {
+                if (--pauseTimer <= 0) state = 3;
+              } else if (state === 3) {
+                expandWeight += cell * 0.08;
+                if (expandWeight >= cell + 1.5) { state = 4; fadeAlpha = 0; }
+              } else if (state === 4) {
+                fadeAlpha += 2.5;
+                if (fadeAlpha >= 100) { state = 5; counter = 0; expandWeight = cell * 0.92; }
+              } else if (state === 5) {
+                const bSpd = isThumb ? 40 : 220;
+                counter = Math.min(totalPoints - 1, counter + bSpd);
+                if (counter >= totalPoints - 1) state = 6;
+              } else if (state === 6) {
+                expandWeight += cell * 0.08;
+                if (expandWeight >= cell + 1.5) { state = 7; pauseTimer = 45; }
+              } else if (state === 7) {
+                if (--pauseTimer <= 0) reset();
+              }
             },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#070910';
-              ctx.fillRect(0, 0, w, h);
               const tf = getFitTransform(w, h, 800, 800);
+              const pts = getCurve(order);
+              const n = 1 << order;
+              const totalPoints = n * n;
+              const cell = 800 / n;
+
+              ctx.fillStyle = (state === 5 || state === 6) ? '#ffffff' : '#000000';
+              ctx.fillRect(0, 0, w, h);
+
               ctx.save();
               ctx.translate(tf.ox, tf.oy);
               ctx.scale(tf.scale, tf.scale);
-
-              const cell = 800 / (1 << order);
-              const prog = state === 0 ? constrain(stateFrame / 28, 0, 1) : 1;
-              const drawCount = Math.max(2, Math.floor(pts.length * prog));
-              const expandT = state === 1 ? smoothStep(0, 70, stateFrame) : (state > 1 ? 1 : 0);
-              const fadeWhiteT = state === 2 ? smoothStep(0, 60, stateFrame) : (state > 2 ? 1 : 0);
-              const blackT = state === 3 ? smoothStep(0, 75, stateFrame) : 0;
-
               ctx.lineCap = 'square';
               ctx.lineJoin = 'miter';
-              ctx.lineWidth = lerp(Math.max(2, cell * 0.24), cell * 0.94, expandT);
 
-              const step = Math.max(1, Math.floor(drawCount / (isThumb ? 320 : 1200)));
-              for (let i = 0; i < drawCount - step; i += step) {
-                const ratio = i / pts.length;
-                ctx.beginPath();
-                ctx.moveTo(pts[i][0], pts[i][1]);
-                for (let k = 1; k <= step && i + k < drawCount; k++) {
-                  ctx.lineTo(pts[i + k][0], pts[i + k][1]);
+              if (state <= 4) {
+                const maxIdx = state === 0 ? counter : totalPoints - 1;
+                const lw = (state === 3 || state === 4) ? expandWeight : cell * 0.4;
+                ctx.lineWidth = lw;
+                const startHue = state >= 2 ? maxOrderStartHue : ((pathHue - maxIdx * 0.1) % 360 + 360) % 360;
+                const batch = Math.max(1, Math.ceil(maxIdx / (isThumb ? 28 : 96)));
+                for (let i = 0; i < maxIdx; i += batch) {
+                  const end = Math.min(maxIdx, i + batch);
+                  ctx.strokeStyle = hsbToCss((startHue + i * 0.1) % 360, 80, 100, 1);
+                  ctx.beginPath();
+                  ctx.moveTo(pts[i * 2], pts[i * 2 + 1]);
+                  for (let k = i + 1; k <= end; k++) ctx.lineTo(pts[k * 2], pts[k * 2 + 1]);
+                  ctx.stroke();
                 }
-                const sat = lerp(85, 0, fadeWhiteT);
-                const bri = lerp(95, 100, fadeWhiteT);
-                ctx.strokeStyle = hsbToCss((ratio * 320 + frame * 0.6) % 360, sat, bri, 1);
-                ctx.stroke();
-              }
-
-              if (state === 3) {
-                const blackCount = Math.floor(pts.length * blackT);
-                ctx.strokeStyle = '#070910';
-                ctx.lineWidth = cell * 0.96;
-                ctx.beginPath();
-                for (let i = 0; i < blackCount; i++) {
-                  if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
-                  else ctx.lineTo(pts[i][0], pts[i][1]);
+                if (state === 4) {
+                  ctx.fillStyle = `rgba(255,255,255,${constrain(fadeAlpha / 100, 0, 1)})`;
+                  ctx.fillRect(0, 0, 800, 800);
                 }
+              } else if (state === 5 || state === 6) {
+                const maxIdx = state === 5 ? counter : totalPoints - 1;
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = expandWeight;
+                ctx.beginPath();
+                ctx.moveTo(pts[0], pts[1]);
+                for (let k = 1; k <= maxIdx; k++) ctx.lineTo(pts[k * 2], pts[k * 2 + 1]);
                 ctx.stroke();
               }
               ctx.restore();
@@ -929,465 +1014,750 @@
           };
         }
 
-        // ---- PF-02: Winter Rhythm ----
+        // ---- PF-02: 冬季的秩序 (Exact port of 03_winter_order.pde) ----
         if (id === 'PF-02') {
-          const snowCount = isThumb ? 140 : 420;
-          const snow = Array.from({ length: snowCount }, () => ({
-            x: Math.random() * 800, y: Math.random() * 800,
-            vx: (Math.random() - 0.5) * 1.4, vy: 1.2 + Math.random() * 2.2,
-            r: 1.5 + Math.random() * 2.5
-          }));
-          let blocks = [], shocks = [], rings = [];
-          function initBlocks() {
-            blocks = [];
-            for (let i = 0; i < 16; i++) {
-              const left = i < 8;
-              blocks.push({
-                x: left ? 90 + i * 32 : 710 - (i - 8) * 32,
-                y: 400 + ((i % 4) - 1.5) * 65,
-                vx: left ? (i === 7 ? 5.2 : 0) : (i === 15 ? -5.2 : 0),
-                hue: left ? 195 + i * 8 : 310 + (i - 8) * 9,
-                size: 26
-              });
-            }
-            shocks = [];
-            rings = [];
+          const N = 800, gridSize = isThumb ? 80 : 40;
+          const pCount = isThumb ? 240 : 1200;
+          let obstacles = [], particles = [], rings = [];
+          let pointerDown = false, mx = 400, my = 400;
+
+          function isColliding(obs, px, py) {
+            const half = obs.size * 0.5;
+            return px > obs.x - half && px < obs.x + half && py > obs.y - half && py < obs.y + half;
           }
-          initBlocks();
+
+          function reset() {
+            frame = 0; obstacles = []; particles = []; rings = [];
+            for (let i = 0; i < 4; i++) {
+              for (let j = 0; j < 4; j++) {
+                obstacles.push({ x: i * 200 + 100, y: j * 200 + 100, size: 60 });
+              }
+            }
+            for (let i = 0; i < pCount; i++) {
+              let px, py, inside;
+              let guard = 0;
+              do {
+                px = Math.random() * N;
+                py = Math.random() * N;
+                inside = false;
+                for (const obs of obstacles) {
+                  if (isColliding(obs, px, py)) { inside = true; break; }
+                }
+                guard++;
+              } while (inside && guard < 10);
+              particles.push({ x: px, y: py, vx: 0, vy: 0 });
+            }
+          }
+          reset();
 
           return {
-            reset() { initBlocks(); },
+            reset,
             onPointerDown(px, py, w, h) {
-              const p = toVirtualPoint(px, py, w, h, 800, 800);
-              rings.push({ x: p.x, y: p.y, r: 10, maxR: 170, hue: (frame * 5) % 360 });
+              pointerDown = true;
+              const p = toVirtualPoint(px, py, w, h, N, N);
+              mx = p.x; my = p.y;
+              const timeOffset = frame * 2;
+              const targetHue = ((mx * 0.2 + my * 0.2 - timeOffset) % 360 + 360) % 360;
+              rings.push({ x: mx, y: my, radius: 0, alpha: 100, hue: targetHue });
             },
+            onPointerMove(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, N, N);
+              mx = p.x; my = p.y;
+            },
+            onPointerUp() { pointerDown = false; },
             update() {
               frame++;
-              for (const b of blocks) {
-                b.x += b.vx;
-                if (b.x < 40 || b.x > 760) {
-                  b.vx *= -1;
-                  b.x = constrain(b.x, 40, 760);
-                  shocks.push({ x: b.x, y: b.y, r: 8, alpha: 0.7, hue: b.hue });
+              for (const p of particles) {
+                const dx = mx - p.x, dy = my - p.y;
+                const d = Math.hypot(dx, dy);
+                p.vx += pNoise2D(p.x * 0.01, p.y * 0.01) * 0.005 - 0.0005;
+                p.vy += pNoise2D(p.x * 0.01 + 100, p.y * 0.01) * 0.005 - 0.0005;
+
+                if (pointerDown && d < 200) {
+                  p.vx -= dx * 0.01;
+                  p.vy -= dy * 0.01;
                 }
-              }
-              for (let i = 0; i < blocks.length; i++) {
-                for (let j = i + 1; j < blocks.length; j++) {
-                  const a = blocks[i], b = blocks[j];
-                  if (Math.abs(a.y - b.y) < 30 && Math.abs(a.x - b.x) < a.size) {
-                    const tmp = a.vx; a.vx = b.vx; b.vx = tmp;
-                    if (a.x < b.x) { a.x -= 2; b.x += 2; } else { a.x += 2; b.x -= 2; }
-                    shocks.push({ x: (a.x + b.x) * 0.5, y: a.y, r: 10, alpha: 0.85, hue: (a.hue + b.hue) * 0.5 });
+
+                let stuck = false;
+                for (const obs of obstacles) {
+                  if (isColliding(obs, p.x, p.y)) {
+                    p.x += (p.x > obs.x) ? 3 : -3;
+                    p.y += (p.y > obs.y) ? 3 : -3;
+                    stuck = true;
+                    break;
                   }
                 }
+                if (!stuck) {
+                  const nx = p.x + p.vx, ny = p.y + p.vy;
+                  let collided = false;
+                  for (const obs of obstacles) {
+                    if (isColliding(obs, nx, ny)) { collided = true; break; }
+                  }
+                  if (collided) { p.vx *= -0.5; p.vy *= -0.5; }
+                  else { p.x = nx; p.y = ny; }
+                }
+
+                p.vx *= 0.98; p.vy *= 0.98;
+                if (p.x < 0) p.x = N; if (p.x > N) p.x = 0;
+                if (p.y < 0) p.y = N; if (p.y > N) p.y = 0;
               }
-              for (let i = shocks.length - 1; i >= 0; i--) {
-                shocks[i].r += 7; shocks[i].alpha -= 0.025;
-                if (shocks[i].alpha <= 0) shocks.splice(i, 1);
-              }
+
               for (let i = rings.length - 1; i >= 0; i--) {
-                rings[i].r += 6;
-                if (rings[i].r > rings[i].maxR) rings.splice(i, 1);
-              }
-              for (const s of snow) {
-                s.x += s.vx + Math.sin(frame * 0.02 + s.y * 0.01) * 0.4;
-                s.y += s.vy;
-                for (const rg of rings) {
-                  const dx = s.x - rg.x, dy = s.y - rg.y;
-                  const d = Math.hypot(dx, dy);
-                  if (Math.abs(d - rg.r) < 26 && d > 1) {
-                    s.x += (dx / d) * 6; s.y += (dy / d) * 6;
-                  }
-                }
-                if (s.y > 810) { s.y = -10; s.x = Math.random() * 800; }
-                if (s.x < 0) s.x = 800; if (s.x > 800) s.x = 0;
+                rings[i].radius += 13;
+                rings[i].alpha -= 1.5;
+                if (rings[i].alpha <= 0) rings.splice(i, 1);
               }
             },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#070b14';
+              ctx.fillStyle = '#05060b';
               ctx.fillRect(0, 0, w, h);
-              const tf = getFitTransform(w, h, 800, 800);
+              const tf = getFitTransform(w, h, N, N);
               ctx.save();
               ctx.translate(tf.ox, tf.oy);
               ctx.scale(tf.scale, tf.scale);
 
-              const grid = isThumb ? 12 : 20;
-              const cell = 800 / grid;
-              for (let r = 0; r < grid; r++) {
-                for (let c = 0; c < grid; c++) {
-                  const pulse = shocks.length > 0 ? 12 : 0;
-                  const hue = (205 + (r + c) * 4 + frame * 0.35 + pulse) % 360;
-                  ctx.fillStyle = hsbToCss(hue, 55, 16 + ((r + c) % 3) * 3, 1);
-                  ctx.fillRect(c * cell, r * cell, cell + 0.5, cell + 0.5);
+              const timeOffset = frame * 0.5;
+              for (let x = 0; x < N; x += gridSize) {
+                for (let y = 0; y < N; y += gridSize) {
+                  const hueVal = ((x * 0.2 + y * 0.2 - timeOffset) % 360 + 360) % 360;
+                  ctx.fillStyle = hsbToCss(hueVal, 60, 20, 1);
+                  ctx.fillRect(x, y, gridSize + 0.5, gridSize + 0.5);
                 }
               }
 
-              for (const sh of shocks) {
-                ctx.beginPath();
-                ctx.arc(sh.x, sh.y, sh.r, 0, TWO_PI);
-                ctx.strokeStyle = hsbToCss(sh.hue, 75, 100, sh.alpha);
-                ctx.lineWidth = 3;
-                ctx.stroke();
+              // 15 concentric squares per obstacle (white outer -> bright matching hue center)
+              const steps = isThumb ? 7 : 15;
+              for (const obs of obstacles) {
+                const targetHue = ((obs.x * 0.2 + obs.y * 0.2 - timeOffset) % 360 + 360) % 360;
+                for (let i = 0; i < steps; i++) {
+                  const ratio = i / (steps - 1);
+                  const curSize = lerp(obs.size, 0, ratio);
+                  if (curSize <= 0.5) continue;
+                  ctx.fillStyle = hsbToCss(targetHue, lerp(0, 60, ratio), lerp(100, 80, ratio), 1);
+                  ctx.fillRect(obs.x - curSize * 0.5, obs.y - curSize * 0.5, curSize, curSize);
+                }
               }
 
-              for (const rg of rings) {
-                const a = 1 - rg.r / rg.maxR;
+              ctx.fillStyle = 'rgba(255,255,255,0.8)';
+              for (const p of particles) {
                 ctx.beginPath();
-                ctx.arc(rg.x, rg.y, rg.r, 0, TWO_PI);
-                ctx.strokeStyle = hsbToCss(rg.hue, 80, 100, a);
-                ctx.lineWidth = 4;
-                ctx.stroke();
-              }
-
-              for (const b of blocks) {
-                ctx.fillStyle = hsbToCss(b.hue, 75, 95, 0.95);
-                ctx.fillRect(b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
-              }
-
-              ctx.fillStyle = 'rgba(240,248,255,0.85)';
-              for (const s of snow) {
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, TWO_PI);
+                ctx.arc(p.x, p.y, 1.5, 0, TWO_PI);
                 ctx.fill();
+              }
+
+              ctx.lineWidth = 4;
+              for (const r of rings) {
+                ctx.strokeStyle = hsbToCss(r.hue, 60, 90, r.alpha / 100);
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.radius * 0.5, 0, TWO_PI);
+                ctx.stroke();
               }
               ctx.restore();
             }
           };
         }
 
-        // ---- PF-03: Winter Order ----
+        // ---- PF-03: 冬季的節奏 (Exact port of 02_winter_rhythm.pde) ----
         if (id === 'PF-03') {
-          const count = isThumb ? 160 : 480;
-          const parts = Array.from({ length: count }, () => ({
-            x: Math.random() * 800, y: Math.random() * 800,
-            vx: 1.5 + Math.random() * 1.5, vy: 0.6 + Math.random() * 1.2,
-            r: 1.5 + Math.random() * 2.2
-          }));
-          let mx = 400, my = 400, hold = false;
+          const N = 800, gridSize = isThumb ? 80 : 40;
+          const pCount = isThumb ? 240 : 1200;
+          let obstacles = [], particles = [], rings = [], shockwaves = [];
+          let pointerDown = false, mx = 400, my = 400;
+
+          function isColliding(obs, px, py) {
+            const half = obs.size * 0.5;
+            return px > obs.x - half && px < obs.x + half && py > obs.y - half && py < obs.y + half;
+          }
+
+          function changeColorWithinTheme(obs) {
+            obs.hueVal = (obs.baseHue + (Math.random() * 100 - 50) + 360) % 360;
+          }
+
+          function reset() {
+            frame = 0; obstacles = []; particles = []; rings = []; shockwaves = [];
+            const rowHues = [];
+            const startingHue = Math.random() * 360;
+            for (let j = 0; j < 4; j++) {
+              rowHues[j] = (startingHue + j * 90 + (Math.random() * 30 - 15) + 360) % 360;
+            }
+            for (let i = 0; i < 4; i++) {
+              for (let j = 0; j < 4; j++) {
+                // Start 2 blocks moving so the rhythm is immediately visible
+                const autoMove = (i === 0 && j === 0) || (i === 3 && j === 2);
+                obstacles.push({
+                  x: i * 200 + 100, y: j * 200 + 100, size: 60,
+                  vx: autoMove ? (i === 0 ? 4 : -4) : 0,
+                  isMoving: autoMove,
+                  baseHue: rowHues[j],
+                  hueVal: rowHues[j]
+                });
+              }
+            }
+            for (let i = 0; i < pCount; i++) {
+              let px, py, inside, guard = 0;
+              do {
+                px = Math.random() * N;
+                py = Math.random() * N;
+                inside = false;
+                for (const obs of obstacles) {
+                  if (isColliding(obs, px, py)) { inside = true; break; }
+                }
+                guard++;
+              } while (inside && guard < 10);
+              particles.push({ x: px, y: py, vx: 0, vy: 0 });
+            }
+          }
+          reset();
 
           return {
-            reset() {
-              parts.forEach(p => { p.x = Math.random() * 800; p.y = Math.random() * 800; });
+            reset,
+            onPointerDown(px, py, w, h) {
+              pointerDown = true;
+              const p = toVirtualPoint(px, py, w, h, N, N);
+              mx = p.x; my = p.y;
+              for (const obs of obstacles) {
+                if (isColliding(obs, mx, my)) {
+                  if (obs.isMoving) { obs.isMoving = false; obs.vx = 0; }
+                  else { obs.isMoving = true; obs.vx = Math.random() > 0.5 ? 4 : -4; }
+                  break;
+                }
+              }
+              const timeOffset = frame * 2;
+              const targetHue = ((mx * 0.2 + my * 0.2 - timeOffset) % 360 + 360) % 360;
+              rings.push({ x: mx, y: my, radius: 0, alpha: 100, hue: targetHue });
             },
-            onPointerDown(px, py, w, h) { hold = true; const p = toVirtualPoint(px, py, w, h, 800, 800); mx = p.x; my = p.y; },
-            onPointerMove(px, py, w, h) { const p = toVirtualPoint(px, py, w, h, 800, 800); mx = p.x; my = p.y; },
-            onPointerUp() { hold = false; },
+            onPointerMove(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, N, N);
+              mx = p.x; my = p.y;
+            },
+            onPointerUp() { pointerDown = false; },
             update() {
               frame++;
-              for (const p of parts) {
-                const ang = Math.sin(p.x * 0.008 + frame * 0.012) * Math.cos(p.y * 0.008) * 1.2;
-                p.vx = lerp(p.vx, Math.cos(ang) * 2.2 + 0.8, 0.05);
-                p.vy = lerp(p.vy, Math.sin(ang) * 2.2 + 0.6, 0.05);
-                if (hold) {
-                  const dx = p.x - mx, dy = p.y - my;
-                  const d = Math.hypot(dx, dy);
-                  if (d < 130 && d > 1) {
-                    p.vx += (dx / d) * 3.5;
-                    p.vy += (dy / d) * 3.5;
+              for (let i = 0; i < obstacles.length; i++) {
+                const obs = obstacles[i];
+                if (!obs.isMoving) continue;
+                obs.x += obs.vx;
+
+                if (obs.x - obs.size * 0.5 < 0) {
+                  obs.x = obs.size * 0.5; obs.vx *= -1;
+                  changeColorWithinTheme(obs);
+                  shockwaves.push({ x: obs.x, y: obs.y, radius: 0, alpha: 100, thickness: 60 });
+                } else if (obs.x + obs.size * 0.5 > N) {
+                  obs.x = N - obs.size * 0.5; obs.vx *= -1;
+                  changeColorWithinTheme(obs);
+                  shockwaves.push({ x: obs.x, y: obs.y, radius: 0, alpha: 100, thickness: 60 });
+                }
+
+                for (let j = 0; j < obstacles.length; j++) {
+                  if (i === j) continue;
+                  const other = obstacles[j];
+                  if (Math.abs(obs.x - other.x) < obs.size && Math.abs(obs.y - other.y) < obs.size) {
+                    const tmp = obs.vx; obs.vx = other.vx; other.vx = tmp;
+                    obs.isMoving = obs.vx !== 0;
+                    other.isMoving = other.vx !== 0;
+                    changeColorWithinTheme(obs);
+                    changeColorWithinTheme(other);
+                    shockwaves.push({ x: (obs.x + other.x) * 0.5, y: (obs.y + other.y) * 0.5, radius: 0, alpha: 100, thickness: 60 });
+                    const overlap = obs.size - Math.abs(obs.x - other.x);
+                    if (obs.x < other.x) { obs.x -= overlap * 0.5; other.x += overlap * 0.5; }
+                    else { obs.x += overlap * 0.5; other.x -= overlap * 0.5; }
                   }
                 }
-                p.x += p.vx; p.y += p.vy;
-                if (p.x > 805) p.x = -5; if (p.x < -5) p.x = 805;
-                if (p.y > 805) p.y = -5; if (p.y < -5) p.y = 805;
+              }
+
+              for (const p of particles) {
+                const dx = mx - p.x, dy = my - p.y;
+                const d = Math.hypot(dx, dy);
+                p.vx += (Math.random() * 0.2 - 0.1);
+                p.vy += 0.05;
+                if (pointerDown && d < 200) {
+                  p.vx -= dx * 0.01;
+                  p.vy -= dy * 0.01;
+                }
+                let stuck = false;
+                for (const obs of obstacles) {
+                  if (isColliding(obs, p.x, p.y)) {
+                    p.x += (p.x > obs.x) ? 3 : -3;
+                    p.y += (p.y > obs.y) ? 3 : -3;
+                    stuck = true;
+                    break;
+                  }
+                }
+                if (!stuck) {
+                  const nx = p.x + p.vx, ny = p.y + p.vy;
+                  let collided = false;
+                  for (const obs of obstacles) {
+                    if (isColliding(obs, nx, ny)) { collided = true; break; }
+                  }
+                  if (collided) { p.vx *= -0.5; p.vy *= -0.5; }
+                  else { p.x = nx; p.y = ny; }
+                }
+                p.vx *= 0.95; p.vy *= 0.95;
+                if (p.x < 0) p.x = N; if (p.x > N) p.x = 0;
+                if (p.y < 0) p.y = N; if (p.y > N) p.y = 0;
+              }
+
+              for (let i = rings.length - 1; i >= 0; i--) {
+                rings[i].radius += 13; rings[i].alpha -= 1.5;
+                if (rings[i].alpha <= 0) rings.splice(i, 1);
+              }
+              for (let i = shockwaves.length - 1; i >= 0; i--) {
+                shockwaves[i].radius += 15; shockwaves[i].alpha -= 4;
+                if (shockwaves[i].alpha <= 0) shockwaves.splice(i, 1);
               }
             },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#08101c';
+              ctx.fillStyle = '#05060b';
               ctx.fillRect(0, 0, w, h);
-              const tf = getFitTransform(w, h, 800, 800);
+              const tf = getFitTransform(w, h, N, N);
               ctx.save();
               ctx.translate(tf.ox, tf.oy);
               ctx.scale(tf.scale, tf.scale);
 
-              for (let k = 8; k >= 1; k--) {
-                const s = k * 84;
-                const hue = (195 + k * 9 + frame * 0.25) % 360;
-                ctx.strokeStyle = hsbToCss(hue, 55, 65, 0.45);
-                ctx.lineWidth = 2.5;
-                ctx.strokeRect(400 - s / 2, 400 - s / 2, s, s);
+              const timeOffset = frame * 0.5;
+              for (let x = 0; x < N; x += gridSize) {
+                for (let y = 0; y < N; y += gridSize) {
+                  const hueVal = ((x * 0.2 + y * 0.2 - timeOffset) % 360 + 360) % 360;
+                  let baseBri = 20, baseSat = 60;
+                  for (const wave of shockwaves) {
+                    const d = Math.hypot(x + gridSize * 0.5 - wave.x, y + gridSize * 0.5 - wave.y);
+                    const diff = Math.abs(d - wave.radius);
+                    if (diff < wave.thickness) {
+                      const boost = (1 - diff / wave.thickness) * (wave.alpha / 100);
+                      baseBri += boost * 80;
+                      baseSat -= boost * 5;
+                    }
+                  }
+                  ctx.fillStyle = hsbToCss(hueVal, Math.max(0, baseSat), Math.min(100, baseBri), 1);
+                  ctx.fillRect(x, y, gridSize + 0.5, gridSize + 0.5);
+                }
               }
 
-              if (hold) {
-                const hue = (195 + frame * 0.8) % 360;
+              for (const obs of obstacles) {
+                ctx.fillStyle = hsbToCss(obs.hueVal, 80, 100, 1);
+                ctx.fillRect(obs.x - obs.size * 0.5, obs.y - obs.size * 0.5, obs.size, obs.size);
+              }
+
+              ctx.fillStyle = 'rgba(255,255,255,0.8)';
+              for (const p of particles) {
                 ctx.beginPath();
-                ctx.arc(mx, my, 95 + Math.sin(frame * 0.2) * 8, 0, TWO_PI);
-                ctx.strokeStyle = hsbToCss(hue, 75, 100, 0.85);
+                ctx.arc(p.x, p.y, 1.5, 0, TWO_PI);
+                ctx.fill();
+              }
+
+              ctx.lineWidth = 4;
+              for (const r of rings) {
+                ctx.strokeStyle = hsbToCss(r.hue, 60, 90, r.alpha / 100);
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.radius * 0.5, 0, TWO_PI);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-04: Star Blazing (Exact port of 04_star_blazing.pde) ----
+        if (id === 'PF-04') {
+          const N = 1000;
+          let globalHue = 0, clickCount = 0;
+          let bgRects = [], giantStars = [], starParticles = [];
+
+          function spawnGiantStar(tx, ty, superGiant) {
+            const speed = superGiant ? 5 : 8;
+            const innerR = superGiant ? 80 : 40;
+            const outerR = superGiant ? 200 : 100;
+            const spawnAngle = -Math.PI / 4;
+            const dist = N * 1.2;
+            const x = tx + dist * Math.cos(spawnAngle);
+            const y = ty + dist * Math.sin(spawnAngle);
+            const d = Math.hypot(tx - x, ty - y);
+            giantStars.push({
+              x, y, targetX: tx, targetY: ty,
+              vx: ((tx - x) / d) * speed,
+              vy: ((ty - y) / d) * speed,
+              angle: 0, rotSpeed: 0.05, speed,
+              isSuperGiant: superGiant, innerR, outerR
+            });
+          }
+
+          function explodeStars(x, y, numRings) {
+            for (let ring = 1; ring <= numRings; ring++) {
+              const numStars = ring * 6;
+              const expandSpeed = ring * 3;
+              const orbitSpeed = (ring % 2 === 0 ? 0.02 : -0.02) * (4 - ring);
+              for (let i = 0; i < numStars; i++) {
+                starParticles.push({
+                  cx: x, cy: y, radius: 0,
+                  orbitAngle: (TWO_PI / numStars) * i,
+                  expandSpeed, orbitSpeed,
+                  selfAngle: 0, selfRotSpeed: Math.random() * 0.4 - 0.2,
+                  alpha: 100
+                });
+              }
+            }
+          }
+
+          function reset() {
+            frame = 0; globalHue = 0; clickCount = 0;
+            bgRects = []; giantStars = []; starParticles = [];
+            spawnGiantStar(500, 500, false);
+          }
+          reset();
+
+          return {
+            reset,
+            onPointerDown(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, N, N);
+              clickCount++;
+              if (clickCount >= 5) {
+                spawnGiantStar(constrain(p.x, 40, N - 40), constrain(p.y, 40, N - 40), true);
+                clickCount = 0;
+              } else {
+                spawnGiantStar(constrain(p.x, 40, N - 40), constrain(p.y, 40, N - 40), false);
+              }
+            },
+            update() {
+              frame++;
+              globalHue = (globalHue + 1) % 360;
+              if (frame % 3 === 0) {
+                const vx = (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 5);
+                bgRects.push({
+                  x: N * 0.5, y: Math.random() * N,
+                  w: 20 + Math.random() * 60, h: 100 + Math.random() * 400, vx
+                });
+              }
+              if (isThumb && frame % 120 === 0) {
+                spawnGiantStar(260 + Math.random() * 480, 260 + Math.random() * 480, frame % 360 === 0);
+              }
+              for (let i = bgRects.length - 1; i >= 0; i--) {
+                const r = bgRects[i];
+                r.x += r.vx;
+                if (r.x < -r.w || r.x > N + r.w) bgRects.splice(i, 1);
+              }
+              for (let i = giantStars.length - 1; i >= 0; i--) {
+                const gs = giantStars[i];
+                gs.x += gs.vx; gs.y += gs.vy; gs.angle -= gs.rotSpeed;
+                if (Math.hypot(gs.targetX - gs.x, gs.targetY - gs.y) < gs.speed) {
+                  explodeStars(gs.targetX, gs.targetY, gs.isSuperGiant ? 3 : 1);
+                  giantStars.splice(i, 1);
+                }
+              }
+              for (let i = starParticles.length - 1; i >= 0; i--) {
+                const sp = starParticles[i];
+                sp.radius += sp.expandSpeed;
+                sp.orbitAngle += sp.orbitSpeed;
+                sp.selfAngle += sp.selfRotSpeed;
+                sp.alpha -= 1.2;
+                if (sp.alpha <= 0) starParticles.splice(i, 1);
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = hsbToCss(globalHue, 60, 20, 1);
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, N, N);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              ctx.fillStyle = hsbToCss(globalHue, 80, 90, 0.4);
+              for (const r of bgRects) {
+                ctx.fillRect(r.x - r.w * 0.5, r.y - r.h * 0.5, r.w, r.h);
+              }
+
+              for (const sp of starParticles) {
+                const x = sp.cx + Math.cos(sp.orbitAngle) * sp.radius;
+                const y = sp.cy + Math.sin(sp.orbitAngle) * sp.radius;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(sp.selfAngle);
+                ctx.fillStyle = `rgba(255,255,255,${constrain(sp.alpha / 100, 0, 1)})`;
+                drawProcessingStar(ctx, 0, 0, 10, 25, 5);
+                ctx.fill();
+                ctx.restore();
+              }
+
+              for (const gs of giantStars) {
+                ctx.save();
+                ctx.translate(gs.x, gs.y);
+                ctx.rotate(gs.angle);
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#000000';
                 ctx.lineWidth = 3;
+                drawProcessingStar(ctx, 0, 0, gs.innerR, gs.outerR, 5);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              if (!isThumb) {
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.font = '600 20px "JetBrains Mono", monospace';
+                ctx.fillText(`SUPER CHARGE: ${clickCount} / 5`, 28, 44);
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-05: 城市縫隙 (100% Exact port of 05_city_gaps.pde) ----
+        if (id === 'PF-05') {
+          return {
+            reset() {},
+            update() {},
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#0a0c12';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 600, 600);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              // background(240, 235, 220)
+              ctx.fillStyle = 'rgb(240,235,220)';
+              ctx.fillRect(0, 0, 600, 600);
+
+              // drawBars()
+              [
+                ['rgb(190,55,45)', 40, 150, 35, 300],
+                ['rgb(40,85,145)', 100, 70, 55, 420],
+                ['rgb(225,175,55)', 190, 190, 30, 270],
+                ['rgb(35,35,35)', 260, 40, 45, 400],
+                ['rgb(190,55,45)', 350, 120, 60, 350],
+                ['rgb(40,85,145)', 460, 180, 35, 280],
+                ['rgb(225,175,55)', 530, 80, 30, 390]
+              ].forEach(([c, x, y, rw, rh]) => {
+                ctx.fillStyle = c;
+                ctx.fillRect(x, y, rw, rh);
+              });
+
+              // drawShapes()
+              [
+                ['rgba(225,175,55,' + (210 / 255) + ')', 170, 250, 85],
+                ['rgba(190,55,45,' + (190 / 255) + ')', 260, 300, 75],
+                ['rgba(40,85,145,' + (180 / 255) + ')', 340, 260, 65]
+              ].forEach(([c, cx, cy, r]) => {
+                ctx.fillStyle = c;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, TWO_PI);
+                ctx.fill();
+              });
+              ctx.fillStyle = `rgba(35,35,35,${190 / 255})`;
+              ctx.fillRect(80, 450, 180, 45);
+              ctx.fillStyle = `rgba(190,55,45,${180 / 255})`;
+              ctx.fillRect(300, 500, 200, 35);
+
+              // drawCircles()
+              ctx.strokeStyle = 'rgb(35,35,35)'; ctx.lineWidth = 5;
+              ctx.beginPath(); ctx.arc(450, 120, 50, 0, TWO_PI); ctx.stroke();
+              ctx.strokeStyle = 'rgb(190,55,45)'; ctx.lineWidth = 10;
+              ctx.beginPath(); ctx.arc(450, 120, 32.5, 0, TWO_PI); ctx.stroke();
+              ctx.strokeStyle = 'rgb(225,175,55)'; ctx.lineWidth = 7;
+              ctx.beginPath(); ctx.arc(130, 520, 45, 0, TWO_PI); ctx.stroke();
+              ctx.fillStyle = 'rgb(40,85,145)';
+              ctx.beginPath(); ctx.arc(520, 350, 17.5, 0, TWO_PI); ctx.fill();
+
+              // drawLines()
+              ctx.lineWidth = 4;
+              [
+                ['rgb(35,35,35)', 0, 100, 600, 500],
+                ['rgb(190,55,45)', 0, 400, 600, 150],
+                ['rgb(40,85,145)', 50, 550, 500, 50],
+                ['rgb(225,175,55)', 250, 0, 550, 600]
+              ].forEach(([c, x1, y1, x2, y2]) => {
+                ctx.strokeStyle = c;
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+              });
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-06: 渦動 (100% Exact port of 06_vortex.pde) ----
+        if (id === 'PF-06') {
+          let angle = 0, pulse = 0, mode = 0;
+          let pointerDown = false, mx = -999, my = -999;
+
+          return {
+            reset() { angle = 0; pulse = 0; mode = 0; mx = -999; my = -999; },
+            onPointerDown(px, py, w, h) {
+              pointerDown = true;
+              mode = 1 - mode;
+              const p = toVirtualPoint(px, py, w, h, 600, 600);
+              mx = p.x - 300; my = p.y - 300;
+            },
+            onPointerMove(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, 600, 600);
+              mx = p.x - 300; my = p.y - 300;
+            },
+            onPointerUp() { pointerDown = false; },
+            update() {
+              angle += pointerDown ? 0.04 : 0.008;
+              pulse += 0.04;
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 600, 600);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              ctx.save();
+              ctx.translate(300, 300);
+              ctx.rotate(angle);
+
+              const rings = isThumb ? 12 : 18;
+              const count = isThumb ? 30 : 48;
+              for (let r = 0; r < rings; r++) {
+                const radius = 20 + r * 21;
+                const dotR = (14 + Math.sin(pulse + r * 0.4) * 5) * 0.5;
+                for (let i = 0; i < count; i++) {
+                  const a = (TWO_PI / count) * i;
+                  const distortion = Math.sin(a * 6 + pulse + r * 0.3) * 12;
+                  let x = Math.cos(a) * (radius + distortion);
+                  let y = Math.sin(a) * (radius + distortion);
+
+                  const mouseDist = Math.hypot(x - mx, y - my);
+                  if (mouseDist < 180) {
+                    const force = (1 - mouseDist / 180) * 35;
+                    x += Math.cos(a) * force;
+                    y += Math.sin(a) * force;
+                  }
+                  if (mode === 1) {
+                    x += Math.sin(a * 8 + pulse) * 20;
+                    y += Math.cos(a * 8 + pulse) * 20;
+                  }
+                  ctx.fillStyle = (r + i) % 2 === 0 ? '#ffffff' : '#000000';
+                  ctx.beginPath();
+                  ctx.arc(x, y, dotR, 0, TWO_PI);
+                  ctx.fill();
+                }
+              }
+
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath(); ctx.arc(0, 0, 15, 0, TWO_PI); ctx.fill();
+              ctx.fillStyle = '#000000';
+              ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, TWO_PI); ctx.fill();
+              ctx.restore();
+
+              if (!isThumb) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '15px "JetBrains Mono", monospace';
+                ctx.fillText('MOVE : DISTORT', 20, 30);
+                ctx.fillText('HOLD : SPEED UP', 20, 55);
+                ctx.fillText('CLICK : CHANGE MODE', 20, 80);
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-07: 心象 (100% Exact port of 07_mental_image.pde) ----
+        if (id === 'PF-07') {
+          let t = 0, chaos = 45, mode = 0;
+          let pointerDown = false, mouseX = 300;
+
+          return {
+            reset() { t = 0; chaos = 45; mode = 0; mouseX = 300; },
+            onPointerDown(px, py, w, h) {
+              pointerDown = true;
+              mode = (mode + 1) % 3;
+              const p = toVirtualPoint(px, py, w, h, 600, 600);
+              mouseX = constrain(p.x, 0, 600);
+            },
+            onPointerMove(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, 600, 600);
+              mouseX = constrain(p.x, 0, 600);
+            },
+            onPointerUp() { pointerDown = false; },
+            update() {
+              const target = lerp(10, 100, mouseX / 600);
+              chaos = lerp(chaos, target, 0.04);
+              t += pointerDown ? 0.09 : 0.025;
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = hsbToCss(275, 85, 15, 1);
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 600, 600);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              // Clip to 600x600 Processing viewport
+              ctx.beginPath();
+              ctx.rect(0, 0, 600, 600);
+              ctx.clip();
+
+              ctx.save();
+              ctx.translate(300, 300);
+
+              const lines = isThumb ? 12 : 25;
+              const spacing = 25;
+              const jStep = isThumb ? 3 : 1;
+
+              // Vertical wavy HSB lines
+              ctx.lineWidth = 2.5;
+              for (let i = -lines; i <= lines; i++) {
+                const base = i * spacing;
+                const hue = ((i * 18 + t * 40 + 180) % 360 + 360) % 360;
+                ctx.strokeStyle = hsbToCss(hue, 95, 100, 1);
+                ctx.beginPath();
+                let first = true;
+                for (let j = -30; j <= 30; j += jStep) {
+                  const y = j * spacing;
+                  const wave = Math.sin(y * 0.025 + t * 2 + i) * Math.cos(base * 0.025 - t);
+                  const twist = Math.sin(y * 0.045 - t * 3 + i * 0.5);
+                  let x = base + wave * chaos + twist * chaos * 0.4;
+                  if (mode === 1) x += Math.sin(y * 0.07 + t * 4) * 35;
+                  if (mode === 2) x += Math.cos(y * 0.035 + i + t * 5) * 65;
+                  if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+                }
                 ctx.stroke();
               }
 
-              ctx.fillStyle = 'rgba(235,248,255,0.85)';
-              for (const p of parts) {
+              // Horizontal wavy HSB lines
+              ctx.lineWidth = 2;
+              for (let i = -lines; i <= lines; i++) {
+                const base = i * spacing;
+                const hue = ((i * 22 + 60 - t * 50) % 360 + 360) % 360;
+                ctx.strokeStyle = hsbToCss(hue, 100, 100, 1);
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, TWO_PI);
+                let first = true;
+                for (let j = -30; j <= 30; j += jStep) {
+                  const x = j * spacing;
+                  const wave = Math.cos(x * 0.025 - t * 2 + i) * Math.sin(base * 0.025 + t);
+                  const twist = Math.cos(x * 0.05 + t * 3);
+                  let y = base + wave * chaos + twist * chaos * 0.4;
+                  if (mode === 1) y += Math.cos(x * 0.07 + t * 4) * 35;
+                  if (mode === 2) y += Math.sin(x * 0.035 + i - t * 5) * 65;
+                  if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+
+              // 8 pulsing colorful core circles
+              for (let r = 8; r > 0; r--) {
+                const hue = ((r * 42 + t * 60) % 360 + 360) % 360;
+                const size = r * 9 + Math.sin(t * 3 + r) * 8;
+                ctx.fillStyle = hsbToCss(hue, 100, 100, 1);
+                ctx.beginPath();
+                ctx.arc(Math.sin(t + r) * 8, Math.cos(t + r) * 8, Math.max(1, size * 0.5), 0, TWO_PI);
                 ctx.fill();
               }
               ctx.restore();
-            }
-          };
-        }
-
-        // ---- PF-04: Star Blazing ----
-        if (id === 'PF-04') {
-          let charge = 0, meteors = [], bursts = [];
-          function drawStar5(ctx, x, y, r, rot) {
-            ctx.beginPath();
-            for (let i = 0; i < 10; i++) {
-              const a = -HALF_PI + rot + (i * TWO_PI) / 10;
-              const rr = i % 2 === 0 ? r : r * 0.42;
-              if (i === 0) ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-              else ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-            }
-            ctx.closePath();
-            ctx.fill();
-          }
-          function spawnMeteor(tx, ty) {
-            const hue = (frame * 7 + Math.random() * 120) % 360;
-            meteors.push({ x: tx - 260, y: ty - 260, tx, ty, hue, rot: 0, speed: 15 });
-          }
-          spawnMeteor(420, 420);
-
-          return {
-            reset() { charge = 0; meteors = []; bursts = []; spawnMeteor(420, 420); },
-            onPointerDown(px, py, w, h) {
-              const p = toVirtualPoint(px, py, w, h, 800, 800);
-              spawnMeteor(p.x, p.y);
-            },
-            update() {
-              frame++;
-              if (frame % 75 === 0) spawnMeteor(220 + Math.random() * 360, 220 + Math.random() * 360);
-              for (let i = meteors.length - 1; i >= 0; i--) {
-                const m = meteors[i];
-                m.x += m.speed; m.y += m.speed; m.rot += 0.14;
-                if (m.x >= m.tx) {
-                  charge++;
-                  const mega = charge >= 5;
-                  if (mega) charge = 0;
-                  bursts.push({ x: m.tx, y: m.ty, r: 10, maxR: mega ? 340 : 185, hue: m.hue, rot: 0, mega });
-                  meteors.splice(i, 1);
-                }
-              }
-              for (let i = bursts.length - 1; i >= 0; i--) {
-                const b = bursts[i];
-                b.r += b.mega ? 6.5 : 5;
-                b.rot += 0.06;
-                if (b.r > b.maxR) bursts.splice(i, 1);
-              }
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#070512';
-              ctx.fillRect(0, 0, w, h);
-              const tf = getFitTransform(w, h, 800, 800);
-              ctx.save();
-              ctx.translate(tf.ox, tf.oy);
-              ctx.scale(tf.scale, tf.scale);
-
-              // Psychedelic radial streaks
-              for (let i = 0; i < (isThumb ? 18 : 36); i++) {
-                const ang = (i / (isThumb ? 18 : 36)) * TWO_PI + frame * 0.012;
-                const dist = ((frame * 5 + i * 37) % 440);
-                ctx.strokeStyle = hsbToCss((i * 15 + frame * 3) % 360, 80, 90, 0.32);
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(400 + Math.cos(ang) * dist, 400 + Math.sin(ang) * dist);
-                ctx.lineTo(400 + Math.cos(ang) * (dist + 28), 400 + Math.sin(ang) * (dist + 28));
-                ctx.stroke();
-              }
-
-              for (const b of bursts) {
-                const alpha = 1 - b.r / b.maxR;
-                const layers = b.mega ? 3 : 1;
-                for (let l = 0; l < layers; l++) {
-                  const rr = b.r * (1 - l * 0.25);
-                  const n = b.mega ? 12 : 8;
-                  for (let k = 0; k < n; k++) {
-                    const a = b.rot * (l % 2 === 0 ? 1 : -1) + (k * TWO_PI) / n;
-                    ctx.fillStyle = hsbToCss((b.hue + k * 24 + l * 45) % 360, 85, 100, alpha);
-                    drawStar5(ctx, b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr, b.mega ? 18 : 13, a * 2);
-                  }
-                }
-              }
-
-              for (const m of meteors) {
-                ctx.fillStyle = hsbToCss(m.hue, 80, 100, 0.95);
-                drawStar5(ctx, m.x, m.y, 44, m.rot);
-              }
 
               if (!isThumb) {
-                ctx.fillStyle = 'rgba(255,255,255,0.75)';
-                ctx.font = '600 18px "JetBrains Mono", monospace';
-                ctx.fillText(`CHARGE ${charge}/5`, 28, 42);
+                const stateLabels = ['STATE : OVERTHINKING', 'STATE : DISTORTION', 'STATE : MENTAL CHAOS'];
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '16px "JetBrains Mono", monospace';
+                ctx.fillText('OVERLOAD', 20, 30);
+                ctx.fillText('MOVE : DISTORT', 20, 55);
+                ctx.fillText('HOLD : CHAOS', 20, 80);
+                ctx.fillText('CLICK : CHANGE MODE', 20, 105);
+                ctx.fillText(stateLabels[mode], 20, 578);
               }
               ctx.restore();
-            }
-          };
-        }
-
-        // ---- PF-05: City Gaps (Bauhaus Manhattanhenge) ----
-        if (id === 'PF-05') {
-          let seedVal = 2026;
-          let sunYRatio = 0.42;
-          let bars = [];
-          function buildCity() {
-            const rng = makeRng(seedVal);
-            const palette = ['#0f172a', '#1e293b', '#1e3a5f', '#334155', '#e2e8f0', '#f59e0b', '#dc2626', '#2563eb'];
-            bars = [];
-            let x = 0;
-            while (x < 800) {
-              const bw = 22 + Math.floor(rng() * 68);
-              const bh = 220 + rng() * 480;
-              const isGap = x > 320 && x < 460 && rng() < 0.65;
-              bars.push({
-                x, w: bw, h: isGap ? 140 + rng() * 140 : bh,
-                color: palette[Math.floor(rng() * palette.length)],
-                accent: rng() < 0.35
-              });
-              x += bw + 4;
-            }
-          }
-          buildCity();
-
-          return {
-            reset() { seedVal = 2026; sunYRatio = 0.42; buildCity(); },
-            onPointerDown() { seedVal += 37; buildCity(); },
-            onPointerMove(px, py, w, h) { sunYRatio = constrain(py / Math.max(1, h), 0.18, 0.72); },
-            update() { frame++; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#0b101b';
-              ctx.fillRect(0, 0, w, h);
-              const tf = getFitTransform(w, h, 800, 800);
-              ctx.save();
-              ctx.translate(tf.ox, tf.oy);
-              ctx.scale(tf.scale, tf.scale);
-
-              const grad = ctx.createLinearGradient(0, 0, 0, 800);
-              grad.addColorStop(0, '#10203a');
-              grad.addColorStop(0.55, '#c2593f');
-              grad.addColorStop(1, '#f4b860');
-              ctx.fillStyle = grad;
-              ctx.fillRect(0, 0, 800, 800);
-
-              const sunY = sunYRatio * 800 + Math.sin(frame * 0.015) * 8;
-              const sunGlow = ctx.createRadialGradient(400, sunY, 15, 400, sunY, 175);
-              sunGlow.addColorStop(0, 'rgba(255,244,200,0.98)');
-              sunGlow.addColorStop(0.35, 'rgba(255,140,66,0.75)');
-              sunGlow.addColorStop(1, 'rgba(255,140,66,0)');
-              ctx.fillStyle = sunGlow;
-              ctx.beginPath();
-              ctx.arc(400, sunY, 175, 0, TWO_PI);
-              ctx.fill();
-
-              ctx.fillStyle = '#fff3c4';
-              ctx.beginPath();
-              ctx.arc(400, sunY, 64, 0, TWO_PI);
-              ctx.fill();
-
-              for (const b of bars) {
-                ctx.fillStyle = b.color;
-                ctx.fillRect(b.x, 800 - b.h, b.w, b.h);
-                if (b.accent) {
-                  ctx.fillStyle = 'rgba(255,255,255,0.16)';
-                  ctx.fillRect(b.x + 5, 800 - b.h + 18, b.w - 10, 6);
-                  ctx.fillRect(b.x + 5, 800 - b.h + 34, b.w - 10, 6);
-                }
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // ---- PF-06: Vortex (Op-Art Interactive Swirl) ----
-        if (id === 'PF-06') {
-          let mode = 0, mx = 0, my = 0, hold = false, t = 0;
-          return {
-            reset() { mode = 0; t = 0; mx = 0; my = 0; },
-            onPointerDown() { hold = true; mode = (mode + 1) % 3; },
-            onPointerMove(px, py, w, h) {
-              mx = (px / Math.max(1, w) - 0.5) * 2;
-              my = (py / Math.max(1, h) - 0.5) * 2;
-            },
-            onPointerUp() { hold = false; },
-            update() { t += hold ? 0.065 : 0.024; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#06080f';
-              ctx.fillRect(0, 0, w, h);
-              const tf = getFitTransform(w, h, 800, 800);
-              ctx.save();
-              ctx.translate(tf.ox + 400 * tf.scale, tf.oy + 400 * tf.scale);
-              ctx.scale(tf.scale, tf.scale);
-
-              const rings = isThumb ? 18 : 34;
-              const segs = isThumb ? 64 : 110;
-              for (let i = 1; i <= rings; i++) {
-                const baseR = i * (370 / rings);
-                ctx.beginPath();
-                for (let j = 0; j <= segs; j++) {
-                  const a = (j / segs) * TWO_PI;
-                  const twist = mode === 0 ? 5 : (mode === 1 ? 8 : 3);
-                  const wave = Math.sin(a * twist + t * 2.2 - i * 0.28) * (14 + Math.hypot(mx, my) * 18);
-                  const r = baseR + wave;
-                  const x = Math.cos(a + i * 0.06 + mx * 0.4) * r;
-                  const y = Math.sin(a + i * 0.06 + my * 0.4) * r;
-                  if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.closePath();
-                ctx.strokeStyle = hsbToCss((155 + i * 5 + mode * 55) % 360, 65, 95, 0.28 + (i / rings) * 0.58);
-                ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.1;
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // ---- PF-07: Mental Image (3 Consciousness States) ----
-        if (id === 'PF-07') {
-          const labels = ['OVERTHINKING', 'DISTORTION', 'MENTAL CHAOS'];
-          let state = 0, mx = 0, my = 0, t = 0;
-          return {
-            reset() { state = 0; t = 0; },
-            onPointerDown() { state = (state + 1) % 3; },
-            onPointerMove(px, py, w, h) {
-              mx = (px / Math.max(1, w) - 0.5) * 140;
-              my = (py / Math.max(1, h) - 0.5) * 140;
-            },
-            update() { t += state === 2 ? 0.055 : 0.025; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#090910';
-              ctx.fillRect(0, 0, w, h);
-              const tf = getFitTransform(w, h, 800, 800);
-              ctx.save();
-              ctx.translate(tf.ox + (400 + mx * 0.45) * tf.scale, tf.oy + (400 + my * 0.45) * tf.scale);
-              ctx.scale(tf.scale, tf.scale);
-
-              const lines = isThumb ? 16 : 30;
-              for (let i = 0; i < lines; i++) {
-                ctx.beginPath();
-                const baseR = 55 + i * 8.5;
-                for (let j = 0; j <= 96; j++) {
-                  const a = (j / 96) * TWO_PI;
-                  let offset = 0;
-                  if (state === 0) offset = Math.sin(a * 6 + t + i * 0.25) * 18;
-                  else if (state === 1) offset = Math.sin(a * 11 - t * 1.8) * Math.cos(i * 0.4 + t) * 32;
-                  else offset = Math.sin(a * 19 + t * 3.5 + i) * 26 + Math.cos(a * 7 - t * 4) * 22;
-                  const r = baseR + offset;
-                  const x = Math.cos(a) * r;
-                  const y = Math.sin(a) * r;
-                  if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.closePath();
-                const hue = state === 0 ? 175 + i * 2 : (state === 1 ? 280 + i * 2.5 : (345 + i * 3) % 360);
-                ctx.strokeStyle = hsbToCss(hue, 75, 95, 0.45);
-                ctx.lineWidth = 1.6;
-                ctx.stroke();
-              }
-              ctx.restore();
-
-              if (!isThumb) {
-                ctx.fillStyle = 'rgba(255,255,255,0.72)';
-                ctx.font = '600 13px "JetBrains Mono", monospace';
-                ctx.fillText(`STATE // ${labels[state]}`, 20, 30);
-              }
             }
           };
         }
