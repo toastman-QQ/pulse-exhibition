@@ -340,18 +340,14 @@
             完整展區（16 件作品）
           </h2>
           <p class="text-slate-400 text-sm sm:text-base mt-2">
-            點擊任意作品卡片開啟全螢幕展品視窗，依序瀏覽 01. 完整作品影音、02. 原碼轉譯互動畫布與 03. 創作理念與程式碼。
+            點擊任意作品卡片開啟全螢幕展品視窗，依序瀏覽完整作品影音、100% Processing 原碼即時互動轉譯，以及完整創作理念與原始碼。
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            原碼精準轉譯 (7)
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            理念模擬轉譯・待補原碼 (9)
+            全展 16 件完整原碼轉譯 (16 / 16)
           </span>
         </div>
       </div>
@@ -477,6 +473,8 @@
 
       <!-- 3-Tab Sequential Navigation -->
       <div class="flex overflow-x-auto border-b border-white/10 bg-[#080b14] px-4 sm:px-6 gap-1 sm:gap-2 shrink-0">
+      <!-- 3-Tab Navigation (Sequential 01 / 02 / 03) -->
+      <div class="flex overflow-x-auto border-b border-white/10 bg-[#080b14] px-4 sm:px-6 gap-1 sm:gap-2 shrink-0">
         <button data-tab="artwork" class="modal-tab-btn px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer">
           01. 完整作品
         </button>
@@ -491,14 +489,11 @@
       <!-- Modal Body -->
       <div class="flex-1 overflow-y-auto p-4 sm:p-6">
 
-        <!-- TAB 01: 完整作品 (Local ./assets/ Video or Image with Graceful Fallback) -->
+        <!-- TAB 01: 完整作品 (Local ./assets/ Video or Image + Fallback) -->
         <div id="tab-artwork" class="modal-tab-panel space-y-4">
-          <div id="mediaStageContainer" class="relative rounded-xl overflow-hidden border border-white/15 bg-[#040509] w-full min-h-[340px] sm:min-h-[460px] flex items-center justify-center">
-            <!-- Dynamically populated with <video>, <img>, or fallback UI -->
+          <div id="mediaStageContainer" class="relative rounded-xl overflow-hidden border border-white/15 bg-[#05060b] w-full h-[52vh] sm:h-[60vh] min-h-[300px] flex items-center justify-center">
+            <!-- Dynamically populated with <video> or <img> -->
           </div>
-
-          <!-- Hidden local file picker for instant preview fallback -->
-          <input id="localPreviewInput" type="file" accept="video/*,image/*" class="hidden" />
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
@@ -506,76 +501,77 @@
               <div id="metaAuthor" class="text-sm font-medium text-white">--</div>
             </div>
             <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-              <div class="font-mono text-[10px] text-slate-400 uppercase mb-1">Processing 原始檔名</div>
-              <div id="metaPdeFile" class="font-mono text-sm font-medium text-sky-300">--</div>
+              <div class="font-mono text-[10px] text-slate-400 uppercase mb-1">Processing 核心技術</div>
+              <div id="metaTech" class="text-sm font-medium text-sky-300">--</div>
             </div>
             <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
               <div class="font-mono text-[10px] text-slate-400 uppercase mb-1">本地素材路徑</div>
-              <div id="metaAssetPath" class="font-mono text-xs text-slate-300 truncate">--</div>
+              <div id="metaMediaPath" class="font-mono text-xs font-medium text-emerald-300 truncate">--</div>
             </div>
           </div>
         </div>
 
-        <!-- TAB 02: 原碼轉譯 (Interactive HTML5 Canvas) -->
+        <!-- TAB 02: 原碼轉譯 (100% Faithful Interactive Canvas) -->
         <div id="tab-translation" class="modal-tab-panel hidden space-y-4">
-          <div class="relative rounded-xl overflow-hidden border border-white/15 bg-[#040509] w-full h-[54vh] sm:h-[62vh] min-h-[320px] flex items-center justify-center">
+          <div class="relative rounded-xl overflow-hidden border border-white/15 bg-[#05060b] w-full h-[54vh] sm:h-[62vh] min-h-[300px]">
             <canvas id="modalLiveCanvas" class="w-full h-full block cursor-crosshair"></canvas>
 
             <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-              <span class="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[10px] text-emerald-300 flex items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md border border-emerald-400/30 font-mono text-[10px] text-emerald-300 flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                LIVE CANVAS ‧ 60 FPS
+                100% EXACT PDE PORT ‧ 60 FPS
               </span>
             </div>
 
             <div class="absolute top-3 right-3 flex items-center gap-2">
               <button id="resetCanvasBtn" type="button" class="px-3 py-1.5 rounded-lg bg-black/75 hover:bg-black/95 backdrop-blur-md border border-white/20 font-mono text-[11px] text-sky-300 transition-colors cursor-pointer">
-                ↻ 重新啟動作品
+                ↻ 重新播放
               </button>
               <button id="togglePauseCanvasBtn" type="button" class="px-3 py-1.5 rounded-lg bg-black/75 hover:bg-black/95 backdrop-blur-md border border-white/20 font-mono text-[11px] text-slate-200 transition-colors cursor-pointer">
                 ⏸ 暫停
               </button>
             </div>
-          </div>
 
-          <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div id="modalInteractHint" class="text-xs sm:text-sm text-slate-200">
-              互動提示
-            </div>
-            <div id="modalTechNote" class="font-mono text-[11px] text-sky-300 shrink-0">
-              Processing Core
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+              <div id="modalInteractHint" class="px-3 py-1.5 rounded-lg bg-black/75 backdrop-blur-md border border-white/15 text-xs text-slate-200">
+                互動提示
+              </div>
             </div>
           </div>
         </div>
 
         <!-- TAB 03: 創作理念與程式碼 -->
         <div id="tab-concept" class="modal-tab-panel hidden space-y-6">
-          <!-- Top: Complete Verbatim Statement -->
-          <div class="p-5 sm:p-6 rounded-xl bg-white/[0.025] border border-white/10">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="font-mono text-xs text-sky-400 tracking-wider uppercase">01 // 完整創作理念</div>
-              <div id="conceptTags" class="flex flex-wrap gap-1.5"></div>
-            </div>
-            <div id="conceptFullStatement" class="text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-line"></div>
-          </div>
-
-          <!-- Bottom: Scrollable Processing .pde Code Viewer -->
-          <div class="rounded-xl border border-white/15 bg-[#05070e] overflow-hidden">
-            <div class="flex items-center justify-between px-4 py-3 bg-white/[0.04] border-b border-white/10">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="font-mono text-xs text-emerald-300 shrink-0">&lt;/&gt; Processing 原始碼 (.pde)</span>
-                <span id="codeFilenameBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-black/60 border border-white/15 text-slate-300 truncate">sketch.pde</span>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-5">
+              <div class="p-5 rounded-xl bg-white/[0.025] border border-white/10">
+                <div class="font-mono text-xs text-sky-400 tracking-wider uppercase mb-2.5">01 // 官方創作理念</div>
+                <p id="conceptMain" class="text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-line">--</p>
               </div>
-              <button
-                id="copyCodeBtn"
-                type="button"
-                class="px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 font-mono text-xs text-sky-200 transition-all cursor-pointer shrink-0"
-              >
-                一鍵複製程式碼
-              </button>
+              <div class="p-5 rounded-xl bg-white/[0.025] border border-white/10">
+                <div class="font-mono text-xs text-sky-400 tracking-wider uppercase mb-3">02 // Processing 技術標籤</div>
+                <div id="conceptTags" class="flex flex-wrap gap-2"></div>
+              </div>
             </div>
-            <div class="p-4 max-h-[420px] overflow-auto">
-              <pre id="conceptPdeCode" class="font-mono text-xs leading-relaxed text-slate-300 whitespace-pre"></pre>
+
+            <div class="lg:col-span-7">
+              <div class="rounded-xl border border-white/15 bg-[#060911] overflow-hidden">
+                <div class="flex items-center justify-between px-4 py-3 bg-white/[0.03] border-b border-white/10">
+                  <span class="font-mono text-xs text-emerald-300 flex items-center gap-2">
+                    <span>&lt;/&gt;</span> 完整 Processing 原始碼 (.pde)
+                  </span>
+                  <button
+                    id="copyCodeBtn"
+                    type="button"
+                    class="px-3 py-1 rounded-md bg-white/10 hover:bg-sky-500/20 border border-white/15 hover:border-sky-400/40 font-mono text-[11px] text-slate-200 hover:text-sky-200 transition-colors cursor-pointer"
+                  >
+                    複製程式碼
+                  </button>
+                </div>
+                <div class="p-4 max-h-[480px] overflow-auto">
+                  <pre id="conceptPdeCode" class="font-mono text-[11px] leading-relaxed text-slate-300 whitespace-pre"></pre>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -604,15 +600,17 @@
       ];
 
       const ARTWORKS = [
-        // 1. 無盡幾何：包浩斯希爾伯特曲線
+        // 1. 無盡幾何
         {
           id: 'PF-01',
           deptIds: ['mechatronics'],
-          deptLabel: '機電系大四',
           freq: '60.0 Hz',
           accentColor: '#38bdf8',
+          accentGlow: 'rgba(56, 189, 248, 0.28)',
           portType: 'exact',
-          statusLabel: '原碼精準轉譯',
+          statusLabel: '原碼轉譯',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/01_endless_geometry.mp4',
           title: '無盡幾何：包浩斯希爾伯特曲線',
           author: '張怡東（機電系大四）',
           mediaType: 'video',
@@ -788,11 +786,13 @@ void draw() {
         {
           id: 'PF-02',
           deptIds: ['mechatronics', 'music'],
-          deptLabel: '機電 × 音樂',
           freq: '60.0 × 442.0 Hz',
           accentColor: '#fbbf24',
+          accentGlow: 'rgba(251, 191, 36, 0.28)',
           portType: 'exact',
-          statusLabel: '原碼精準轉譯',
+          statusLabel: '原碼轉譯',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/02_winter_rhythm.mp4',
           title: '冬季的節奏',
           author: '張怡東 × 黃宥淳（機電系 × 音樂系）',
           mediaType: 'video',
@@ -959,11 +959,13 @@ class Particle {
         {
           id: 'PF-03',
           deptIds: ['mechatronics'],
-          deptLabel: '機電系大四',
           freq: '60.0 Hz',
           accentColor: '#38bdf8',
+          accentGlow: 'rgba(56, 189, 248, 0.26)',
           portType: 'exact',
-          statusLabel: '原碼精準轉譯',
+          statusLabel: '原碼轉譯',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/03_winter_order.mp4',
           title: '冬季的秩序',
           author: '張怡東（機電系大四）',
           mediaType: 'video',
@@ -1075,11 +1077,13 @@ class Particle {
         {
           id: 'PF-04',
           deptIds: ['mechatronics'],
-          deptLabel: '機電系大四',
           freq: '60.0 Hz',
           accentColor: '#38bdf8',
+          accentGlow: 'rgba(56, 189, 248, 0.30)',
           portType: 'exact',
-          statusLabel: '原碼精準轉譯',
+          statusLabel: '原碼轉譯',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/04_star_blazing.mp4',
           title: 'Star Blazing',
           author: '張怡東（機電系大四）',
           mediaType: 'video',
@@ -1207,17 +1211,17 @@ class StarParticle {
     drawStar(cx + cos(angle) * radius, cy + sin(angle) * radius, 10, 25, selfRot);
   }
 }`
-        },
-
-        // 5. 城市縫隙 (高詩涵 - Image!)
+        // 5. 城市縫隙 (EXACT port of sketch_261117c.pde)
         {
           id: 'PF-05',
           deptIds: ['geography'],
-          deptLabel: '地理系大三',
           freq: '7.83 Hz',
           accentColor: '#34d399',
+          accentGlow: 'rgba(52, 211, 153, 0.28)',
           portType: 'exact',
-          statusLabel: '原碼精準轉譯',
+          statusLabel: '原碼轉譯',
+          mediaType: 'image',
+          mediaSrc: './assets/images/05_city_gaps.png',
           title: '城市縫隙',
           author: '高詩涵（地理系大三）',
           mediaType: 'image',
@@ -1284,17 +1288,17 @@ void drawLines() {
   line(50, 550, 500, 50);
   line(250, 0, 550, 600);
 }`
-        },
-
-        // 6. 渦動 (高詩涵)
+        // 6. 渦動 (EXACT port of sketch_261125b.pde)
         {
           id: 'PF-06',
           deptIds: ['geography'],
-          deptLabel: '地理系大三',
           freq: '7.83 Hz',
           accentColor: '#34d399',
+          accentGlow: 'rgba(52, 211, 153, 0.28)',
           portType: 'exact',
-          statusLabel: '原碼精準轉譯',
+          statusLabel: '原碼轉譯',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/06_vortex.mp4',
           title: '渦動',
           author: '高詩涵（地理系大三）',
           mediaType: 'video',
@@ -1372,396 +1376,2029 @@ void draw() {
 void mousePressed() {
   mode = 1 - mode;
 }`
-        },
-
-        // 7. 心象 (高詩涵)
+        // 7. 心象 (EXACT port of sketch_261125c.pde)
         {
           id: 'PF-07',
           deptIds: ['geography'],
-          deptLabel: '地理系大三',
           freq: '7.83 Hz',
           accentColor: '#34d399',
+          accentGlow: 'rgba(52, 211, 153, 0.28)',
           portType: 'exact',
-          statusLabel: '原碼精準轉譯',
-          title: '心象',
-          author: '高詩涵（地理系大三）',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
-          mediaSrc: './assets/videos/07_mindscape.mp4',
-          driveHint: '心象 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261125c.pde',
-          tech: '600×600 HSB Curves ‧ 8-Layer Core Memory ‧ 3 Mental States',
-          tags: ['核心記憶', 'HSB 彩虹波線', '三種意識狀態'],
-          interactHint: '互動提示：左右移動滑鼠改變思緒混亂度 (chaos)；按住滑鼠加速；點擊切換 OVERTHINKING / DISTORTION / MENTAL CHAOS。',
-          fullStatement: `41323215L 高詩涵｜歐普藝術3
-
-想呈現人的內部精神意識和狀態，意識中心有核心記憶，所以會有各種顏色表示不同的情緒狀態，例如黃色開心、藍色憂傷、綠色害怕等等，旁邊的線條表示人會有很多很多想法，所以有雜亂的繽紛線條。點擊滑鼠可以改變型態，這在表達人會受刺激或外物影響，以至於精神意識有不一樣的狀況。`,
-          fullCode: `// sketch_261125c.pde — 心象 (41323215L 高詩涵 歐普藝術3)
-float t = 0;
-float chaos = 20;
-int mode = 0;
-
-void setup() {
-  size(600, 600);
-  colorMode(HSB, 360, 100, 100);
-}
-
-void draw() {
-  background(275, 85, 15);
-  float target = map(mouseX, 0, width, 10, 100);
-  chaos = lerp(chaos, target, 0.04);
-  float speed = mousePressed ? 0.09 : 0.025;
-  t += speed;
-
-  pushMatrix();
-  translate(width / 2, height / 2);
-
-  // 51 Vertical Rainbow Smooth Curves
-  noFill();
-  strokeWeight(2.5);
-  for (int i = -25; i <= 25; i++) {
-    float hue = (i * 18 + t * 40 + 180) % 360;
-    if (hue < 0) hue += 360;
-    stroke(hue, 85, 95);
-    beginShape();
-    for (float y = -300; y <= 300; y += 20) {
-      float wave = sin(y * 0.02 + t + i * 0.3) * chaos;
-      float twist = cos(y * 0.015 - t * 1.2) * (chaos * 0.4);
-      float x = i * 14 + wave + (mode == 1 ? twist : mode == 2 ? sin(y * 0.05 + t * 2) * chaos : 0);
-      curveVertex(x, y);
-    }
-    endShape();
-  }
-
-  // 51 Horizontal Rainbow Smooth Curves
-  strokeWeight(2);
-  for (int i = -25; i <= 25; i++) {
-    float hue = (i * 22 + 60 - t * 50 + 360) % 360;
-    if (hue < 0) hue += 360;
-    stroke(hue, 80, 95);
-    beginShape();
-    for (float x = -300; x <= 300; x += 20) {
-      float wave = cos(x * 0.02 - t + i * 0.3) * chaos;
-      float twist = sin(x * 0.015 + t * 1.2) * (chaos * 0.4);
-      float y = i * 14 + wave + (mode == 1 ? twist : mode == 2 ? cos(x * 0.05 - t * 2) * chaos : 0);
-      curveVertex(x, y);
-    }
-    endShape();
-  }
-
-  // 8 Concentric Core-Memory Circles
-  noStroke();
-  for (int r = 8; r >= 1; r--) {
-    float hue = (r * 42 + t * 60) % 360;
-    float sz = r * 9 + sin(t * 3 + r) * 8;
-    fill(hue, 85, 100);
-    ellipse(sin(t + r) * 8, cos(t + r) * 8, sz, sz);
-  }
-  popMatrix();
-
-  fill(0, 0, 100);
-  textSize(12);
-  text("OVERLOAD", 16, 26);
-  text("MOVE : DISTORT", 16, 44);
-  text("HOLD : CHAOS", 16, 62);
-  text("CLICK : CHANGE MODE", 16, 80);
-  String[] st = {"STATE : OVERTHINKING", "STATE : DISTORTION", "STATE : MENTAL CHAOS"};
-  text(st[mode], 16, height - 20);
-}
-
-void mousePressed() {
-  mode = (mode + 1) % 3;
-}`
-        },
-
-        // 8. key infinity (黃宥淳)
+          mediaSrc: './assets/videos/07_mental_image.mp4',
+          title: '心象',
+        // 8. key infinity (EXACT port)
         {
           id: 'PF-08',
           deptIds: ['music'],
-          deptLabel: '音樂系大二',
           freq: '442.0 Hz',
           accentColor: '#fbbf24',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: 'key infinity',
-          author: '黃宥淳（音樂系大二）',
+          accentGlow: 'rgba(251, 191, 36, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/08_key_infinity.mp4',
-          driveHint: 'key infinity 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261202b.pde',
-          tech: 'Op-Art Counter-Phase Piano Keys ‧ Optical Green Sheen',
-          tags: ['歐普藝術', '鋼琴黑白鍵', '時間差旋轉'],
-          interactHint: '互動提示：左右移動滑鼠即時調節琴鍵同心圓的旋轉速度與光學時間差，體驗向外旋出的樂音氣場。',
-          fullStatement: `此作品以歐普藝術的風格創作，想利用幾何去創造被吸入中間的幻覺感，在發想過程中有試著將幾何進行有時間差的移動，產生順時針與逆時針同時以不同層次轉動的多重幻覺，且甚至會產生黑色變綠色的視覺效果。
+          title: 'key infinity',
+          author: '黃宥淳（音樂系大二）',
+          tech: '26×28 Spiral Piano Keys ‧ Harmonic Echo ‧ Dual-Freq Sound Waves',
+          tags: ['歐普藝術幻覺', '鋼琴黑白鍵', '泛音殘影', '雙頻聲波環', '原生 800×800 原碼轉譯'],
+          dimensions: '260 × 260 cm (牆面投影或燈箱)',
+          interactHint: '互動提示：忠實還原 26 圈 28 鍵螺旋琴鍵振動、3 層泛音殘影與 7 道雙頻疊加聲波環；點擊可重置時間相位。',
+          spatialNote: '適合搭配展場立體聲環境音，以正方形牆面投影展現黑白琴鍵同心圓向外源源不絕旋出的氣場。',
+          conceptMain: '以歐普藝術風格創作，利用幾何時間差移動產生順時針與逆時針多層次轉動幻覺；融入鋼琴黑白鍵元素後，整體意象轉為柔和且井然有序，從原本的吸入感化為向外旋出的氣場，象徵源源不絕的樂音能量與音樂靈感不斷湧出。',
+          pdeCode: `boolean recording = false;
 
-不過後來融入了鋼琴琴鍵的黑白鍵元素之後，作品整體的意象從有稜稜角角轉為較柔軟的感受，然而原先吸入的效果經過琴鍵井然有序的潤飾後，反倒出現旋出的氣場，這同時象徵了源源不絕的樂音能量，也是音樂靈感不斷湧出的具象化。`,
-          fullCode: `// sketch_261202b.pde — key infinity (黃宥淳)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 黃宥淳 / key infinity」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+int layers = 26;
+int amount = 28;
+
+float twist = 5.0;
+float maxRadius = 630;
+
+// 整體旋轉
+float rotation = 0;
+float speed = -0.0005;
+
+// 時間與振動速度
+float time = 0;
+float timeSpeed = 1.0;
+
+// 共振強度
+float strength = 0.8;
+
+// 泛音殘影強度
+float echo = 0.5;
+int echoCount = 3;
+
+// 聲波設定
+int waveCount = 7;
+float waveSpeed = 0.28;
+float waveRadius = 570;
+
+// 一維陣列
+float[] radius = new float[layers + 1];
+float[] offset = new float[layers + 1];
+float[] phaseOffset = new float[layers];
+
+// 二維陣列
+// 儲存每個琴鍵的振動程度
+float[][] vibration = new float[layers][amount];
+
+// 儲存每個琴鍵的角度偏移
+float[][] displacement = new float[layers][amount];
+
+// 黑鍵排列：兩個黑鍵、三個黑鍵
+boolean[] blackPattern = {
+  true, true, false,
+  true, true, true, false
+};
+
+
+void setup() {
+
+  size(800, 800);
+  frameRate(60);
+  smooth(4);
+  noStroke();
+
+  // 建立螺旋半徑與角度
+  for (int i = 0; i <= layers; i++) {
+
+    float p = float(i) / layers;
+
+    radius[i] = maxRadius * pow(p, 2.2);
+    offset[i] = p * twist;
+  }
+
+  // 設定每一圈的相位差
+  for (int i = 0; i < layers; i++) {
+
+    phaseOffset[i] = i * 0.65;
+  }
+}
+
+
+void draw() {
+
+  background(0);
+
+  pushMatrix();
+
+  translate(width / 2, height / 2);
+
+  // 整體逆時針旋轉
+  rotate(rotation);
+
+  // 更新琴鍵振動
+  updateVibration();
+
+  // 從外圈向內圈繪製
+  for (int i = layers - 1; i >= 0; i--) {
+
+    // 繪製泛音殘影
+    for (int j = 0; j < amount; j++) {
+
+      drawEcho(i, j);
+    }
+
+    // 繪製白鍵
+    for (int j = 0; j < amount; j++) {
+
+      drawWhiteKey(i, j);
+    }
+
+    // 繪製黑鍵
+    for (int j = 0; j < amount; j++) {
+
+      if (blackPattern[j % 7]) {
+
+        drawBlackKey(i, j);
+      }
+    }
+  }
+
+  // 繪製向外擴散的聲波
+  drawSoundWaves();
+
+  popMatrix();
+
+  // 更新旋轉
+  rotation += speed;
+
+  // 更新時間
+  time += timeSpeed / 60.0;
+
+  // 儲存動畫影格
+  if (recording) {
+
+    saveFrame("output8/######.png");
+  }
+}
+
+
+// 函數一：更新琴鍵振動
+
+void updateVibration() {
+
+  for (int i = 0; i < layers; i++) {
+
+    for (int j = 0; j < amount; j++) {
+
+      // 基礎聲波
+      float wave = sin(
+        time * 5
+        - phaseOffset[i]
+        + j * 0.23
+      );
+
+      // 共振效果
+      float resonance = pow(
+        (1 + sin(
+          time * 8
+          - i * 0.45
+          + j * 0.8
+        )) / 2,
+        5
+      );
+
+      // 儲存琴鍵振動程度
+      vibration[i][j] = constrain(
+        strength * (
+          0.28 * (wave + 1)
+          + 0.28 * resonance
+        ),
+        0,
+        0.85
+      );
+
+      // 琴鍵左右扭曲
+      displacement[i][j] = sin(
+        time * 4
+        - i * 0.6
+        + j * 0.3
+      ) * 0.055 * strength;
+    }
+  }
+}
+
+
+// 函數二：繪製白鍵
+
+void drawWhiteKey(int i, int j) {
+
+  float unit = TWO_PI / amount;
+
+  float a1 = unit * j;
+  float a2 = unit * (j + 1);
+
+  // 琴鍵之間的細縫
+  float gap = unit * 0.035;
+
+  float r1 = radius[i];
+  float r2 = radius[i + 1];
+
+  float length = r2 - r1;
+
+  // 根據振動程度改變琴鍵長度
+  r2 = r1 + length *
+    (1 - vibration[i][j]);
+
+  noStroke();
+  fill(255);
+
+  drawKey(
+    i,
+    a1 + gap,
+    a2 - gap,
+    r1,
+    r2,
+    displacement[i][j]
+  );
+}
+
+
+// 函數三：繪製黑鍵
+
+void drawBlackKey(int i, int j) {
+
+  float unit = TWO_PI / amount;
+
+  float center = unit * (j + 1);
+
+  // 黑鍵寬度
+  float keyWidth = unit * 0.27;
+
+  float r1 = radius[i];
+  float r2 = radius[i + 1];
+
+  // 黑鍵長度為白鍵原始長度的62%
+  float length = (r2 - r1) * 0.62;
+
+  // 黑鍵跟隨白鍵振動
+  length *= 1 - vibration[i][j] * 0.7;
+
+  // 取相鄰兩個白鍵的平均偏移
+  float shift = (
+    displacement[i][j]
+    + displacement[i][(j + 1) % amount]
+  ) / 2;
+
+  noStroke();
+  fill(0);
+
+  drawKey(
+    i,
+    center - keyWidth,
+    center + keyWidth,
+    r1,
+    r1 + length,
+    shift
+  );
+}
+
+
+// 函數四：繪製泛音殘影
+
+void drawEcho(int i, int j) {
+
+  float unit = TWO_PI / amount;
+
+  float a1 = unit * j;
+  float a2 = unit * (j + 1);
+
+  float gap = unit * 0.035;
+
+  float r1 = radius[i];
+  float r2 = radius[i + 1];
+
+  float length = r2 - r1;
+
+  // 由遠至近繪製多層殘影
+  for (int h = echoCount; h >= 1; h--) {
+
+    float echoR1 =
+      r1 + h * length * 0.09;
+
+    float echoR2 =
+      r1
+      + length * (1 - vibration[i][j])
+      + h * length * 0.12;
+
+    // 避免殘影內外半徑顛倒
+    echoR2 = max(echoR1, echoR2);
+
+    float shift =
+      displacement[i][j] + h * 0.035;
+
+    // 越遠的殘影越透明
+    float alpha = 255 * echo * 0.13 / h;
+
+    noStroke();
+    fill(255, alpha);
+
+    drawKey(
+      i,
+      a1 + gap,
+      a2 - gap,
+      echoR1,
+      echoR2,
+      shift
+    );
+  }
+}
+
+
+// 函數五：繪製螺旋琴鍵形狀
+
+void drawKey(
+  int i,
+  float a1,
+  float a2,
+  float r1,
+  float r2,
+  float shift
+) {
+
+  beginShape();
+
+  // 外側弧線
+  for (int k = 0; k <= 12; k++) {
+
+    float a = lerp(
+      a1,
+      a2,
+      k / 12.0
+    );
+
+    a += offset[i + 1] + shift;
+
+    vertex(
+      cos(a) * r2,
+      sin(a) * r2
+    );
+  }
+
+  // 內側弧線
+  for (int k = 12; k >= 0; k--) {
+
+    float a = lerp(
+      a1,
+      a2,
+      k / 12.0
+    );
+
+    a += offset[i] + shift;
+
+    vertex(
+      cos(a) * r1,
+      sin(a) * r1
+    );
+  }
+
+  endShape(CLOSE);
+}
+
+
+// 函數六：繪製聲波
+
+void drawSoundWaves() {
+
+  noFill();
+
+  for (int h = 0; h < waveCount; h++) {
+
+    // 每一道聲波具有不同的相位
+    float progress = (
+      time * waveSpeed
+      + float(h) / waveCount
+    ) % 1.0;
+
+    // 聲波從中心向外擴散
+    float rad = 12 + progress * waveRadius;
+
+    // 聲波越遠越透明
+    float alpha =
+      (1 - progress) * 115 * strength;
+
+    stroke(180, constrain(alpha, 0, 255));
+    strokeWeight(1.5);
+
+    beginShape();
+
+    for (int k = 0; k <= 240; k++) {
+
+      float a = map(
+        k,
+        0,
+        240,
+        0,
+        TWO_PI
+      );
+
+      // 第一層聲波振動
+      float wave1 =
+        strength
+        * (1 - progress)
+        * 10
+        * sin(
+          a * 18
+          - time * 9
+          + h
+        );
+
+      // 第二層聲波振動
+      float wave2 =
+        strength
+        * 5
+        * sin(
+          a * 7
+          + time * 3
+        );
+
+      // 疊加兩種不同頻率的聲波
+      float rr = rad + wave1 + wave2;
+
+      vertex(
+        cos(a) * rr,
+        sin(a) * rr
+      );
+    }
+
+    endShape(CLOSE);
+  }
+
+  noStroke();
+}
+
+
+// 按下R鍵開始或停止錄影
+
+void keyPressed() {
+
+  if (key == 'r' || key == 'R') {
+
+    recording = !recording;
+
+    if (recording) {
+
+      println("開始錄影");
+
+    } else {
+
+      println("停止錄影");
+    }
+  }
+}`
         },
-
-        // 9. 和諧的不和諧 (黃宥淳)
+        // 9. 和諧的不和諧 (EXACT port)
         {
           id: 'PF-09',
           deptIds: ['music'],
-          deptLabel: '音樂系大二',
           freq: '442.0 Hz',
           accentColor: '#fbbf24',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
+          accentGlow: 'rgba(251, 191, 36, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/09_harmonic_dissonance.mp4',
           title: '和諧的不和諧',
           author: '黃宥淳（音樂系大二）',
-          mediaType: 'video',
-          mediaSrc: './assets/videos/09_harmonious_dissonance.mp4',
-          driveHint: '和諧的不和諧 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261202c.pde',
-          tech: 'Magnetic Polarity Array ‧ Radial Harmonic Field Lines',
-          tags: ['陣列 Array', '磁場相吸相斥', '聲波和聲'],
-          interactHint: '互動提示：點擊畫布新增和聲磁極（暖金協和極／冷青不協和極），觀察放射波紋與細密場線的即時干擾。',
-          fullStatement: `此作品使用陣列的創作技巧，音樂三要素中的和聲，有著決定音樂聽起來「舒不舒服」的特性，而和聲與和聲之間也會互相影響，相似的和聲會為音響加分，反之則會互相干擾。
+          tech: '40×40 Interference Field ‧ Dual Moving Sound Sources (6.0 / 6.5 Hz)',
+          tags: ['二維陣列', '雙音源聲波干涉', '6.0 / 6.5 頻率拍音', '動態向量場線', '原生 800×800 原碼轉譯'],
+          dimensions: '300 × 190 cm (暗房互動投影)',
+          interactHint: '互動提示：忠實還原 40×40 網格與雙移動音源（6.0 / 6.5）的即時聲波干涉場；點擊可重置時間。',
+          spatialNote: '建議以寬幅牆面投影展示，讓細密的磁力場線與放射狀波紋在暗房中清晰交織。',
+          conceptMain: '使用陣列技巧並結合磁場「同極相斥、異極相吸」原理，具象化音樂和聲之間的互動與干擾。放射狀波紋與細小線條時刻改變移動、彼此影響，如同每個微小的聲學差異都足以改變音色與音樂形狀。',
+          pdeCode: `import java.io.File;
 
-本作品結合了磁場「同極相斥」、「異極相吸」的原理，將聲音的表現以具象形式呈現。儘管音樂是抽象的，卻有說故事、傳達情感的神奇力量，如同在作品中，我們可以看見放射狀的波紋和細小的線條時刻發生改變與移動，每個線條都影響著彼此，像是聲音一樣，每個微小的不同都足以改變音色或音樂的形狀。`,
-          fullCode: `// sketch_261202c.pde — 和諧的不和諧 (黃宥淳)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 黃宥淳 / 和諧的不和諧」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+boolean recording = true;
+
+int recordFrame = 0;
+String outputPath;
+
+// 網格數量
+int rows = 40;
+int cols = 40;
+
+// 音源數量
+int sourceCount = 2;
+
+// 線條位置陣列
+float[][] x = new float[rows][cols];
+float[][] y = new float[rows][cols];
+
+// 線條角度與長度
+float[][] angle = new float[rows][cols];
+float[][] length = new float[rows][cols];
+
+// 線條顏色與透明度
+color[][] lineColor = new color[rows][cols];
+float[][] alpha = new float[rows][cols];
+
+// 聲波干涉陣列
+float[][] interference = new float[rows][cols];
+
+// 音源位置陣列
+float[] sourceX = new float[sourceCount];
+float[] sourceY = new float[sourceCount];
+
+// 音源振動頻率
+float[] frequency = {
+  6.0, 6.5
+};
+
+// 聲波空間頻率
+float waveNumber = 0.072;
+
+// 線條扭曲程度
+float distortion = 1.8;
+
+// 線條長度
+float minLength = 3;
+float maxLength = 20;
+
+// 線條粗細
+float lineWeight = 2.2;
+
+// 時間與動畫速度
+float t = 0;
+float speed = 1.0;
+
+// 背景顏色
+color navy = #101C30;
+
+
+void setup() {
+
+  size(800, 800);
+  frameRate(60);
+  strokeCap(ROUND);
+
+  // 建立錄影資料夾
+  outputPath = sketchPath("output10");
+
+  File folder = new File(outputPath);
+
+  if (!folder.exists()) {
+    folder.mkdirs();
+  }
+
+  println("儲存位置：" + outputPath);
+
+  // 初始化線條網格
+  for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < cols; j++) {
+
+      x[i][j] = j * 20 + 10;
+      y[i][j] = i * 20 + 10;
+
+      angle[i][j] = 0;
+      length[i][j] = minLength;
+
+      interference[i][j] = 0;
+      alpha[i][j] = 255;
+    }
+  }
+}
+
+
+void draw() {
+
+  background(navy);
+
+  updateSources();
+  updateInterference();
+  drawField();
+
+  // 連續拍攝每一幀
+  if (recording) {
+
+    // 避免覆蓋原有圖片
+    while (new File(
+      outputPath,
+      nf(recordFrame, 6) + ".png"
+    ).exists()) {
+
+      recordFrame++;
+    }
+
+    saveFrame(
+      outputPath + "/" +
+      nf(recordFrame, 6) + ".png"
+    );
+
+    recordFrame++;
+
+    // 每60張顯示一次進度
+    if (recordFrame % 60 == 0) {
+      println("目前影格編號：" + recordFrame);
+    }
+  }
+
+  // 更新時間
+  t += speed / 60.0;
+}
+
+
+// 函數一：更新音源位置
+
+void updateSources() {
+
+  // 第一個音源
+  sourceX[0] =
+    250 + sin(t) * 81.25;
+
+  sourceY[0] =
+    400 + cos(t * 0.8) * 128.57;
+
+  // 第二個音源
+  sourceX[1] =
+    550 + cos(t * 0.7) * 81.25;
+
+  sourceY[1] =
+    400 + sin(t * 0.9) * 128.57;
+}
+
+
+// 函數二：計算聲波干涉
+
+void updateInterference() {
+
+  for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < cols; j++) {
+
+      // 計算與第一個音源的距離
+      float d1 = dist(
+        x[i][j],
+        y[i][j],
+        sourceX[0],
+        sourceY[0]
+      );
+
+      // 計算與第二個音源的距離
+      float d2 = dist(
+        x[i][j],
+        y[i][j],
+        sourceX[1],
+        sourceY[1]
+      );
+
+      // 第一個音源的聲波
+      float wave1 = sin(
+        d1 * waveNumber
+        - t * frequency[0]
+      );
+
+      // 第二個音源的聲波
+      float wave2 = sin(
+        d2 * waveNumber
+        - t * frequency[1]
+      );
+
+      // 聲波疊加
+      float v = (wave1 + wave2) / 2.0;
+
+      interference[i][j] = v;
+
+      // 干涉振幅
+      float amplitude = abs(v);
+
+      // 線條角度
+      angle[i][j] = atan2(
+        y[i][j] - sourceY[0],
+        x[i][j] - sourceX[0]
+      ) + v * distortion;
+
+      // 線條長度
+      length[i][j] = lerp(
+        minLength,
+        maxLength,
+        amplitude
+      );
+
+      // 線條顏色
+      float r = 150 + wave1 * 65;
+      float g = 175 + wave2 * 35;
+      float b = 210;
+
+      lineColor[i][j] = color(r, g, b);
+
+      // 線條透明度
+      alpha[i][j] =
+        255 * (0.18 + amplitude * 0.82);
+    }
+  }
+}
+
+
+// 函數三：繪製所有線條
+
+void drawField() {
+
+  strokeWeight(lineWeight);
+
+  for (int i = 0; i < rows; i++) {
+    for (int j = 0; j < cols; j++) {
+
+      pushMatrix();
+
+      translate(x[i][j], y[i][j]);
+
+      rotate(angle[i][j]);
+
+      stroke(
+        lineColor[i][j],
+        alpha[i][j]
+      );
+
+      float len = length[i][j];
+
+      line(
+        -len / 2, 0,
+         len / 2, 0
+      );
+
+      popMatrix();
+    }
+  }
+}
+
+
+// 按下 R 鍵開始或停止連續拍攝
+
+void keyPressed() {
+
+  if (key == 'r' || key == 'R') {
+
+    recording = !recording;
+
+    if (recording) {
+
+      println("開始連續拍攝");
+      println("儲存位置：" + outputPath);
+
+    } else {
+
+      println("停止連續拍攝");
+      println("下一個影格編號：" + recordFrame);
+    }
+  }
+}`
         },
-
-        // 10. 好球帶的雜訊 (黃宥淳)
+        // 10. 好球帶的雜訊 (EXACT port)
         {
           id: 'PF-10',
           deptIds: ['music'],
-          deptLabel: '音樂系大二',
           freq: '442.0 Hz',
           accentColor: '#fbbf24',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: '好球帶的雜訊',
-          author: '黃宥淳（音樂系大二）',
+          accentGlow: 'rgba(251, 191, 36, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/10_strike_zone_noise.mp4',
-          driveHint: '好球帶的雜訊 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261118e.pde',
-          tech: 'MLB Strike Zone Wireframe ‧ Layered Pitch & Thought Curves',
-          tags: ['電子好球帶', '拋物線軌跡', '主觀聽覺框架'],
-          interactHint: '互動提示：點擊畫布任意位置投出一道發光球路／思緒軌跡，觀察其落於中央虛擬框架內外的堆疊殘影。',
-          fullStatement: `此作品剛開始的想法其實和音樂無關，是因為創作者喜愛棒球而以 2026 年正式於 MLB 使用的電子好球帶系統為理念製作，後續才延伸出音樂相關的解釋。作品中央的方框是好球帶，是一個靠想像形成的虛擬框架，並隨著球員的身高而改變範圍；畫面中持續堆疊的線條，則是棒球的投球軌跡，無論是否投進好球帶，每一顆球都是精心思考後的決定，這些軌跡也象徵著投捕間複雜的思緒。
+          title: '好球帶的雜訊',
+          author: '黃宥淳（音樂系大二）',
+          tech: 'Offscreen Trail Layer ‧ 30 Quadratic Bezier Pitches / 200ms',
+          tags: ['MLB 電子好球帶', '離屏持久圖層', '二次貝茲曲線', 'HSB 鮮豔疊印', '原生 800×800 原碼轉譯'],
+          dimensions: '240 × 180 cm (美術館燈箱畫框)',
+          interactHint: '互動提示：每 200ms 投出 30 條 HSB 貝茲球路並永久疊印；點擊畫布可清空離屏軌跡圖層重新累積。',
+          spatialNote: '適合以分析儀表般的暗黑燈箱畫框展示，凸顯中央呼吸式發光方框與多彩思緒軌跡的對比。',
+          conceptMain: '源於 2026 年 MLB 電子好球帶系統，延伸詮釋人們對音樂的主觀標準。中央虛擬方框象徵隨個體改變的評斷框架，持續堆疊的投球軌跡線條則化作對不同音樂風格的好惡與聆聽時永無止盡的大腦思緒，雖不斷變化卻終究在隱形框架內外游移。',
+          pdeCode: `boolean recording = false;
+PGraphics trailLayer;
 
-若以音樂的角度詮釋，好球帶的框就是人們對音樂的主觀標準，各有所異。畫面中出現的線條，也從投球軌跡，變成人們對不同風格音樂的喜好或嫌惡，以及聽到音樂時永無止盡的思考及大腦運作。儘管人對音樂的好惡會不斷改變，但終究脫離不了隱形的框架。`,
-          fullCode: `// sketch_261118e.pde — 好球帶的雜訊 (黃宥淳)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 黃宥淳 / 好球帶的雜訊」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+// 投球設定
+int pitchCount = 30;
+int pitchDuration = 200;  // 0.2秒
+
+int startTime;
+int totalPitches = 0;
+
+// 軌跡設定
+float trailWeight = 8;
+float trailAlpha = 33;
+
+// 儲存投球資料
+PVector[] startPoints = new PVector[pitchCount];
+PVector[] controlPoints = new PVector[pitchCount];
+PVector[] endPoints = new PVector[pitchCount];
+
+color[] pitchColors = new color[pitchCount];
+
+
+void setup() {
+
+  size(800, 800);
+  smooth(8);
+  frameRate(60);
+
+  colorMode(HSB, 360, 100, 100, 255);
+
+  // 建立永久保存軌跡的圖層
+  trailLayer = createGraphics(width, height);
+
+  trailLayer.beginDraw();
+  trailLayer.clear();
+  trailLayer.colorMode(HSB, 360, 100, 100, 255);
+  trailLayer.endDraw();
+
+  createPitches();
+
+  startTime = millis();
+}
+
+
+// 控制錄影
+
+void keyPressed() {
+
+  if (key == 'r' || key == 'R') {
+
+    recording = !recording;
+
+    println("Recording: " + recording);
+  }
+}
+
+
+void draw() {
+
+  background(#17202B);
+
+  // 更新投球進度
+  updatePitches();
+
+  // 顯示所有已完成的軌跡
+  image(trailLayer, 0, 0);
+
+  // 計算目前投球進度
+  float progress = constrain(
+    (millis() - startTime) / float(pitchDuration),
+    0, 1
+  );
+
+  // 繪製正在進行的30條軌跡
+  drawAllPitches(progress);
+
+  // 繪製中央好球帶
+  drawStrikeZone();
+
+  // 錄影：放在draw()的最後面
+  if (recording) {
+    saveFrame("output6/#####.png");
+  }
+}
+
+
+// 函數一：繪製好球帶
+
+void drawStrikeZone() {
+
+  float zoneW = 260;
+  float zoneH = 320;
+
+  float x = width / 2.0 - zoneW / 2;
+  float y = height / 2.0 - zoneH / 2;
+
+  noFill();
+  stroke(#FFFFFF);
+  strokeWeight(2);
+
+  rectMode(CORNER);
+  rect(x, y, zoneW, zoneH);
+
+  // 九宮格輔助線
+  stroke(#FFFFFF, 65);
+  strokeWeight(1);
+
+  for (int i = 1; i < 3; i++) {
+
+    line(
+      x + zoneW * i / 3,
+      y,
+      x + zoneW * i / 3,
+      y + zoneH
+    );
+
+    line(
+      x,
+      y + zoneH * i / 3,
+      x + zoneW,
+      y + zoneH * i / 3
+    );
+  }
+}
+
+
+// 函數二：隨機產生投球起點
+
+PVector randomStartPoint() {
+
+  int side = int(random(4));
+
+  // 左側
+  if (side == 0) {
+    return new PVector(0, random(height));
+  }
+
+  // 右側
+  else if (side == 1) {
+    return new PVector(width, random(height));
+  }
+
+  // 上方
+  else if (side == 2) {
+    return new PVector(random(width), 0);
+  }
+
+  // 下方
+  else {
+    return new PVector(random(width), height);
+  }
+}
+
+
+// 函數三：同時產生30顆球
+
+void createPitches() {
+
+  for (int i = 0; i < pitchCount; i++) {
+
+    // 起點：畫面四周
+    startPoints[i] = randomStartPoint();
+
+    // 終點：整個畫面隨機
+    endPoints[i] = new PVector(
+      random(width),
+      random(height)
+    );
+
+    // 控制點：決定曲線彎曲方向
+    controlPoints[i] = new PVector(
+      random(width),
+      random(height)
+    );
+
+    // 隨機色彩
+    pitchColors[i] = color(
+      random(360),
+      random(65, 100),
+      random(75, 100)
+    );
+  }
+}
+
+
+// 函數四：計算貝茲曲線上的位置
+
+PVector getCurvePoint(int index, float t) {
+
+  PVector a = startPoints[index];
+  PVector b = controlPoints[index];
+  PVector c = endPoints[index];
+
+  float u = 1 - t;
+
+  float x =
+    u * u * a.x +
+    2 * u * t * b.x +
+    t * t * c.x;
+
+  float y =
+    u * u * a.y +
+    2 * u * t * b.y +
+    t * t * c.y;
+
+  return new PVector(x, y);
+}
+
+
+// 函數五：繪製單一投球軌跡
+
+void drawTrajectory(int index, float progress) {
+
+  noFill();
+
+  stroke(pitchColors[index], trailAlpha);
+  strokeWeight(trailWeight);
+  strokeCap(ROUND);
+
+  beginShape();
+
+  for (int j = 0; j <= 60; j++) {
+
+    float t = progress * j / 60.0;
+
+    PVector p = getCurvePoint(index, t);
+
+    vertex(p.x, p.y);
+  }
+
+  endShape();
+}
+
+
+// 函數六：繪製所有正在投出的球
+
+void drawAllPitches(float progress) {
+
+  for (int i = 0; i < pitchCount; i++) {
+
+    drawTrajectory(i, progress);
+  }
+}
+
+
+// 函數七：永久保存完成的投球軌跡
+
+void saveTrajectories() {
+
+  trailLayer.beginDraw();
+
+  trailLayer.noFill();
+  trailLayer.strokeWeight(trailWeight);
+  trailLayer.strokeCap(ROUND);
+
+  for (int i = 0; i < pitchCount; i++) {
+
+    trailLayer.stroke(
+      pitchColors[i],
+      trailAlpha
+    );
+
+    trailLayer.beginShape();
+
+    for (int j = 0; j <= 60; j++) {
+
+      float t = j / 60.0;
+
+      PVector p = getCurvePoint(i, t);
+
+      trailLayer.vertex(p.x, p.y);
+    }
+
+    trailLayer.endShape();
+  }
+
+  trailLayer.endDraw();
+
+  totalPitches += pitchCount;
+}
+
+
+// 函數八：控制投球時間及無限循環
+
+void updatePitches() {
+
+  int now = millis();
+
+  while (now - startTime >= pitchDuration) {
+
+    // 保存上一批30條完整軌跡
+    saveTrajectories();
+
+    // 產生下一批30顆球
+    createPitches();
+
+    // 更新投球時間
+    startTime += pitchDuration;
+  }
+}`
         },
-
-        // 11. 公共共振 Public Resonance (林育均)
+        // 11. 公共共振 Public Resonance (EXACT port)
         {
           id: 'PF-11',
           deptIds: ['civic'],
-          deptLabel: '公領系大二',
           freq: '12.0 Hz',
           accentColor: '#818cf8',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: '公共共振 Public Resonance',
-          author: '林育均（公領系大二）',
+          accentGlow: 'rgba(129, 140, 248, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/11_public_resonance.mp4',
-          driveHint: '公共共振 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261205a.pde',
-          tech: 'Social Graph Network ‧ Sequential Ripple Wavefront',
-          tags: ['人際網絡', '漣漪傳導', '公共共振'],
-          interactHint: '互動提示：點擊畫布任意位置觸發微小刺激，觀察光點與細線如何有先有後向外擴散共振。',
-          fullStatement: `這件作品名為《公共共振》，我的想法是想把日常生活中不容易看見的影響，用看得見的方式呈現出來。把社會中的每一個人想像成黑色畫面上的一個白色小點。這些點有大有小，分散在不同的位置，就像每個人有各自的生活，也處在不同的環境裡。而點與點之間的細線，代表人與人之間的聯繫。那些聯繫可能來自每天見面的同學、家人或朋友，又或是剛好一起經歷了同一件事的人們。
+          title: '公共共振 Public Resonance',
+          author: '林育均（公領系大二）',
+          tech: '160 Spring-Anchored Particles ‧ Dual-Ring Ripples ‧ Energy Links',
+          tags: ['人際網絡圖', '160 彈簧粒子', '雙圈擴散漣漪', '空白鍵中央衝擊', '原生 1000×700 原碼轉譯'],
+          dimensions: '320 × 200 cm (暗房互動投影)',
+          interactHint: '互動提示：點擊畫布任意處發射強度 1.35 的共振漣漪；按下空白鍵（Space）從中央發射強度 1.8 的強漣漪！',
+          spatialNote: '極適合大型牆面互動投影，讓觀眾親手點亮一個微小的公共節點，目睹整個網絡隨之共鳴。',
+          conceptMain: '將社會中的每個人想像成黑色畫面上的白色小點，細線代表人與人之間的聯繫。當某個光點出現微小刺激時，鄰近光點會跟著移動、變亮並牽動細線，像水面漣漪般有先有後向外擴散，呈現單一發聲如何引發群體共同經歷的社會共振。',
+          pdeCode: `// 公共共振
+ArrayList<Particle> particles = new ArrayList<Particle>();
+ArrayList<Ripple> ripples = new ArrayList<Ripple>();
+int nextRippleFrame = 90;
 
-在動畫裡，會因為光點的微微浮動，彼此之間的細線也會因此而跟著改變。當畫面上的某一個白色的點出現刺激，附近的點也會跟著移動、變亮，連接它們的線也會被牽動。我覺得這個畫面變化就像水面的漣漪一樣向外擴散，會讓本來看似有一段距離的光點們也跟著被改變。這種有先有後的感覺，就好比像是一件事發生時，有些人可能立刻感受到，有些人可能要等到它透過別人傳到自己身邊，後來自己也會受到了影響。
+void setup() {
+  size(1000, 700, P2D);
+  smooth(8);
+  frameRate(60);
+  for (int i = 0; i < 160; i++) {
+    particles.add(new Particle(random(width), random(height)));
+  }
+  ripples.add(new Ripple(width * 0.5f, height * 0.5f, 1));
+}
 
-我想到的是一些很平常的情況。比方說，在一群人都很安靜的時候，有人先說出自己的想法，可能讓身邊的人願意開口，接著又會帶出原本沒有人提到的經驗。一開始，只是一個人說了一句話。後來，每個人用自己的方式回應，整個場合的氣氛也逐漸改變。而我想把這個過程放進作品裡，所以畫面上除了會動的光點，也留下了會隨之變化的細線。
+void draw() {
+  background(0);
+  if (frameCount >= nextRippleFrame) {
+    ripples.add(new Ripple(random(width * 0.15f, width * 0.85f),
+      random(height * 0.15f, height * 0.85f), random(0.8f, 1.2f)));
+    nextRippleFrame = frameCount + int(random(150, 240));
+  }
+  for (int i = ripples.size() - 1; i >= 0; i--) {
+    Ripple ripple = ripples.get(i);
+    ripple.radius += 3.2f;
+    if (ripple.radius >= ripple.maxRadius) {
+      ripples.remove(i);
+    }
+  }
+  for (Particle particle : particles) {
+    particle.update();
+  }
+  drawConnections();
+  for (Ripple ripple : ripples) {
+    ripple.display();
+  }
+  for (Particle particle : particles) {
+    particle.display();
+  }
+}
 
-對我來說，公共指的是我們共同生活、彼此接觸的空間。而共振則是某個人身上發生的變化，沿著人與人之間的聯繫傳出去，並且會逐漸在其他地方引起回應。就如同畫面上所呈現的，原先只發生在一個位置的微小浮動，就這樣成了許多點共同經歷的變化，而我們的社會亦是如此。`,
-          fullCode: `// sketch_261205a.pde — 公共共振 Public Resonance (林育均)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 林育均 / 公共共振」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+void drawConnections() {
+  for (int i = 0; i < particles.size(); i++) {
+    Particle a = particles.get(i);
+    for (int j = i + 1; j < particles.size(); j++) {
+      Particle b = particles.get(j);
+      float distance = PVector.dist(a.position, b.position);
+      if (distance < 145) {
+        float energy = max(a.energy, b.energy);
+        stroke(255, (1 - distance / 145) * (55 + energy * 130));
+        strokeWeight(0.45f + energy * 0.9f);
+        line(a.position.x, a.position.y, b.position.x, b.position.y);
+      }
+    }
+  }
+}
+
+void mousePressed() {
+  ripples.add(new Ripple(mouseX, mouseY, 1.35f));
+}
+
+void keyPressed() {
+  if (key == ' ') {
+    ripples.add(new Ripple(width * 0.5f, height * 0.5f, 1.8f));
+  }
+  if (key == 's' || key == 'S') {
+    saveFrame("public-resonance-####.png");
+  }
+}
+
+class Particle {
+  PVector anchor, position;
+  PVector velocity = new PVector();
+  float dotSize = random(1.5f, 5);
+  float phase = random(TWO_PI);
+  float energy;
+
+  Particle(float x, float y) {
+    anchor = new PVector(x, y);
+    position = anchor.copy();
+  }
+
+  void update() {
+    float time = frameCount * 0.012f;
+    PVector target = new PVector(anchor.x + sin(time + phase) * 9,
+      anchor.y + cos(time * 0.8f + phase) * 9);
+    velocity.add(PVector.sub(target, position).mult(0.025f));
+    float responseMax = 0;
+    for (Ripple ripple : ripples) {
+      PVector direction = PVector.sub(anchor, ripple.center);
+      float distance = direction.mag();
+      float offset = distance - ripple.radius;
+      float response = exp(-sq(offset / 38) * 0.5f)
+        * ripple.strength * ripple.life();
+      if (distance > 0.001f) {
+        velocity.add(direction.mult(response * cos(offset * 0.065f) * 0.85f / distance));
+      }
+      responseMax = max(responseMax, min(1, response));
+    }
+    velocity.mult(0.90f);
+    velocity.limit(5);
+    position.add(velocity);
+    energy = max(energy * 0.94f, responseMax);
+  }
+
+  void display() {
+    noStroke();
+    float diameter = dotSize * (1 + energy * 0.65f);
+    fill(255, 8 + energy * 20);
+    circle(position.x, position.y, diameter * 5);
+    fill(255, 15 + energy * 35);
+    circle(position.x, position.y, diameter * 2.5f);
+    fill(255, 170 + energy * 85);
+    circle(position.x, position.y, diameter);
+  }
+}
+
+class Ripple {
+  PVector center;
+  float radius, maxRadius, strength;
+
+  Ripple(float x, float y, float strength) {
+    center = new PVector(x, y);
+    this.strength = strength;
+    maxRadius = dist(x, y, x < width / 2.0f ? width : 0,
+      y < height / 2.0f ? height : 0) + 114;
+  }
+
+  float life() {
+    return max(0, 1 - radius / maxRadius);
+  }
+
+  void display() {
+    noFill();
+    strokeWeight(0.8f);
+    stroke(255, life() * 22 * strength);
+    circle(center.x, center.y, radius * 2);
+    if (radius > 22) {
+      stroke(255, life() * 10 * strength);
+      circle(center.x, center.y, (radius - 22) * 2);
+    }
+  }
+}`
         },
-
-        // 12. 集體思潮 (林育均)
+        // 12. 集體思潮 (EXACT port)
         {
           id: 'PF-12',
           deptIds: ['civic'],
-          deptLabel: '公領系大二',
           freq: '12.0 Hz',
           accentColor: '#818cf8',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: '集體思潮',
-          author: '林育均（公領系大二）',
+          accentGlow: 'rgba(129, 140, 248, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/12_collective_tide.mp4',
-          driveHint: '集體思潮 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261205b.pde',
-          tech: 'Converging Translucent Deep-Blue & Aqua Wave Ribbons',
-          tags: ['多層海浪', '水藍交疊', '集體共識'],
-          interactHint: '互動提示：上下移動滑鼠可微調右側集體洪流的匯聚中心高度。',
-          fullStatement: `這件作品名為《集體思潮》。我想呈現的是，原本分散在人群中的想法，怎麼在彼此接觸的過程中，慢慢形成一股共同的趨勢。我一開始想到的是海浪，所以把畫面設計成幾層深淺不同的藍色海浪。它們一開始在畫面的左側各自起伏，原本彼此之間還有一些距離。隨著浪帶慢慢往右移動，它們開始靠近、重疊，最後看起來像是一整片海水在往同一個方向流動。
+          title: '集體思潮',
+          author: '林育均（公領系大二）',
+          tech: '4 Converging Waves × 24 Soft Layers ‧ 900-Frame Cycle',
+          tags: ['4 道柔邊海浪', '24 層透明度疊繪', 'smoothStep 匯聚', '15 秒循環', '原生 1000×700 原碼轉譯'],
+          dimensions: '340 × 180 cm (廊道寬幅投影)',
+          interactHint: '互動提示：15 秒完整循環呈現四道藍色思潮由分散至匯聚共流；點擊畫布或按 R 鍵可重頭播放。',
+          spatialNote: '適合橫向寬幅投影於展場廊道牆面，深淺藍浪帶由左向右匯聚的動態能自然引導觀展動線。',
+          conceptMain: '以深淺不同的藍色海浪呈現分散在人群中的想法如何形成共同趨勢。浪帶從畫面左側各自起伏出發，隨時間往右緩慢靠近、交疊出厚實的水藍色層次，最終匯聚成同向流動的集體洪流，同時仍保有各自的顏色與起伏。',
+          pdeCode: `// 集體思潮
+final int CYCLE_FRAMES = 900;
+final int SOFT_LAYERS = 24;
+final float WAVE_HEIGHT = 220;
+final float WAVE_SPAN = 760;
+int startFrame;
 
-我特別想讓浪看起來有厚度，邊緣又是柔和的。深藍色構成浪的主要部分，較淺的水藍色則會在浪帶交疊時浮現，這樣就能夠看見水流是怎麼一層一層聚在一起的。我覺得這和想法在人群中形成的過程很像。一開始大家可能各有各的看法，但是在聽見別人的經驗之後，有些人會慢慢調整自己的想法，也有人只是對其中一部分產生認同。當這些不同程度的認同累積起來，就可能讓某個原本只有少數人提出的想法，被越來越多人看見和討論。
+void setup() {
+  size(1000, 700, P2D);
+  smooth(4);
+  frameRate(60);
+  startFrame = frameCount;
+}
 
-我也想讓這個聚在一起的過程慢一點，讓人看得到海浪是從什麼時候開始靠近的。就像我們在討論一件事情時，可能先是幾個人對某個部分有相似的感受，後來有人補上自己的經驗，大家才慢慢找到願意一起關心的地方。畫面到了後半段，幾層浪雖然都往右流，仔細看還是能分辨出各自的顏色和起伏。我覺得這就是集體有意思的地方。大家可以朝著相似的方向前進，同時也保有自己對這件事的理解。`,
-          fullCode: `// sketch_261205b.pde — 集體思潮 (林育均)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 林育均 / 集體思潮」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+void draw() {
+  float progress = ((frameCount - startFrame) % CYCLE_FRAMES) / float(CYCLE_FRAMES - 1);
+  background(3, 9, 24);
+  float centerX = lerp(width * 0.12f, width * 0.92f, progress);
+  float gathering = smoothStep(0.12f, 0.66f, progress);
+  float visibility = smoothStep(0, 0.10f, progress)
+    * (1 - smoothStep(0.84f, 1, progress));
+  float time = progress * 10;
+
+  drawWave(centerX - 34, height * 0.57f, WAVE_SPAN * 1.12f,
+    WAVE_HEIGHT * 1.12f, time, 0.2f, color(15, 43, 125), visibility);
+  drawWave(centerX + 28, height * 0.53f - lerp(100, 20, gathering),
+    WAVE_SPAN, WAVE_HEIGHT * lerp(0.48f, 0.78f, gathering),
+    time, lerp(1.6f, 0.45f, gathering), color(23, 87, 170), visibility * 0.88f);
+  drawWave(centerX - 18, height * 0.54f + lerp(104, 33, gathering),
+    WAVE_SPAN * 0.94f, WAVE_HEIGHT * lerp(0.42f, 0.72f, gathering),
+    time, lerp(-1.1f, 0.05f, gathering), color(27, 110, 186), visibility * 0.72f);
+  drawWave(centerX + 40, height * 0.49f, WAVE_SPAN * 0.88f,
+    WAVE_HEIGHT * 0.30f, time, 0.42f, color(88, 188, 225),
+    visibility * gathering * 0.66f);
+}
+
+void drawWave(float centerX, float centerY, float span, float thickness,
+              float time, float phase, color waveColor, float visibility) {
+  noStroke();
+  for (int layer = 0; layer < SOFT_LAYERS; layer++) {
+    float depth = layer / float(SOFT_LAYERS - 1);
+    float layerSpan = span * lerp(1.22f, 0.86f, depth);
+    float layerThickness = thickness * lerp(1.36f, 0.26f, depth);
+    fill(waveColor, lerp(5, 27, depth) * visibility);
+    beginShape();
+    for (int i = 0; i <= 100; i++) {
+      waveVertex(i / 100.0f, -1, centerX, centerY, layerSpan, layerThickness, time, phase);
+    }
+    for (int i = 100; i >= 0; i--) {
+      waveVertex(i / 100.0f, 1, centerX, centerY, layerSpan, layerThickness, time, phase);
+    }
+    endShape(CLOSE);
+  }
+}
+
+void waveVertex(float u, int side, float centerX, float centerY,
+                float span, float thickness, float time, float phase) {
+  float x = centerX + (u - 0.5f) * span;
+  float envelope = pow(max(0, sin(PI * u)), 0.85f);
+  float rise = sin(x * 0.010f - time * 1.15f + phase) * 68;
+  float swell = sin(x * 0.005f - time * 0.57f + phase) * 34;
+  float y = centerY + (rise + swell) * envelope;
+  float body = thickness * envelope
+    * (0.45f + 0.12f * sin(TWO_PI * u - time + phase));
+  vertex(x, y + side * body);
+}
+
+float smoothStep(float start, float end, float value) {
+  float t = constrain((value - start) / (end - start), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+void keyPressed() {
+  if (key == 'r' || key == 'R') {
+    startFrame = frameCount;
+  }
+}`
         },
-
-        // 13. 勇氣星星 (林育均)
+        // 13. 勇氣星星 (EXACT port)
         {
           id: 'PF-13',
           deptIds: ['civic'],
-          deptLabel: '公領系大二',
           freq: '12.0 Hz',
           accentColor: '#818cf8',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: '勇氣星星',
-          author: '林育均（公領系大二）',
+          accentGlow: 'rgba(129, 140, 248, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/13_courage_stars.mp4',
-          driveHint: '勇氣星星 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261201b.pde',
-          tech: 'Spiral Star Convergence ‧ Pulsing Golden Core',
-          tags: ['曲線路徑', '分批匯聚', '群體勇氣'],
-          interactHint: '互動提示：點擊畫布即可重新播放散落小黃星分批沿曲線聚集成發光大星的歷程。',
-          fullStatement: `這件作品名為《勇氣星星》。我把每個人身上的一點勇氣，都想像成畫面中一顆小小的黃色星星。一開始，大小不一的星星散在不同的地方，有些轉得比較快，有些只是在原地繞小圈。我覺得這很像一場社會運動剛開始的時候，可能只有幾個人願意站出來，說出自己在意的問題。也有些人心裡有類似的感受，只是還在猶豫，不確定有沒有人和自己想得一樣。
+          title: '勇氣星星',
+          author: '林育均（公領系大二）',
+          tech: '54 SmallStars (Seed 2026) ‧ 48-Layer Halo ‧ 28-Layer Rounded Star',
+          tags: ['固定種子 2026', '54 顆繞圈小星', '圓角漸層大星', '48 層暖金光暈', '原生 1000×700 原碼轉譯'],
+          dimensions: '240 × 180 cm (美術館燈箱或投影)',
+          interactHint: '互動提示：9 秒完整循環還原 54 顆小黃星繞圈聚集、第 5 秒震動合體與火花四濺；點擊可重播。',
+          spatialNote: '建議於靜謐暗房中以投影呈現，深邃夜空與溫暖金色星芒的聚集過程極具故事渲染力。',
+          conceptMain: '將每個人身上的一點勇氣想像成一顆小黃星。起初星星散落四處、各自旋轉猶豫，隨後依著彎曲路徑分批飄向中央，響應彼此並最終聚集成一顆閃閃發亮的大星星，象徵社會運動中眾人集結勇氣、照亮社會角落的力量。',
+          pdeCode: `import java.io.File;
 
-我讓星星依著彎彎的路徑飄向中央，有些星星會先出發，而有些會繞了一陣子才跟上。我覺得這就像是在一場社會運動裡，先發聲的人讓自己的經驗被聽見，會讓其他人跟著一起響應。有些人會開始和身邊的人聊這件事，而有些人會分享自己的經驗，也會有人在觀望一段時間後，願意用自己的方式參與。隨著響應的人愈來愈多，而原本只有少數人在意的問題，就也靠著這樣子慢慢進入大家的視野。
+final int FPS = 60;
+final int TOTAL_FRAMES = 9 * FPS;
+final float MERGE_TIME = 5.0f;
+final float BIG_STAR_RADIUS = 185;
 
-最後，散落四地的小星星聚在一起，變成一顆閃閃發亮的大星星。我想展現出大家終於一起站出來的感覺，把每個人一點點的勇氣，集結成一個會照亮社會的大星星。而這道光照亮社會中原本很少被注意到的角落。大家一起響應之後，社會變得更好的象徵。`,
-          fullCode: `// sketch_261201b.pde — 勇氣星星 (林育均)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 林育均 / 勇氣星星」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+SmallStar[] stars = new SmallStar[54];
+File framesFolder;
+int savedFrames = 0;
+boolean exportReady = false;
+
+void setup() {
+  size(1000, 700, P2D);
+  pixelDensity(1);
+  smooth(4);
+  frameRate(FPS);
+  noStroke();
+  randomSeed(2026);
+
+  int columns = 9;
+  int rows = 6;
+
+  for (int i = 0; i < stars.length; i++) {
+    float x = (i % columns + random(0.30f, 0.70f)) * width / columns;
+    float y = (i / columns + random(0.30f, 0.70f)) * height / rows;
+    stars[i] = new SmallStar(x, y);
+  }
+
+  framesFolder = new File(
+    sketchPath("star-frames-" + System.currentTimeMillis())
+  );
+
+  if (!framesFolder.mkdirs()) {
+    println("Could not create: " + framesFolder.getAbsolutePath());
+    noLoop();
+    return;
+  }
+
+  exportReady = true;
+  println("Saving " + TOTAL_FRAMES + " PNG frames...");
+}
+
+void draw() {
+  if (!exportReady) {
+    return;
+  }
+
+  float time = savedFrames / float(FPS);
+  float centerX = width * 0.5f;
+  float centerY = height * 0.5f;
+  background(8, 10, 22);
+
+  // 每一格都用迴圈更新星星。
+  for (SmallStar star : stars) {
+    star.display(time, centerX, centerY);
+  }
+
+  drawBigStar(time, centerX, centerY);
+
+  File imageFile = new File(framesFolder, nf(savedFrames + 1, 6) + ".png");
+  if (!get().save(imageFile.getAbsolutePath())) {
+    println("Could not save: " + imageFile.getAbsolutePath());
+    noLoop();
+    return;
+  }
+
+  savedFrames++;
+  if (savedFrames % 60 == 0) {
+    println("Saved " + savedFrames + " / " + TOTAL_FRAMES);
+  }
+
+  if (savedFrames == TOTAL_FRAMES) {
+    noLoop();
+    println("EXPORT COMPLETE");
+    println(framesFolder.getAbsolutePath());
+  }
+}
+
+class SmallStar {
+  float startX, startY;
+  float radius, phase;
+  float orbitRadius, orbitSpeed, spinSpeed;
+  float startTime, arrivalTime;
+  float sway, turns;
+
+  SmallStar(float x, float y) {
+    startX = x;
+    startY = y;
+    radius = random(4, 17);
+    phase = random(TWO_PI);
+
+    float direction = random(1) < 0.5f ? -1 : 1;
+    orbitRadius = random(9, 28);
+    orbitSpeed = random(2.8f, 4.8f) * direction;
+    spinSpeed = random(1.2f, 2.6f) * direction;
+    startTime = random(0.9f, 1.9f);
+    arrivalTime = random(4.0f, MERGE_TIME);
+    sway = random(45, 125) * direction;
+    turns = random(0.8f, 1.5f);
+  }
+
+  void display(float time, float centerX, float centerY) {
+    if (time >= arrivalTime) {
+      return;
+    }
+
+    float travel = constrain(
+      (time - startTime) / (arrivalTime - startTime), 0, 1
+    );
+    float gather = ease(0, 1, travel);
+    float orbitFade = 1 - ease(0, 0.55f, travel);
+
+    // 開場繞圈，接著沿彎曲路徑飄向中央。
+    float orbitAngle = time * orbitSpeed + phase;
+    float orbitX = cos(orbitAngle) * orbitRadius * orbitFade;
+    float orbitY = sin(orbitAngle) * orbitRadius * 0.75f * orbitFade;
+
+    float dx = centerX - startX;
+    float dy = centerY - startY;
+    float distance = max(1, sqrt(dx * dx + dy * dy));
+    float drift = sway * sin(PI * travel)
+      * sin(TWO_PI * turns * travel + phase);
+
+    float x = lerp(startX, centerX, gather) + orbitX - dy / distance * drift;
+    float y = lerp(startY, centerY, gather) + orbitY + dx / distance * drift;
+
+    float beat = sin(time * 5.5f + phase);
+    float twinkle = 0.78f + 0.22f * beat;
+    float opacity = 1 - ease(0.88f, 1, travel);
+    float visibleRadius = radius * lerp(1, 0.55f, gather)
+      * (1 + 0.26f * beat * orbitFade);
+
+    fill(255, 178, 40, 35 * twinkle * opacity);
+    circle(x, y, visibleRadius * 3.5f);
+
+    fill(255, 220, 92, 255 * twinkle * opacity);
+    drawSmallStar(x, y, visibleRadius, time * spinSpeed + phase);
+  }
+}
+
+void drawSmallStar(float x, float y, float radius, float rotation) {
+  beginShape();
+  for (int i = 0; i < 10; i++) {
+    float angle = -HALF_PI + rotation + i * TWO_PI / 10;
+    float pointRadius = i % 2 == 0 ? radius : radius * 0.46f;
+    vertex(x + cos(angle) * pointRadius, y + sin(angle) * pointRadius);
+  }
+  endShape(CLOSE);
+}
+
+void drawBigStar(float time, float centerX, float centerY) {
+  float formation = ease(MERGE_TIME - 0.55f, MERGE_TIME, time);
+  if (formation <= 0) {
+    return;
+  }
+
+  float age = max(0, time - MERGE_TIME);
+  float jolt = sin(age * 34) * (1 - ease(0, 0.30f, age));
+  float impact = ease(0, 0.08f, age) * (1 - ease(0.08f, 0.35f, age));
+
+  float radius = lerp(18, BIG_STAR_RADIUS, formation) * (1 + 0.08f * impact);
+  float x = centerX + jolt * 8;
+  float y = centerY - jolt * 4;
+  float rotation = jolt * 0.035f;
+
+  // 合體後光暈持續亮著，亮度只做小幅變化。
+  float pulse = 0.5f + 0.5f * sin(age * 3.0f);
+  float glowStrength = formation * (0.85f + 0.15f * pulse + 0.5f * impact);
+
+  for (int layer = 48; layer >= 1; layer--) {
+    float fraction = layer / 48.0f;
+    float alpha = 20 * sq(1 - fraction) * glowStrength;
+    fill(255, 176, 48, alpha);
+    circle(x, y, radius * 3.2f * fraction);
+  }
+
+  if (time >= MERGE_TIME && age < 0.9f) {
+    drawSparks(centerX, centerY, age);
+  }
+
+  // 星星本體在合體後維持亮度。
+  color warmGold = color(246, 176, 55);
+  color creamGold = color(255, 249, 218);
+
+  for (int layer = 0; layer < 28; layer++) {
+    float ratio = layer / 27.0f;
+    float layerScale = lerp(1, 0.16f, ratio);
+    fill(lerpColor(warmGold, creamGold, ease(0, 1, ratio)),
+      255 * formation);
+    drawRoundedStar(x, y, radius * layerScale, rotation);
+  }
+}
+
+void drawRoundedStar(float x, float y, float radius, float rotation) {
+  beginShape();
+  for (int i = 0; i < 10; i++) {
+    float angle = -HALF_PI + rotation + i * TWO_PI / 10;
+    float pointRadius = i % 2 == 0 ? radius : radius * 0.61f;
+    float neighborRadius = i % 2 == 0 ? radius * 0.61f : radius;
+    float tipX = x + cos(angle) * pointRadius;
+    float tipY = y + sin(angle) * pointRadius;
+    float previousAngle = angle - TWO_PI / 10;
+    float nextAngle = angle + TWO_PI / 10;
+
+    float inX = lerp(tipX, x + cos(previousAngle) * neighborRadius, 0.22f);
+    float inY = lerp(tipY, y + sin(previousAngle) * neighborRadius, 0.22f);
+    float outX = lerp(tipX, x + cos(nextAngle) * neighborRadius, 0.22f);
+    float outY = lerp(tipY, y + sin(nextAngle) * neighborRadius, 0.22f);
+
+    vertex(inX, inY);
+    quadraticVertex(tipX, tipY, outX, outY);
+  }
+  endShape(CLOSE);
+}
+
+void drawSparks(float x, float y, float age) {
+  float spread = ease(0, 0.9f, age);
+  float fade = ease(0, 0.09f, age) * (1 - ease(0.22f, 0.9f, age));
+  int sparkCount = 28;
+
+  for (int i = 0; i < sparkCount; i++) {
+    float angle = i * TWO_PI / sparkCount + 0.15f * sin(i * 4.3f);
+    float distance = BIG_STAR_RADIUS * 0.88f
+      + spread * (95 + 55 * sin(i * 2.4f + 1));
+    float sparkX = x + cos(angle) * distance;
+    float sparkY = y + sin(angle) * distance;
+    float sparkSize = (2.5f + 1.5f * sin(i * 3.1f)) * (1 - 0.5f * spread);
+
+    fill(255, 215, 109, 220 * fade);
+    circle(sparkX, sparkY, sparkSize);
+  }
+}
+
+float ease(float start, float end, float value) {
+  float t = constrain((value - start) / (end - start), 0, 1);
+  return t * t * (3 - 2 * t);
+}`
         },
-
-        // 14. Pulse (賴奕晴)
+        // 14. Pulse (EXACT port)
         {
           id: 'PF-14',
           deptIds: ['health'],
-          deptLabel: '衛教系大一',
           freq: '1.2 Hz',
           accentColor: '#fb7185',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: 'Pulse',
-          author: '賴奕晴（衛教系大一）',
+          accentGlow: 'rgba(251, 113, 133, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/14_pulse.mp4',
-          driveHint: 'Pulse 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261128c.pde',
-          tech: 'Lub-Dub Heartbeat Curve ‧ Deep Purple & Pink Energy Ripples',
-          tags: ['心跳韻律', '粉紫漸層曲線', '能量波紋'],
-          interactHint: '互動提示：點擊畫布可即時觸發一次額外的心跳脈動與向外擴散消逝的圓形能量波紋。',
-          fullStatement: `本作品與Chatgpt共同討論，以「心跳」為創作主題，將人體內部無法直接看見的生命律動，轉化為抽象的視覺藝術。不同於具象的心臟圖案或心電圖，本作品透過多層曲線、圓形波紋以及色彩變化，呈現心跳所帶來的節奏與能量。
+          title: 'Pulse',
+          author: '賴奕晴（衛教系大一）',
+          tech: 'Gaussian Double-Beat (1.2s) ‧ 24-Layer Petal Curve ‧ 5 Ripples',
+          tags: ['雙峰高斯心跳', '24 層粉紫花瓣', '5 道擴散波紋', '深紫底色', '原生 600×600 原碼轉譯'],
+          dimensions: '260 × 200 cm (暗房牆面投影)',
+          interactHint: '互動提示：忠實還原 1.2 秒雙峰心跳函式、24 層粉紫漸層五瓣曲線與 5 道擴散圓環；點擊可重置節律。',
+          spatialNote: '適合於展區休憩空間以暗房投影展示，讓觀者隨著 1.2 Hz 穩定的心跳擴張與收縮靜心感受生命韻律。',
+          conceptMain: '以「心跳」為題，將人體內部看不見的生命律動轉化為抽象視覺。深紫色背景搭配粉紅與紫色漸層曲線，中心圖形隨心跳節奏擴張收縮，向外擴散並消逝的圓形波紋代表每次心跳釋放的能量，呈現生命持續運作的韻律與美感。',
+          pdeCode: `void setup() {
+  size(600, 600);
+  smooth(8);
+  frameRate(60);
+}
 
-畫面中心的圖形隨著心跳不斷擴張與收縮，象徵生命持續運作的過程；向外擴散並逐漸消失的波紋，則代表每一次心跳所釋放的能量。色彩方面，運用深紫色背景搭配粉紅色與紫色的漸層曲線，在明暗對比之中營造生命力與神秘感。
+void draw() {
+  background(19, 14, 29);
 
-在程式設計上，透過自訂函式分別控制心跳節奏、波紋擴散及抽象圖形的變化，並利用迴圈與三角函數創造具有規律卻不斷變動的視覺效果。
+  float t = frameCount / 60.0;
+  float p = beat(t);
 
-希望藉由這件作品，讓觀者不只是感受到心跳的節奏，也能重新感受生命本身所具有的韻律與美感。`,
-          fullCode: `// sketch_261128c.pde — Pulse (賴奕晴)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 賴奕晴 / Pulse」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+  translate(width/2, height/2);
+
+  waves(t);
+  flower(t, p);
+
+  // 中心跳動的圓形
+  noStroke();
+  fill(255, 180, 199, 210);
+  ellipse(0, 0, 24 + 32*p, 24 + 32*p);
+
+  // 儲存每一張動畫影格
+  saveFrame("output/####.png");
+
+  // 輸出900張圖片後自動停止
+  if (frameCount >= 900) {
+    exit();
+  }
+}
+
+// 函式一：控制心跳節奏
+float beat(float t) {
+  float q = t % 1.2;
+
+  return exp(-sq((q-0.18)/0.075))
+    + 0.55*exp(-sq((q-0.39)/0.09));
+}
+
+// 函式二：繪製向外擴散的波紋
+void waves(float t) {
+  noFill();
+  strokeWeight(1.3);
+
+  for (int i = 0; i < 5; i++) {
+    float u = (t/1.2 + i/5.0) % 1;
+
+    stroke(220, 115, 160, 100*(1-u));
+
+    float r = 65 + 205*u;
+
+    ellipse(0, 0, 2*r, 2*r);
+  }
+}
+
+// 函式三：繪製抽象花瓣曲線
+void flower(float t, float p) {
+  noFill();
+  strokeWeight(1.5);
+
+  for (int i = 0; i < 24; i++) {
+    float k = i/23.0;
+
+    stroke(lerpColor(
+      color(123, 82, 156, 125),
+      color(246, 112, 145, 205), k));
+
+    beginShape();
+
+    for (int j = 0; j <= 180; j++) {
+      float a = TWO_PI*j/180.0;
+
+      float r = (43 + i*4.2)*(1+0.24*p)
+        + (11+i*0.65)*sin(5*a+t*0.7+i*0.12);
+
+      float angle = a + i*0.035 + t*0.12;
+
+      vertex(r*cos(angle), r*sin(angle));
+    }
+
+    endShape(CLOSE);
+  }
+}`
         },
-
-        // 15. 侵蝕 (賴奕晴)
+        // 15. 侵蝕 (EXACT port)
         {
           id: 'PF-15',
           deptIds: ['health'],
-          deptLabel: '衛教系大一',
           freq: '1.2 Hz',
           accentColor: '#fb7185',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: '侵蝕',
-          author: '賴奕晴（衛教系大一）',
+          accentGlow: 'rgba(251, 113, 133, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/15_erosion.mp4',
-          driveHint: '侵蝕 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261128e.pde',
-          tech: 'Teal Healthy Particle Field ‧ Orange Burning Front ‧ Ash Smoke',
-          tags: ['菸害防制', '陣列粒子', '燃燒與灰燼'],
-          interactHint: '互動提示：點擊畫布重置青綠健康粒子場，重新觀察橘紅燃燒界線推進並轉化為灰白煙霧的過程。',
-          fullStatement: `本作品與Chatgpt共同討論，以「菸害」為創作主題，透過抽象粒子的色彩與動態變化，呈現菸害對人體健康逐漸累積的影響。畫面初始由大量青綠色粒子構成，象徵健康的身體與生命力。隨著橘紅色的燃燒界線緩慢推進，原本具有活力的粒子逐漸失去色彩，轉化為灰白色的灰燼與煙霧，呈現生命受到侵蝕的過程。
+          title: '侵蝕',
+          author: '賴奕晴（衛教系大一）',
+          tech: '2000 Elliptical Particles (Seed 81) ‧ 3-Stage Burn Front',
+          tags: ['菸害防制', '2000 橢圓粒子', '固定種子 81', '由上往下燃燒侵蝕', '原生 600×600 原碼轉譯'],
+          dimensions: '300 × 190 cm (牆面投影)',
+          interactHint: '互動提示：15 秒完整循環還原 2000 顆橢圓健康粒子由上往下燃燒化為灰燼煙霧；點擊可重播。',
+          spatialNote: '建議以橫幅投影展現青綠生命力被橘紅火線吞噬、化為灰燼飄散的強烈視覺警示意象。',
+          conceptMain: '以「菸害」為創作主題，運用陣列粒子呈現健康逐漸流失的隱蔽過程。大量青綠色粒子象徵健康與生命力，隨著橘紅色燃燒界線緩慢推進，粒子逐漸失去色彩並轉化為灰白色灰燼與煙霧飄散消逝，提醒觀者重視菸害防制。',
+          pdeCode: `// Erosion — 侵蝕
 
-在色彩設計上，運用青綠色與橘紅色形成冷暖對比，並透過灰白色粒子的飄散與消逝，表現健康逐漸流失的意象。作品刻意不使用具象的香菸或人體器官，而是以抽象的視覺變化呈現菸害的隱蔽性與累積性。
+// false：動畫預覽
+// true：輸出影片影格
+boolean exportVideo = true;
 
-程式設計方面，主要運用陣列技巧儲存每個粒子的座標、大小、速度及色彩等屬性，搭配迴圈與條件判斷，使每個粒子具有不同的運動特性，形成自然且不規則的燃燒與煙霧效果。
+// 粒子數量
+int num = 2000;
 
-希望藉由這件作品傳達，菸害並不一定能在短時間內被察覺，而可能在日常生活中逐漸累積，提醒觀者重視自身健康與菸害防制的重要性。`,
-          fullCode: `// sketch_261128e.pde — 侵蝕 (賴奕晴)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 賴奕晴 / 侵蝕」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+// 宣告粒子陣列
+float[] x = new float[num];
+float[] y = new float[num];
+float[] s = new float[num];
+float[] speed = new float[num];
+float[] phase = new float[num];
+float[] tone = new float[num];
+
+void setup() {
+  size(600, 600);
+  smooth(8);
+  frameRate(60);
+
+  randomSeed(81);
+
+  // 初始化陣列
+  for (int i = 0; i < num; i++) {
+
+    float a = random(TWO_PI);
+    float r = sqrt(random(1));
+
+    x[i] = cos(a) * 180 * r;
+    y[i] = sin(a) * 205 * r;
+
+    s[i] = random(1.5, 4.5);
+    speed[i] = random(18, 40);
+    phase[i] = random(TWO_PI);
+    tone[i] = random(120, 190);
+  }
+}
+
+void draw() {
+  background(16, 22, 25);
+
+  translate(width/2, height/2);
+
+  // 15秒為一個動畫週期
+  float t = ((frameCount-1)/60.0) % 15;
+
+  // 燃燒界線由上往下移動
+  float burn = -240
+    + 480 * constrain((t-2)/11.0, 0, 1);
+
+  noStroke();
+
+  // 逐一讀取粒子陣列
+  for (int i = 0; i < num; i++) {
+
+    // 產生不規則的燃燒界線
+    float edge = burn
+      + 16*sin(x[i]*0.035+t*0.8);
+
+    float d = edge - y[i];
+
+    // 粒子的微幅律動
+    float px = x[i]
+      + 3*sin(t*1.7+phase[i]);
+
+    float py = y[i]
+      + 3*cos(t*1.5+phase[i]);
+
+    float size = s[i];
+
+    // 階段一：尚未受到侵蝕
+    if (d < -12) {
+
+      fill(104, tone[i], 158, 210);
+
+    }
+
+    // 階段二：正在燃燒
+    else if (d < 12) {
+
+      fill(255, 155, 77, 240);
+      size *= 1.35;
+
+    }
+
+    // 階段三：化為灰燼與煙霧
+    else {
+
+      float age = (d-12)/43.6;
+
+      // 灰燼左右飄散
+      px += sin(age*1.7+phase[i])
+        * age * 10 + age*7;
+
+      // 煙霧向上飄移
+      py -= age * speed[i];
+
+      // 粒子逐漸擴散
+      size *= 1 + age*0.22;
+
+      // 透明度逐漸降低
+      float alpha = max(0, 165-age*23);
+
+      fill(169, 174, 177, alpha);
+    }
+
+    ellipse(px, py, size, size);
+  }
+
+  // 影片輸出功能
+  if (exportVideo) {
+
+    saveFrame("output/####.png");
+
+    if (frameCount >= 900) {
+      exit();
+    }
+  }
+}`
         },
-
-        // 16. 裂痕 Fracture (賴奕晴)
+        // 16. 裂痕 Fracture (EXACT port)
         {
           id: 'PF-16',
           deptIds: ['health'],
-          deptLabel: '衛教系大一',
           freq: '1.2 Hz',
           accentColor: '#fb7185',
-          portType: 'reconstructed',
-          statusLabel: '理念模擬轉譯・待補原碼',
-          title: '裂痕 Fracture',
-          author: '賴奕晴（衛教系大一）',
+          accentGlow: 'rgba(251, 113, 133, 0.28)',
+          portType: 'exact',
+          statusLabel: '原碼轉譯',
           mediaType: 'video',
           mediaSrc: './assets/videos/16_fracture.mp4',
-          driveHint: '裂痕 Fracture 錄影檔 (.mp4)',
-          pdeFilename: 'sketch_261128d.pde',
-          tech: 'Nested Loop Grid ‧ Crimson Fracture ‧ Kintsugi Gold Veins',
-          tags: ['雙層迴圈', '心理創傷', '日本金繼修復'],
-          interactHint: '互動提示：點擊畫布重新體驗「米灰秩序 → 暗紅破碎散開 → 碎片歸位與金繼修復」的完整歷程。',
-          fullStatement: `本作品與Chatgpt共同討論，以「創傷」為主題，透過抽象的幾何圖形呈現心理創傷所帶來的破壞與修復過程。畫面由許多重複排列的方形組成，象徵個體原本穩定且具有秩序的內在世界。隨著時間推移，原本規律的圖形逐漸破碎、旋轉並向外散開，色彩也由平靜的米灰色轉為暗紅色，表現創傷所帶來的混亂、不安與失序。
+          title: '裂痕 Fracture',
+          author: '賴奕晴（衛教系大一）',
+          tech: 'Circular Grid (r ≤ 8.5) ‧ Crack Band ‧ Kintsugi Gold Sutures',
+          tags: ['雙層迴圈圓形網格', '裂痕帶強調', '15 秒破碎與修復', '金繼縫合線', '原生 600×600 原碼轉譯'],
+          dimensions: '240 × 240 cm (美術館燈箱或投影)',
+          interactHint: '互動提示：15 秒完整循環呈現圓形方塊陣列破碎、暗紅裂痕帶與金繼金色主曲線＋11 條縫合線；點擊可重播。',
+          spatialNote: '極適合正方形燈箱畫框或暗房投影，讓後半段浮現的溫潤金繼修復線條成為展場最動人的收尾。',
+          conceptMain: '以「心理創傷」為題，透過雙層迴圈排列的米灰色方形象徵原本穩定的內在秩序；隨時間破碎、旋轉、散開並轉為暗紅，呈現創傷失序；後半段融入日本「金繼」工藝，碎片歸位並浮現金色修復線條，象徵帶著痕跡重建屬於自己的完整性。',
+          pdeCode: `// Fracture — 裂痕
+// false：動畫預覽
+// true：輸出影片影格
+boolean exportVideo = true;
 
-在動畫後半段，散落的碎片逐漸回到原本的位置，並出現金色的修復線條。此部分融入日本金繼工藝的概念，不刻意掩蓋破碎的痕跡，而是將裂痕轉化為作品的一部分，象徵創傷後的修復並不代表傷害從未發生，而是逐漸學會接納過去的經歷。
+void setup() {
+  size(600, 600);
+  smooth(8);
+  frameRate(60);
+}
 
-程式設計方面，以雙層迴圈重複繪製幾何圖形，並透過位置、角度、大小及色彩的變化，呈現從秩序走向混亂，再由混亂逐步重建的動態過程。
+void draw() {
+  background(21, 20, 23);
 
-希望藉由此作品傳達，修復不一定是回到受傷前的狀態，而是帶著曾經留下的痕跡，重新建立屬於自己的完整性。`,
-          fullCode: `// sketch_261128d.pde — 裂痕 Fracture (賴奕晴)
-// ------------------------------------------------------------------
-// 【待補原始碼說明】
-// 此檔案目前存放於共用雲端硬碟「期末展素材 / 賴奕晴 / 裂痕 Fracture」資料夾中。
-// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
-// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
-// ------------------------------------------------------------------`
+  float t = ((frameCount - 1) / 60.0) % 15;
+
+  // 控制破碎及修復的程度
+  float damage = transition(2, 6, t)
+    * (1 - transition(8, 13, t));
+
+  float healing = transition(8, 13, t);
+
+  translate(width/2, height/2);
+
+  // 雙層迴圈：建立幾何圖形
+  for (int y = -8; y <= 8; y++) {
+    for (int x = -8; x <= 8; x++) {
+
+      float r = sqrt(x*x + y*y);
+
+      if (r > 8.5) {
+        continue;
+      }
+
+      float a = atan2(y, x);
+
+      // 每個碎片具有固定的差異
+      float seed = sin(x*12.9898 + y*78.233)
+        * 43758.5453;
+
+      float n = seed - floor(seed);
+
+      // 判斷裂痕的位置
+      boolean crack =
+        abs(x - 0.65*y - 0.7*sin(y*0.9)) < 1;
+
+      // 控制碎片向外散開
+      float shift = damage * (20 + 85*n);
+
+      float px = x*24 + cos(a)*shift;
+      float py = y*24 + sin(a)*shift;
+
+      pushMatrix();
+
+      translate(px, py);
+
+      // 破碎時產生旋轉
+      rotate(damage*(n-0.5)*2.3
+        + 0.03*sin(t*2+r));
+
+      // 色彩由米灰色轉為暗紅色
+      float k = constrain(
+        damage*0.8 + (crack ? 0.65 : 0.08),
+        0, 1);
+
+      color normal = color(195, 187, 174);
+      color injured = color(142, 37, 48);
+
+      fill(lerpColor(normal, injured, k));
+      noStroke();
+
+      // 碎片大小變化
+      float s = 20 - damage*8*n;
+
+      rectMode(CENTER);
+      rect(0, 0, s, s);
+
+      popMatrix();
+    }
+  }
+
+  // 金色修復線條
+  noFill();
+  strokeWeight(1.6);
+  stroke(225, 190, 125, healing*230);
+
+  beginShape();
+
+  for (int y = -8; y <= 8; y++) {
+
+    float x = 0.65*y + 0.7*sin(y*0.9);
+
+    vertex(x*24, y*24);
+  }
+
+  endShape();
+
+  // 迴圈：繪製象徵修復的縫合線
+  for (int i = -5; i <= 5; i++) {
+
+    float y = i*30;
+
+    float x = 0.65*y
+      + 0.7*sin(y/24*0.9)*24;
+
+    line(x-12, y+7, x+12, y-7);
+  }
+
+  // 影片輸出功能
+  if (exportVideo) {
+
+    saveFrame("output/####.png");
+
+    if (frameCount >= 900) {
+      exit();
+    }
+  }
+}
+
+// 控制動畫的平滑過渡
+float transition(float start, float end, float t) {
+
+  float k = constrain(
+    (t-start)/(end-start), 0, 1);
+
+  return k*k*(3-2*k);
+}`
         }
+      ];
+
+      /* -----------------------------------------
+         2. COLOR & SEEDED RANDOM HELPERS
+         ----------------------------------------- */
+      function createSeededRandom(seed) {
+        let s = seed >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function constrain(v, min, max) {
+        return v < min ? min : (v > max ? max : v);
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function smoothStep(start, end, value) {
+        const t = constrain((value - start) / (end - start), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
       ];
 
       /* -----------------------------------------
@@ -2098,777 +3735,777 @@ void mousePressed() {
             }
           };
         }
+        // 8. PF-08: 《key infinity》 (100% EXACT port of 800x800 Processing sketch)
+        if (artworkId === 'PF-08') {
+          const layers = 26, amount = 28, twist = 5.0, maxRadius = 630;
+          const speed = -0.0005, timeSpeed = 1.0, strength = 0.8;
+          const echo = 0.5, echoCount = isThumb ? 1 : 3;
+          const waveCount = 7, waveSpeed = 0.28, waveRadius = 570;
+          const blackPattern = [true, true, false, true, true, true, false];
+          const radius = new Float32Array(layers + 1);
+          const offset = new Float32Array(layers + 1);
+          const phaseOffset = new Float32Array(layers);
+          const vibration = Array.from({ length: layers }, () => new Float32Array(amount));
+          const displacement = Array.from({ length: layers }, () => new Float32Array(amount));
+          for (let i = 0; i <= layers; i++) {
+            const p = i / layers;
+            radius[i] = maxRadius * Math.pow(p, 2.2);
+            offset[i] = p * twist;
+          }
+          for (let i = 0; i < layers; i++) phaseOffset[i] = i * 0.65;
 
-        // 2. PF-02: 《冬季的節奏》 (Exact 800×800 logical coordinate mapping)
-        if (artworkId === 'PF-02') {
-          let frame = 0, startingHue = Math.random() * 360, obstacles = [], shockwaves = [], particles = [], rings = [], pDown = false, lmx = 400, lmy = 400;
-          const pCount = isThumb ? 120 : 800;
-          function init() {
-            frame = 0; startingHue = Math.random() * 360;
-            obstacles = []; shockwaves = []; rings = []; particles = [];
-            for (let j = 0; j < 4; j++) {
-              const rowHue = (startingHue + j * 90) % 360;
-              for (let i = 0; i < 4; i++) {
-                obstacles.push({
-                  x: i * 200 + 100, y: j * 200 + 100, size: 60,
-                  vx: (isThumb && j === 1 && i === 0) ? 4 : 0,
-                  baseHue: rowHue, hueVal: (rowHue + (Math.random() * 30 - 15) + 360) % 360
-                });
-              }
+          let rotation = 0, time = 0;
+          const arcSteps = isThumb ? 4 : 12;
+          const waveSteps = isThumb ? 90 : 240;
+
+          function drawKey(ctx, i, a1, a2, r1, r2, shift) {
+            ctx.beginPath();
+            for (let k = 0; k <= arcSteps; k++) {
+              const a = lerp(a1, a2, k / arcSteps) + offset[i + 1] + shift;
+              const px = Math.cos(a) * r2, py = Math.sin(a) * r2;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
             }
-            for (let i = 0; i < pCount; i++) {
-              particles.push({ x: Math.random() * 800, y: Math.random() * 800, vx: 0, vy: 0.5 + Math.random() });
+            for (let k = arcSteps; k >= 0; k--) {
+              const a = lerp(a1, a2, k / arcSteps) + offset[i] + shift;
+              ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
             }
+            ctx.closePath();
+            ctx.fill();
           }
-          init();
-          function toLogical(x, y, w, h) {
-            const s = Math.min(w, h) / 800;
-            return { x: (x - (w - 800 * s) * 0.5) / s, y: (y - (h - 800 * s) * 0.5) / s };
-          }
+
           return {
-            init, reset: init,
-            onPointerDown(x, y, w, h) {
-              const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; pDown = true;
-              for (const ob of obstacles) {
-                if (Math.abs(lp.x - ob.x) <= ob.size * 0.5 && Math.abs(lp.y - ob.y) <= ob.size * 0.5) {
-                  ob.vx = ob.vx === 0 ? (Math.random() < 0.5 ? 4 : -4) : 0; break;
-                }
-              }
-              const hue = ((lp.x * 0.2 + lp.y * 0.2 - frame * 0.5) % 360 + 360) % 360;
-              rings.push({ x: lp.x, y: lp.y, radius: 0, alpha: 100, hue });
-            },
-            onPointerMove(x, y, w, h) { const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; },
-            onPointerUp() { pDown = false; },
-            update() {
-              frame++;
-              for (let i = shockwaves.length - 1; i >= 0; i--) {
-                shockwaves[i].radius += 15; shockwaves[i].alpha -= 4;
-                if (shockwaves[i].alpha <= 0) shockwaves.splice(i, 1);
-              }
-              for (let i = 0; i < obstacles.length; i++) {
-                const a = obstacles[i];
-                a.x += a.vx;
-                if (a.x - a.size * 0.5 < 0) { a.x = a.size * 0.5; a.vx = Math.abs(a.vx); a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360; shockwaves.push({ x: 0, y: a.y, radius: 0, alpha: 100, thickness: 60 }); }
-                else if (a.x + a.size * 0.5 > 800) { a.x = 800 - a.size * 0.5; a.vx = -Math.abs(a.vx); a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360; shockwaves.push({ x: 800, y: a.y, radius: 0, alpha: 100, thickness: 60 }); }
-                for (let j = i + 1; j < obstacles.length; j++) {
-                  const b = obstacles[j];
-                  if (Math.abs(a.y - b.y) < 1 && Math.abs(a.x - b.x) < a.size) {
-                    const tmp = a.vx; a.vx = b.vx; b.vx = tmp;
-                    const ov = (a.size - Math.abs(a.x - b.x)) * 0.5;
-                    if (a.x < b.x) { a.x -= ov; b.x += ov; } else { a.x += ov; b.x -= ov; }
-                    a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360;
-                    b.hueVal = (b.baseHue + (Math.random() * 100 - 50) + 360) % 360;
-                    shockwaves.push({ x: (a.x + b.x) * 0.5, y: a.y, radius: 0, alpha: 100, thickness: 60 });
-                  }
-                }
-              }
-              for (const p of particles) {
-                p.vy += 0.05; p.vx += (Math.random() - 0.5) * 0.2;
-                if (pDown) {
-                  const dx = p.x - lmx, dy = p.y - lmy, d = Math.hypot(dx, dy);
-                  if (d < 200 && d > 1) { p.vx += (dx / d) * 2.5; p.vy += (dy / d) * 2.5; }
-                }
-                p.vx *= 0.95; p.vy *= 0.95; p.x += p.vx; p.y += p.vy;
-                if (p.y > 800) { p.y = 0; p.x = Math.random() * 800; }
-                if (p.x < 0) p.x = 800; if (p.x > 800) p.x = 0;
-                for (const ob of obstacles) {
-                  const dx = p.x - ob.x, dy = p.y - ob.y, hs = ob.size * 0.5 + 2;
-                  if (Math.abs(dx) < hs && Math.abs(dy) < hs) {
-                    if (hs - Math.abs(dx) < hs - Math.abs(dy)) { p.x = ob.x + (dx > 0 ? hs : -hs); p.vx = -p.vx * 0.8 + ob.vx * 0.6; }
-                    else { p.y = ob.y + (dy > 0 ? hs : -hs); p.vy = -Math.abs(p.vy) * 0.7; }
-                  }
-                }
-              }
-              for (let i = rings.length - 1; i >= 0; i--) {
-                rings[i].radius += 13; rings[i].alpha -= 1.5;
-                if (rings[i].alpha <= 0) rings.splice(i, 1);
-              }
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#040509'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 800, ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-
-              const step = isThumb ? 80 : 40;
-              for (let x = 0; x < 800; x += step) {
-                for (let y = 0; y < 800; y += step) {
-                  const hue = ((x * 0.2 + y * 0.2 - frame * 0.5) % 360 + 360) % 360;
-                  let sat = 60, bri = 20;
-                  for (const sw of shockwaves) {
-                    const d = Math.hypot(x + step * 0.5 - sw.x, y + step * 0.5 - sw.y);
-                    if (Math.abs(d - sw.radius) < sw.thickness) {
-                      const f = (1 - Math.abs(d - sw.radius) / sw.thickness) * (sw.alpha / 100);
-                      bri = Math.min(100, bri + 80 * f); sat = Math.max(0, sat - 5 * f);
-                    }
-                  }
-                  ctx.fillStyle = hsbToCss(hue, sat, bri);
-                  ctx.fillRect(x, y, step + 0.8, step + 0.8);
-                }
-              }
-              for (const ob of obstacles) {
-                ctx.fillStyle = hsbToCss(ob.hueVal, 80, 100);
-                ctx.fillRect(ob.x - ob.size * 0.5, ob.y - ob.size * 0.5, ob.size, ob.size);
-              }
-              ctx.fillStyle = 'rgba(255,255,255,0.88)';
-              ctx.beginPath();
-              for (const p of particles) { ctx.moveTo(p.x + 2, p.y); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); }
-              ctx.fill();
-              for (const r of rings) {
-                ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-                ctx.strokeStyle = hsbToCss(r.hue, 80, 100, r.alpha / 100); ctx.lineWidth = 4; ctx.stroke();
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // 3. PF-03: 《冬季的秩序》 (Exact 800×800 logical, 15-step concentric obstacles)
-        if (artworkId === 'PF-03') {
-          let frame = 0, obstacles = [], particles = [], rings = [], pDown = false, lmx = 400, lmy = 400;
-          const pCount = isThumb ? 120 : 800;
-          function init() {
-            frame = 0; obstacles = []; particles = []; rings = [];
-            for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) obstacles.push({ x: i * 200 + 100, y: j * 200 + 100, size: 60 });
-            for (let i = 0; i < pCount; i++) particles.push({ x: Math.random() * 800, y: Math.random() * 800, vx: 0, vy: 0, seed: Math.random() * 100 });
-          }
-          init();
-          function toLogical(x, y, w, h) {
-            const s = Math.min(w, h) / 800;
-            return { x: (x - (w - 800 * s) * 0.5) / s, y: (y - (h - 800 * s) * 0.5) / s };
-          }
-          return {
-            init, reset: init,
-            onPointerDown(x, y, w, h) {
-              const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; pDown = true;
-              const hue = ((lp.x * 0.2 + lp.y * 0.2 - frame * 0.5) % 360 + 360) % 360;
-              rings.push({ x: lp.x, y: lp.y, radius: 0, alpha: 100, hue });
-            },
-            onPointerMove(x, y, w, h) { const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; },
-            onPointerUp() { pDown = false; },
-            update() {
-              frame++;
-              for (const p of particles) {
-                const n1 = Math.sin(p.x * 0.01 + frame * 0.012 + p.seed) * Math.cos(p.y * 0.01 - frame * 0.01);
-                const n2 = Math.cos(p.x * 0.01 - frame * 0.01) * Math.sin(p.y * 0.01 + frame * 0.012 + p.seed);
-                p.vx += n1 * 0.14; p.vy += n2 * 0.14;
-                if (pDown) {
-                  const dx = p.x - lmx, dy = p.y - lmy, d = Math.hypot(dx, dy);
-                  if (d < 200 && d > 1) { p.vx += (dx / d) * 2.0; p.vy += (dy / d) * 2.0; }
-                }
-                p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
-                if (p.x < 0) p.x = 800; if (p.x > 800) p.x = 0;
-                if (p.y < 0) p.y = 800; if (p.y > 800) p.y = 0;
-                for (const ob of obstacles) {
-                  const dx = p.x - ob.x, dy = p.y - ob.y, hs = ob.size * 0.5 + 2;
-                  if (Math.abs(dx) < hs && Math.abs(dy) < hs) {
-                    if (hs - Math.abs(dx) < hs - Math.abs(dy)) { p.x = ob.x + (dx > 0 ? hs : -hs); p.vx = -p.vx * 0.85; }
-                    else { p.y = ob.y + (dy > 0 ? hs : -hs); p.vy = -p.vy * 0.85; }
-                  }
-                }
-              }
-              for (let i = rings.length - 1; i >= 0; i--) {
-                rings[i].radius += 13; rings[i].alpha -= 1.5;
-                if (rings[i].alpha <= 0) rings.splice(i, 1);
-              }
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#040509'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 800, ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-
-              const step = isThumb ? 80 : 40;
-              for (let x = 0; x < 800; x += step) {
-                for (let y = 0; y < 800; y += step) {
-                  const hue = ((x * 0.2 + y * 0.2 - frame * 0.5) % 360 + 360) % 360;
-                  ctx.fillStyle = hsbToCss(hue, 60, 20);
-                  ctx.fillRect(x, y, step + 0.8, step + 0.8);
-                }
-              }
-              const steps = isThumb ? 7 : 15;
-              for (const ob of obstacles) {
-                const localHue = ((ob.x * 0.2 + ob.y * 0.2 - frame * 0.5) % 360 + 360) % 360;
-                for (let i = 0; i < steps; i++) {
-                  const t = i / (steps - 1), sz = ob.size * (1 - t * 0.85);
-                  ctx.fillStyle = hsbToCss(localHue, t * 60, 100 - t * 20);
-                  ctx.fillRect(ob.x - sz * 0.5, ob.y - sz * 0.5, sz, sz);
-                }
-              }
-              ctx.fillStyle = 'rgba(255,255,255,0.88)';
-              ctx.beginPath();
-              for (const p of particles) { ctx.moveTo(p.x + 2, p.y); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); }
-              ctx.fill();
-              for (const r of rings) {
-                ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-                ctx.strokeStyle = hsbToCss(r.hue, 80, 100, r.alpha / 100); ctx.lineWidth = 4; ctx.stroke();
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // 4. PF-04: 《Star Blazing》 (Exact 1000×1000 logical, 5-Click SuperGiant)
-        if (artworkId === 'PF-04') {
-          let frame = 0, globalHue = 0, clickCount = 0, bgRects = [], giantStars = [], starParticles = [], idleFrames = 0;
-          function spawnGiant(tx, ty, isSuper) {
-            const dist = 1200;
-            giantStars.push({
-              x: tx + Math.cos(-Math.PI / 4) * dist, y: ty + Math.sin(-Math.PI / 4) * dist,
-              tx, ty, speed: isSuper ? 5 : 8, innerR: isSuper ? 80 : 40, outerR: isSuper ? 200 : 100,
-              rot: 0, isSuper
-            });
-          }
-          function init() { frame = 0; globalHue = 0; clickCount = 0; bgRects = []; giantStars = []; starParticles = []; idleFrames = 0; spawnGiant(500, 500, false); }
-          init();
-          function toLogical(x, y, w, h) {
-            const s = Math.min(w, h) / 1000;
-            return { x: (x - (w - 1000 * s) * 0.5) / s, y: (y - (h - 1000 * s) * 0.5) / s };
-          }
-          return {
-            init, reset: init,
-            onPointerDown(x, y, w, h) {
-              idleFrames = 0;
-              const lp = toLogical(x, y, w, h);
-              clickCount++;
-              const isSuper = clickCount >= 5;
-              if (isSuper) clickCount = 0;
-              spawnGiant(lp.x, lp.y, isSuper);
-            },
+            init() { rotation = 0; time = 0; },
+            reset() { rotation = 0; time = 0; },
+            onPointerDown() { rotation = 0; time = 0; },
             onPointerMove() {}, onPointerUp() {},
             update() {
-              frame++; idleFrames++;
-              globalHue = (globalHue + 1) % 360;
-              if (idleFrames > 150) {
-                idleFrames = 0;
-                spawnGiant(250 + Math.random() * 500, 250 + Math.random() * 500, Math.random() < 0.25);
+              for (let i = 0; i < layers; i++) {
+                for (let j = 0; j < amount; j++) {
+                  const wave = Math.sin(time * 5 - phaseOffset[i] + j * 0.23);
+                  const res = Math.pow((1 + Math.sin(time * 8 - i * 0.45 + j * 0.8)) / 2, 5);
+                  vibration[i][j] = constrain(strength * (0.28 * (wave + 1) + 0.28 * res), 0, 0.85);
+                  displacement[i][j] = Math.sin(time * 4 - i * 0.6 + j * 0.3) * 0.055 * strength;
+                }
               }
-              if (frame % 3 === 0) {
-                bgRects.push({ x: 500, y: Math.random() * 1000, w: 20 + Math.random() * 60, h: 100 + Math.random() * 400, vx: (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 5), hue: globalHue });
-              }
-              for (let i = bgRects.length - 1; i >= 0; i--) {
-                bgRects[i].x += bgRects[i].vx;
-                if (bgRects[i].x < -100 || bgRects[i].x > 1100) bgRects.splice(i, 1);
-              }
-              for (let i = giantStars.length - 1; i >= 0; i--) {
-                const gs = giantStars[i]; gs.rot -= 0.05;
-                const dx = gs.tx - gs.x, dy = gs.ty - gs.y, d = Math.hypot(dx, dy);
-                if (d <= gs.speed) {
-                  const counts = gs.isSuper ? [6, 12, 18] : [6];
-                  counts.forEach((n, layer) => {
-                    const orb = (layer % 2 === 0 ? 1 : -1) * (0.04 - layer * 0.006);
-                    const exp = 3.0 + layer * 1.8;
-                    for (let k = 0; k < n; k++) {
-                      starParticles.push({ cx: gs.tx, cy: gs.ty, angle: (Math.PI * 2 * k) / n, radius: 0, exp, orb, selfRot: 0, hue: (globalHue + layer * 40 + k * 20) % 360, alpha: 100 });
-                    }
-                  });
-                  giantStars.splice(i, 1);
-                } else { gs.x += (dx / d) * gs.speed; gs.y += (dy / d) * gs.speed; }
-              }
-              for (let i = starParticles.length - 1; i >= 0; i--) {
-                const sp = starParticles[i]; sp.radius += sp.exp; sp.angle += sp.orb; sp.selfRot += 0.12; sp.alpha -= 1.2;
-                if (sp.alpha <= 0) starParticles.splice(i, 1);
-              }
+              rotation += speed;
+              time += timeSpeed / 60.0;
             },
-            draw(ctx, w, h) {
-              ctx.fillStyle = hsbToCss(globalHue, 60, 20); ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 1000, ox = (w - 1000 * s) * 0.5, oy = (h - 1000 * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              for (const br of bgRects) {
-                ctx.fillStyle = hsbToCss(br.hue, 80, 90, 0.4);
-                ctx.fillRect(br.x - br.w * 0.5, br.y - br.h * 0.5, br.w, br.h);
-              }
-              for (const sp of starParticles) {
-                drawFivePointStar(ctx, sp.cx + Math.cos(sp.angle) * sp.radius, sp.cy + Math.sin(sp.angle) * sp.radius, 25, 10, sp.selfRot, hsbToCss(sp.hue, 85, 100, sp.alpha / 100), `rgba(0,0,0,${sp.alpha / 100})`, 2);
-              }
-              for (const gs of giantStars) {
-                drawFivePointStar(ctx, gs.x, gs.y, gs.outerR, gs.innerR, gs.rot, '#ffffff', '#000000', 3);
-              }
-              ctx.restore();
-              if (!isThumb) {
-                ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(14, h - 42, 152, 28);
-                ctx.strokeStyle = clickCount === 4 ? '#facc15' : 'rgba(255,255,255,0.25)'; ctx.strokeRect(14, h - 42, 152, 28);
-                ctx.fillStyle = clickCount === 4 ? '#fde047' : '#e2e8f0'; ctx.font = '12px "JetBrains Mono", monospace';
-                ctx.fillText(`點擊蓄力: ${clickCount}/5`, 26, h - 24);
-              }
-            }
-          };
-        }
-
-        // 5. PF-05: 《城市縫隙》 (Exact 600×600 Bauhaus Port)
-        if (artworkId === 'PF-05') {
-          return {
-            init() {}, reset() {}, onPointerDown() {}, onPointerMove() {}, onPointerUp() {}, update() {},
-            draw(ctx, w, h) {
-              ctx.fillStyle = 'rgb(240, 235, 220)'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              // drawBars
-              const bars = [
-                [40, 150, 35, 300, 'rgb(190, 55, 45)'], [100, 70, 55, 420, 'rgb(40, 85, 145)'],
-                [190, 190, 30, 270, 'rgb(225, 175, 55)'], [260, 40, 45, 400, 'rgb(35, 35, 35)'],
-                [350, 120, 60, 350, 'rgb(190, 55, 45)'], [460, 180, 35, 280, 'rgb(40, 85, 145)'],
-                [530, 80, 30, 390, 'rgb(225, 175, 55)']
-              ];
-              bars.forEach(([x, y, bw, bh, col]) => { ctx.fillStyle = col; ctx.fillRect(x, y, bw, bh); });
-              // drawShapes
-              ctx.fillStyle = 'rgba(225, 175, 55, 0.823)'; ctx.beginPath(); ctx.arc(170, 250, 85, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = 'rgba(190, 55, 45, 0.745)'; ctx.beginPath(); ctx.arc(260, 300, 75, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = 'rgba(40, 85, 145, 0.706)'; ctx.beginPath(); ctx.arc(340, 260, 65, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = 'rgb(35, 35, 35)'; ctx.fillRect(80, 450, 180, 45);
-              ctx.fillStyle = 'rgb(190, 55, 45)'; ctx.fillRect(300, 500, 200, 35);
-              // drawCircles
-              ctx.lineWidth = 4;
-              ctx.strokeStyle = 'rgb(35, 35, 35)'; ctx.beginPath(); ctx.arc(450, 120, 50, 0, Math.PI * 2); ctx.stroke();
-              ctx.strokeStyle = 'rgb(190, 55, 45)'; ctx.beginPath(); ctx.arc(450, 120, 32.5, 0, Math.PI * 2); ctx.stroke();
-              ctx.strokeStyle = 'rgb(225, 175, 55)'; ctx.beginPath(); ctx.arc(130, 520, 45, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = 'rgb(40, 85, 145)'; ctx.beginPath(); ctx.arc(520, 350, 17.5, 0, Math.PI * 2); ctx.fill();
-              // drawLines
-              ctx.strokeStyle = 'rgba(35, 35, 35, 0.843)'; ctx.lineWidth = 2.2;
-              [[0, 100, 600, 500], [0, 400, 600, 150], [50, 550, 500, 50], [250, 0, 550, 600]].forEach(([x1, y1, x2, y2]) => {
-                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-              });
-              ctx.restore();
-            }
-          };
-        }
-
-        // 6. PF-06: 《渦動》 (Exact 600×600 Port)
-        if (artworkId === 'PF-06') {
-          let angle = 0, pulse = 0, mode = 0, isPressed = false, lmx = -999, lmy = -999;
-          function toLogical(x, y, w, h) {
-            const s = Math.min(w, h) / 600;
-            return { x: (x - (w - 600 * s) * 0.5) / s, y: (y - (h - 600 * s) * 0.5) / s };
-          }
-          return {
-            init() { angle = 0; pulse = 0; mode = 0; isPressed = false; },
-            reset() { angle = 0; pulse = 0; mode = 0; },
-            onPointerDown(x, y, w, h) { isPressed = true; const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; mode = 1 - mode; },
-            onPointerMove(x, y, w, h) { const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; },
-            onPointerUp() { isPressed = false; },
-            update() { angle += isPressed ? 0.04 : 0.008; pulse += 0.04; },
             draw(ctx, w, h) {
               ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
-              ctx.save(); ctx.translate(ox + 300 * s, oy + 300 * s); ctx.scale(s, s); ctx.rotate(angle);
+              const s = Math.min(w, h) / 800;
+              ctx.save();
+              ctx.translate(w * 0.5, h * 0.5);
+              ctx.scale(s, s);
+              ctx.rotate(rotation);
 
-              const rings = 18, count = 48, cosA = Math.cos(angle), sinA = Math.sin(angle);
-              for (let r = 0; r < rings; r++) {
-                const radius = 20 + r * 21;
-                const dotSize = (14 + Math.sin(pulse + r * 0.4) * 5) * 0.5;
-                for (let i = 0; i < count; i++) {
-                  const a = (Math.PI * 2 * i) / count;
-                  const rad = radius + Math.sin(a * 6 + pulse + r * 0.3) * 12;
-                  let x = Math.cos(a) * rad, y = Math.sin(a) * rad;
-                  if (mode === 1) { x += Math.sin(a * 8 + pulse) * 20; y += Math.cos(a * 8 + pulse) * 20; }
-                  if (!isThumb && lmx > -500) {
-                    const wx = 300 + x * cosA - y * sinA, wy = 300 + x * sinA + y * cosA;
-                    const d = Math.hypot(wx - lmx, wy - lmy);
-                    if (d < 180) { const force = (1 - d / 180) * 35; x += Math.cos(a) * force; y += Math.sin(a) * force; }
+              const unit = (Math.PI * 2) / amount;
+              const gap = unit * 0.035;
+              const keyWidth = unit * 0.27;
+              const startLayer = isThumb ? 6 : 0;
+
+              for (let i = layers - 1; i >= startLayer; i--) {
+                const r1 = radius[i], r2Base = radius[i + 1], len = r2Base - r1;
+                // Echo
+                for (let j = 0; j < amount; j++) {
+                  const a1 = unit * j, a2 = unit * (j + 1);
+                  for (let hc = echoCount; hc >= 1; hc--) {
+                    const echoR1 = r1 + hc * len * 0.09;
+                    const echoR2 = Math.max(echoR1, r1 + len * (1 - vibration[i][j]) + hc * len * 0.12);
+                    const shift = displacement[i][j] + hc * 0.035;
+                    ctx.fillStyle = `rgba(255,255,255,${(echo * 0.13) / hc})`;
+                    drawKey(ctx, i, a1 + gap, a2 - gap, echoR1, echoR2, shift);
                   }
-                  ctx.fillStyle = (r + i) % 2 === 0 ? '#ffffff' : '#000000';
-                  ctx.beginPath(); ctx.arc(x, y, dotSize, 0, Math.PI * 2); ctx.fill();
+                }
+                // White keys
+                ctx.fillStyle = '#ffffff';
+                for (let j = 0; j < amount; j++) {
+                  const a1 = unit * j, a2 = unit * (j + 1);
+                  const r2 = r1 + len * (1 - vibration[i][j]);
+                  drawKey(ctx, i, a1 + gap, a2 - gap, r1, r2, displacement[i][j]);
+                }
+                // Black keys
+                ctx.fillStyle = '#000000';
+                for (let j = 0; j < amount; j++) {
+                  if (blackPattern[j % 7]) {
+                    const center = unit * (j + 1);
+                    const bLen = len * 0.62 * (1 - vibration[i][j] * 0.7);
+                    const shift = (displacement[i][j] + displacement[i][(j + 1) % amount]) / 2;
+                    drawKey(ctx, i, center - keyWidth, center + keyWidth, r1, r1 + bLen, shift);
+                  }
                 }
               }
-              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
-              ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
-              ctx.restore();
 
-              if (!isThumb) {
-                ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '11px "JetBrains Mono", monospace';
-                ctx.fillText('MOVE : DISTORT', 16, 56);
-                ctx.fillText('HOLD : SPEED UP', 16, 74);
-                ctx.fillText('CLICK : CHANGE MODE', 16, 92);
-              }
-            }
-          };
-        }
-
-        // 7. PF-07: 《心象》 (Exact 600×600 Port)
-        if (artworkId === 'PF-07') {
-          let t = 0, chaos = 20, mode = 0, isPressed = false, mx = 300;
-          const states = ['STATE : OVERTHINKING', 'STATE : DISTORTION', 'STATE : MENTAL CHAOS'];
-          return {
-            init() { t = 0; chaos = 20; mode = 0; isPressed = false; mx = 300; },
-            reset() { t = 0; chaos = 20; mode = 0; },
-            onPointerDown() { isPressed = true; mode = (mode + 1) % 3; },
-            onPointerMove(x, y, w) { if (w > 0) mx = (x / w) * 600; },
-            onPointerUp() { isPressed = false; },
-            update() {
-              const target = 10 + (mx / 600) * 90;
-              chaos += (target - chaos) * 0.04;
-              t += isPressed ? 0.09 : 0.025;
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = hsbToCss(275, 85, 15); ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
-              ctx.save(); ctx.translate(ox + 300 * s, oy + 300 * s); ctx.scale(s, s);
-              const stepI = isThumb ? 3 : 1;
-
-              // Vertical curves
-              ctx.lineWidth = 2.5;
-              for (let i = -25; i <= 25; i += stepI) {
-                const hue = ((i * 18 + t * 40 + 180) % 360 + 360) % 360;
-                ctx.strokeStyle = hsbToCss(hue, 85, 95, 0.72);
+              // 7 Dual-frequency expanding sound waves
+              ctx.lineWidth = 1.5;
+              for (let hc = 0; hc < waveCount; hc++) {
+                const progress = (time * waveSpeed + hc / waveCount) % 1.0;
+                const rad = 12 + progress * waveRadius;
+                const alpha = constrain((1 - progress) * 115 * strength, 0, 255) / 255;
+                ctx.strokeStyle = `rgba(180,180,180,${alpha})`;
                 ctx.beginPath();
-                for (let y = -300; y <= 300; y += 24) {
-                  const wave = Math.sin(y * 0.02 + t + i * 0.3) * chaos;
-                  const twist = Math.cos(y * 0.015 - t * 1.2) * (chaos * 0.4);
-                  const x = i * 14 + wave + (mode === 1 ? twist : mode === 2 ? Math.sin(y * 0.05 + t * 2) * chaos : 0);
-                  if (y === -300) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                for (let k = 0; k <= waveSteps; k++) {
+                  const a = (k / waveSteps) * Math.PI * 2;
+                  const wave1 = strength * (1 - progress) * 10 * Math.sin(a * 18 - time * 9 + hc);
+                  const wave2 = strength * 5 * Math.sin(a * 7 + time * 3);
+                  const rr = rad + wave1 + wave2;
+                  const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+                  if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
                 }
+                ctx.closePath();
                 ctx.stroke();
               }
-
-              // Horizontal curves
-              ctx.lineWidth = 2;
-              for (let i = -25; i <= 25; i += stepI) {
-                const hue = ((i * 22 + 60 - t * 50) % 360 + 360) % 360;
-                ctx.strokeStyle = hsbToCss(hue, 80, 95, 0.65);
-                ctx.beginPath();
-                for (let x = -300; x <= 300; x += 24) {
-                  const wave = Math.cos(x * 0.02 - t + i * 0.3) * chaos;
-                  const twist = Math.sin(x * 0.015 + t * 1.2) * (chaos * 0.4);
-                  const y = i * 14 + wave + (mode === 1 ? twist : mode === 2 ? Math.cos(x * 0.05 - t * 2) * chaos : 0);
-                  if (x === -300) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-              }
-
-              // 8 Core Memory Circles
-              for (let r = 8; r >= 1; r--) {
-                const hue = (r * 42 + t * 60) % 360;
-                const rad = (r * 9 + Math.sin(t * 3 + r) * 8) * 0.5;
-                ctx.fillStyle = hsbToCss(hue, 85, 100);
-                ctx.beginPath(); ctx.arc(Math.sin(t + r) * 8, Math.cos(t + r) * 8, Math.max(2, rad), 0, Math.PI * 2); ctx.fill();
-              }
               ctx.restore();
-
-              if (!isThumb) {
-                ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = '11px "JetBrains Mono", monospace';
-                ctx.fillText('OVERLOAD', 16, 56);
-                ctx.fillText('MOVE : DISTORT', 16, 74);
-                ctx.fillText('HOLD : CHAOS', 16, 92);
-                ctx.fillText('CLICK : CHANGE MODE', 16, 110);
-                ctx.fillText(states[mode], 16, h - 18);
-              }
             }
           };
         }
 
-        // 8. PF-08: 《key infinity》
-        if (artworkId === 'PF-08') {
-          let t = 0, mx = 0.5;
-          return {
-            init() { t = 0; mx = 0.5; }, reset() { t = 0; },
-            onPointerDown() {}, onPointerMove(x, y, w) { if (w > 0) mx = x / w; }, onPointerUp() {},
-            update() { t += 0.015 + mx * 0.025; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#06070b'; ctx.fillRect(0, 0, w, h);
-              const cx = w * 0.5, cy = h * 0.5, maxR = Math.hypot(w, h) * 0.55;
-              const rings = isThumb ? 10 : 16, ringW = maxR / rings;
-              for (let r = rings; r >= 1; r--) {
-                const rad = r * ringW, keys = 24, dir = r % 2 === 0 ? 1 : -1;
-                const baseAngle = dir * (t * 0.65 - r * 0.22) + Math.sin(t * 0.8 - r * 0.35) * 0.25;
-                for (let k = 0; k < keys; k++) {
-                  const a1 = baseAngle + (k / keys) * Math.PI * 2, a2 = baseAngle + ((k + 1) / keys) * Math.PI * 2;
-                  ctx.beginPath(); ctx.arc(cx, cy, rad, a1, a2);
-                  ctx.arc(cx, cy, Math.max(2, rad - ringW * 0.92), a2, a1, true); ctx.closePath();
-                  ctx.fillStyle = k % 2 === 1 ? '#0c0f17' : `rgba(241,245,249,${0.82 + 0.18 * Math.sin(t * 2 - r * 0.5 + k * 0.4)})`;
-                  ctx.fill();
-                }
-                ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(52, 211, 153, ${0.14 + 0.1 * Math.sin(t * 2 - r * 0.4)})`; ctx.lineWidth = 1.2; ctx.stroke();
-              }
-            }
-          };
-        }
-
-        // 9. PF-09: 《和諧的不和諧》
+        // 9. PF-09: 《和諧的不和諧》 (100% EXACT port of 800x800 Processing sketch)
         if (artworkId === 'PF-09') {
-          let t = 0, poles = [];
-          function init() { poles = [{ x: 0.32, y: 0.45, charge: 1 }, { x: 0.68, y: 0.55, charge: -1 }, { x: 0.5, y: 0.28, charge: 1 }]; }
-          init();
+          const rows = 40, cols = 40, waveNumber = 0.072, distortion = 1.8;
+          const minLength = 3, maxLength = 20, lineWeight = 2.2;
+          const freq0 = 6.0, freq1 = 6.5;
+          let t = 0;
           return {
-            init, reset: init,
-            onPointerDown(x, y, w, h) { if (w > 0 && h > 0) { poles.push({ x: x / w, y: y / h, charge: poles.length % 2 === 0 ? 1 : -1 }); if (poles.length > 6) poles.shift(); } },
-            onPointerMove() {}, onPointerUp() {},
-            update() { t += 0.02; },
+            init() { t = 0; }, reset() { t = 0; },
+            onPointerDown() { t = 0; }, onPointerMove() {}, onPointerUp() {},
+            update() { t += 1.0 / 60.0; },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#060810'; ctx.fillRect(0, 0, w, h);
-              const dynPoles = poles.map((p, idx) => ({ x: p.x * w + Math.cos(t + idx * 2) * w * 0.04, y: p.y * h + Math.sin(t * 0.9 + idx * 1.7) * h * 0.04, charge: p.charge }));
-              const step = isThumb ? 22 : 24;
-              for (let y = step * 0.5; y < h; y += step) {
-                for (let x = step * 0.5; x < w; x += step) {
-                  let fx = 0, fy = 0;
-                  for (const p of dynPoles) {
-                    const dx = x - p.x, dy = y - p.y, d2 = dx * dx + dy * dy + 180, f = (p.charge * 1200) / d2;
-                    fx += (dx / Math.sqrt(d2)) * f; fy += (dy / Math.sqrt(d2)) * f;
-                  }
-                  const ang = Math.atan2(fy, fx), mag = Math.min(1, Math.hypot(fx, fy) * 0.35), len = step * 0.45;
-                  ctx.strokeStyle = fx >= 0 ? `rgba(251,191,36,${0.22 + mag * 0.65})` : `rgba(56,189,248,${0.22 + mag * 0.65})`;
-                  ctx.lineWidth = 1.2; ctx.beginPath();
-                  ctx.moveTo(x - Math.cos(ang) * len, y - Math.sin(ang) * len);
-                  ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); ctx.stroke();
+              ctx.fillStyle = '#101C30'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 800;
+              const ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
+              const sx0 = 250 + Math.sin(t) * 81.25;
+              const sy0 = 400 + Math.cos(t * 0.8) * 128.57;
+              const sx1 = 550 + Math.cos(t * 0.7) * 81.25;
+              const sy1 = 400 + Math.sin(t * 0.9) * 128.57;
+
+              ctx.save();
+              ctx.translate(ox, oy);
+              ctx.scale(s, s);
+              ctx.lineWidth = lineWeight;
+              ctx.lineCap = 'round';
+
+              const step = isThumb ? 2 : 1;
+              for (let i = 0; i < rows; i += step) {
+                const gy = i * 20 + 10;
+                for (let j = 0; j < cols; j += step) {
+                  const gx = j * 20 + 10;
+                  const d1 = Math.hypot(gx - sx0, gy - sy0);
+                  const d2 = Math.hypot(gx - sx1, gy - sy1);
+                  const wave1 = Math.sin(d1 * waveNumber - t * freq0);
+                  const wave2 = Math.sin(d2 * waveNumber - t * freq1);
+                  const v = (wave1 + wave2) * 0.5;
+                  const amp = Math.abs(v);
+                  const ang = Math.atan2(gy - sy0, gx - sx0) + v * distortion;
+                  const len = lerp(minLength, maxLength, amp) * 0.5;
+                  const r = Math.round(150 + wave1 * 65);
+                  const g = Math.round(175 + wave2 * 35);
+                  const a = 0.18 + amp * 0.82;
+                  const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+
+                  ctx.strokeStyle = `rgba(${r},${g},210,${a})`;
+                  ctx.beginPath();
+                  ctx.moveTo(gx - dx, gy - dy);
+                  ctx.lineTo(gx + dx, gy + dy);
+                  ctx.stroke();
                 }
               }
-              dynPoles.forEach((p, idx) => {
-                const col = p.charge > 0 ? '251,191,36' : '56,189,248';
-                for (let r = 0; r < 3; r++) {
-                  const rad = (t * 36 + idx * 28 + r * 42) % 120;
-                  ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
-                  ctx.strokeStyle = `rgba(${col},${(1 - rad / 120) * 0.55})`; ctx.lineWidth = 1.5; ctx.stroke();
-                }
-                ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          };
+        }
+
+        // 10. PF-10: 《好球帶的雜訊》 (100% EXACT port of 800x800 Processing sketch)
+        if (artworkId === 'PF-10') {
+          const pitchCount = 30, pitchDuration = 200, trailWeight = 8, trailAlpha = 33 / 255;
+          const trailCanvas = document.createElement('canvas');
+          trailCanvas.width = 800; trailCanvas.height = 800;
+          const trailCtx = trailCanvas.getContext('2d');
+          let pitches = [], startTime = performance.now();
+
+          function randomStartPoint() {
+            const side = Math.floor(Math.random() * 4);
+            if (side === 0) return { x: 0, y: Math.random() * 800 };
+            if (side === 1) return { x: 800, y: Math.random() * 800 };
+            if (side === 2) return { x: Math.random() * 800, y: 0 };
+            return { x: Math.random() * 800, y: 800 };
+          }
+          function createPitches() {
+            pitches = [];
+            for (let i = 0; i < pitchCount; i++) {
+              pitches.push({
+                a: randomStartPoint(),
+                b: { x: Math.random() * 800, y: Math.random() * 800 },
+                c: { x: Math.random() * 800, y: Math.random() * 800 },
+                color: hsbToCss(Math.random() * 360, 65 + Math.random() * 35, 75 + Math.random() * 25, trailAlpha)
               });
             }
+          }
+          function drawTraj(targetCtx, p, prog) {
+            targetCtx.strokeStyle = p.color;
+            targetCtx.lineWidth = trailWeight;
+            targetCtx.lineCap = 'round';
+            targetCtx.beginPath();
+            const steps = 40;
+            for (let j = 0; j <= steps; j++) {
+              const t = (prog * j) / steps, u = 1 - t;
+              const px = u * u * p.a.x + 2 * u * t * p.b.x + t * t * p.c.x;
+              const py = u * u * p.a.y + 2 * u * t * p.b.y + t * t * p.c.y;
+              if (j === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
+            }
+            targetCtx.stroke();
+          }
+          function reset() {
+            trailCtx.clearRect(0, 0, 800, 800);
+            createPitches();
+            startTime = performance.now();
+          }
+          reset();
+          return {
+            init: reset, reset,
+            onPointerDown: reset, onPointerMove() {}, onPointerUp() {},
+            update() {
+              const now = performance.now();
+              if (now - startTime > 1200) startTime = now - pitchDuration;
+              while (now - startTime >= pitchDuration) {
+                for (let i = 0; i < pitchCount; i++) drawTraj(trailCtx, pitches[i], 1);
+                createPitches();
+                startTime += pitchDuration;
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#17202B'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 800;
+              const ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
+              const progress = constrain((performance.now() - startTime) / pitchDuration, 0, 1);
+
+              ctx.save();
+              ctx.translate(ox, oy);
+              ctx.scale(s, s);
+              ctx.drawImage(trailCanvas, 0, 0);
+              for (let i = 0; i < pitchCount; i++) drawTraj(ctx, pitches[i], progress);
+
+              // Strike zone (260 x 320)
+              const zw = 260, zh = 320, zx = 400 - zw / 2, zy = 400 - zh / 2;
+              ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+              ctx.strokeRect(zx, zy, zw, zh);
+              ctx.strokeStyle = `rgba(255,255,255,${65 / 255})`; ctx.lineWidth = 1;
+              for (let i = 1; i < 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(zx + (zw * i) / 3, zy); ctx.lineTo(zx + (zw * i) / 3, zy + zh);
+                ctx.moveTo(zx, zy + (zh * i) / 3); ctx.lineTo(zx + zw, zy + (zh * i) / 3);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
           };
         }
 
-        // 10. PF-10: 《好球帶的雜訊》
-        if (artworkId === 'PF-10') {
-          let t = 0, trails = [], W = 800, H = 500;
-          function spawnTrail(tx, ty) {
-            const sx = W * (0.1 + Math.random() * 0.8), sy = H * 1.05;
-            const cx = (sx + tx) * 0.5 + (Math.random() - 0.5) * W * 0.35, cy = Math.min(sy, ty) - H * (0.15 + Math.random() * 0.25);
-            trails.push({ sx, sy, cx, cy, tx, ty, prog: 0, hue: Math.random() * 360, alpha: 0.9 });
-            if (trails.length > (isThumb ? 18 : 42)) trails.shift();
+        // 11. PF-11: 《公共共振 Public Resonance》 (100% EXACT port of 1000x700 Processing sketch)
+        if (artworkId === 'PF-11') {
+          const NW = 1000, NH = 700;
+          const pCount = isThumb ? 75 : 160;
+          let particles = [], ripples = [], frameCount = 0, nextRippleFrame = 90;
+
+          function addRipple(x, y, strength) {
+            const maxR = Math.hypot(x - (x < NW / 2 ? NW : 0), y - (y < NH / 2 ? NH : 0)) + 114;
+            ripples.push({ x, y, r: 0, maxR, strength });
           }
-          function init(w, h) { W = w || 800; H = h || 500; trails = []; for (let i = 0; i < 10; i++) spawnTrail(W * (0.28 + Math.random() * 0.44), H * (0.22 + Math.random() * 0.56)); }
+          function reset() {
+            particles = []; ripples = []; frameCount = 0; nextRippleFrame = 90;
+            for (let i = 0; i < pCount; i++) {
+              const x = Math.random() * NW, y = Math.random() * NH;
+              particles.push({
+                ax: x, ay: y, x, y, vx: 0, vy: 0,
+                dotSize: 1.5 + Math.random() * 3.5,
+                phase: Math.random() * Math.PI * 2, energy: 0
+              });
+            }
+            addRipple(NW * 0.5, NH * 0.5, 1);
+          }
+          reset();
           return {
-            init, reset() { init(W, H); },
-            onPointerDown(x, y) { spawnTrail(x, y); }, onPointerMove() {}, onPointerUp() {},
+            init: reset, reset,
+            onPointerDown(x, y, w, h) {
+              const s = Math.min(w / NW, h / NH);
+              const ox = (w - NW * s) * 0.5, oy = (h - NH * s) * 0.5;
+              addRipple((x - ox) / s, (y - oy) / s, 1.35);
+            },
+            onKeyDown(key) { if (key === ' ') addRipple(NW * 0.5, NH * 0.5, 1.8); },
+            onPointerMove() {}, onPointerUp() {},
             update() {
-              t += 0.025;
-              if (Math.random() < 0.08) spawnTrail(W * (0.25 + Math.random() * 0.5), H * (0.2 + Math.random() * 0.6));
-              for (const tr of trails) { if (tr.prog < 1) tr.prog = Math.min(1, tr.prog + 0.032); else tr.alpha = Math.max(0.18, tr.alpha - 0.004); }
+              frameCount++;
+              if (frameCount >= nextRippleFrame) {
+                addRipple(NW * (0.15 + Math.random() * 0.7), NH * (0.15 + Math.random() * 0.7), 0.8 + Math.random() * 0.4);
+                nextRippleFrame = frameCount + Math.floor(150 + Math.random() * 90);
+              }
+              for (let i = ripples.length - 1; i >= 0; i--) {
+                ripples[i].r += 3.2;
+                if (ripples[i].r >= ripples[i].maxR) ripples.splice(i, 1);
+              }
+              const time = frameCount * 0.012;
+              for (const p of particles) {
+                const tx = p.ax + Math.sin(time + p.phase) * 9;
+                const ty = p.ay + Math.cos(time * 0.8 + p.phase) * 9;
+                p.vx += (tx - p.x) * 0.025;
+                p.vy += (ty - p.y) * 0.025;
+                let responseMax = 0;
+                for (const rp of ripples) {
+                  const dx = p.ax - rp.x, dy = p.ay - rp.y;
+                  const dist = Math.hypot(dx, dy);
+                  const offset = dist - rp.r;
+                  const life = Math.max(0, 1 - rp.r / rp.maxR);
+                  const resp = Math.exp(-Math.pow(offset / 38, 2) * 0.5) * rp.strength * life;
+                  if (dist > 0.001) {
+                    const push = (resp * Math.cos(offset * 0.065) * 0.85) / dist;
+                    p.vx += dx * push; p.vy += dy * push;
+                  }
+                  if (Math.min(1, resp) > responseMax) responseMax = Math.min(1, resp);
+                }
+                p.vx *= 0.90; p.vy *= 0.90;
+                const mag = Math.hypot(p.vx, p.vy);
+                if (mag > 5) { p.vx = (p.vx / mag) * 5; p.vy = (p.vy / mag) * 5; }
+                p.x += p.vx; p.y += p.vy;
+                p.energy = Math.max(p.energy * 0.94, responseMax);
+              }
             },
             draw(ctx, w, h) {
-              if (Math.abs(w - W) > 4 || Math.abs(h - H) > 4) init(w, h);
-              ctx.fillStyle = '#060810'; ctx.fillRect(0, 0, w, h);
-              ctx.strokeStyle = 'rgba(148,163,184,0.08)'; ctx.lineWidth = 1;
-              for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-              for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-              for (const tr of trails) {
-                ctx.beginPath(); ctx.strokeStyle = hsbToCss(tr.hue, 85, 96, tr.alpha * 0.75); ctx.lineWidth = 1.8;
-                const steps = 22, maxS = Math.floor(steps * tr.prog);
-                for (let i = 0; i <= maxS; i++) {
-                  const u = i / steps;
-                  const px = (1 - u) * (1 - u) * tr.sx + 2 * (1 - u) * u * tr.cx + u * u * tr.tx;
-                  const py = (1 - u) * (1 - u) * tr.sy + 2 * (1 - u) * u * tr.cy + u * u * tr.ty;
-                  if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+              ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w / NW, h / NH);
+              const ox = (w - NW * s) * 0.5, oy = (h - NH * s) * 0.5;
+              ctx.save();
+              ctx.translate(ox, oy);
+              ctx.scale(s, s);
+
+              // Connections (< 145)
+              for (let i = 0; i < particles.length; i++) {
+                const a = particles[i];
+                for (let j = i + 1; j < particles.length; j++) {
+                  const b = particles[j];
+                  const d = Math.hypot(a.x - b.x, a.y - b.y);
+                  if (d < 145) {
+                    const en = Math.max(a.energy, b.energy);
+                    const al = ((1 - d / 145) * (55 + en * 130)) / 255;
+                    ctx.strokeStyle = `rgba(255,255,255,${al})`;
+                    ctx.lineWidth = 0.45 + en * 0.9;
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                  }
+                }
+              }
+
+              // Dual-ring ripples
+              ctx.lineWidth = 0.8;
+              for (const rp of ripples) {
+                const life = Math.max(0, 1 - rp.r / rp.maxR);
+                ctx.strokeStyle = `rgba(255,255,255,${(life * 22 * rp.strength) / 255})`;
+                ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
+                if (rp.r > 22) {
+                  ctx.strokeStyle = `rgba(255,255,255,${(life * 10 * rp.strength) / 255})`;
+                  ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r - 22, 0, Math.PI * 2); ctx.stroke();
+                }
+              }
+
+              // 3-layer halo particles
+              for (const p of particles) {
+                const d = p.dotSize * (1 + p.energy * 0.65);
+                ctx.fillStyle = `rgba(255,255,255,${(8 + p.energy * 20) / 255})`;
+                ctx.beginPath(); ctx.arc(p.x, p.y, d * 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = `rgba(255,255,255,${(15 + p.energy * 35) / 255})`;
+                ctx.beginPath(); ctx.arc(p.x, p.y, d * 1.25, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = `rgba(255,255,255,${(170 + p.energy * 85) / 255})`;
+                ctx.beginPath(); ctx.arc(p.x, p.y, d * 0.5, 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // 12. PF-12: 《集體思潮》 (100% EXACT port of 1000x700 Processing sketch)
+        if (artworkId === 'PF-12') {
+          const NW = 1000, NH = 700, CYCLE_FRAMES = 900, WAVE_HEIGHT = 220, WAVE_SPAN = 760;
+          const SOFT_LAYERS = isThumb ? 10 : 24;
+          const segs = isThumb ? 40 : 100;
+          let frame = 0;
+
+          function drawWave(ctx, centerX, centerY, span, thickness, time, phase, rgb, visibility) {
+            for (let layer = 0; layer < SOFT_LAYERS; layer++) {
+              const depth = layer / (SOFT_LAYERS - 1);
+              const lSpan = span * lerp(1.22, 0.86, depth);
+              const lThick = thickness * lerp(1.36, 0.26, depth);
+              const alpha = (lerp(5, 27, depth) * visibility) / 255;
+              if (alpha <= 0.001) continue;
+              ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+              ctx.beginPath();
+              for (let i = 0; i <= segs; i++) {
+                const u = i / segs;
+                const x = centerX + (u - 0.5) * lSpan;
+                const env = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.85);
+                const rise = Math.sin(x * 0.010 - time * 1.15 + phase) * 68;
+                const swell = Math.sin(x * 0.005 - time * 0.57 + phase) * 34;
+                const y = centerY + (rise + swell) * env;
+                const body = lThick * env * (0.45 + 0.12 * Math.sin(Math.PI * 2 * u - time + phase));
+                if (i === 0) ctx.moveTo(x, y - body); else ctx.lineTo(x, y - body);
+              }
+              for (let i = segs; i >= 0; i--) {
+                const u = i / segs;
+                const x = centerX + (u - 0.5) * lSpan;
+                const env = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.85);
+                const rise = Math.sin(x * 0.010 - time * 1.15 + phase) * 68;
+                const swell = Math.sin(x * 0.005 - time * 0.57 + phase) * 34;
+                const y = centerY + (rise + swell) * env;
+                const body = lThick * env * (0.45 + 0.12 * Math.sin(Math.PI * 2 * u - time + phase));
+                ctx.lineTo(x, y + body);
+              }
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+
+          return {
+            init() { frame = 0; }, reset() { frame = 0; },
+            onPointerDown() { frame = 0; },
+            onKeyDown(key) { if (key === 'r' || key === 'R') frame = 0; },
+            onPointerMove() {}, onPointerUp() {},
+            update() { frame = (frame + 1) % CYCLE_FRAMES; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = 'rgb(3, 9, 24)'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w / NW, h / NH);
+              const ox = (w - NW * s) * 0.5, oy = (h - NH * s) * 0.5;
+              const progress = frame / (CYCLE_FRAMES - 1);
+              const centerX = lerp(NW * 0.12, NW * 0.92, progress);
+              const gathering = smoothStep(0.12, 0.66, progress);
+              const visibility = smoothStep(0, 0.10, progress) * (1 - smoothStep(0.84, 1, progress));
+              const time = progress * 10;
+
+              ctx.save();
+              ctx.translate(ox, oy);
+              ctx.scale(s, s);
+              drawWave(ctx, centerX - 34, NH * 0.57, WAVE_SPAN * 1.12, WAVE_HEIGHT * 1.12, time, 0.2, [15, 43, 125], visibility);
+              drawWave(ctx, centerX + 28, NH * 0.53 - lerp(100, 20, gathering), WAVE_SPAN, WAVE_HEIGHT * lerp(0.48, 0.78, gathering), time, lerp(1.6, 0.45, gathering), [23, 87, 170], visibility * 0.88);
+              drawWave(ctx, centerX - 18, NH * 0.54 + lerp(104, 33, gathering), WAVE_SPAN * 0.94, WAVE_HEIGHT * lerp(0.42, 0.72, gathering), time, lerp(-1.1, 0.05, gathering), [27, 110, 186], visibility * 0.72);
+              drawWave(ctx, centerX + 40, NH * 0.49, WAVE_SPAN * 0.88, WAVE_HEIGHT * 0.30, time, 0.42, [88, 188, 225], visibility * gathering * 0.66);
+              ctx.restore();
+            }
+          };
+        }
+
+        // 13. PF-13: 《勇氣星星》 (100% EXACT port of 1000x700 Processing sketch, seed 2026)
+        if (artworkId === 'PF-13') {
+          const NW = 1000, NH = 700, TOTAL_FRAMES = 9 * 60, MERGE_TIME = 5.0, BIG_STAR_RADIUS = 185;
+          let frame = 0, stars = [];
+
+          function initStars() {
+            const rand = createSeededRandom(2026);
+            const rRange = (a, b) => a + rand() * (b - a);
+            stars = [];
+            const cols = 9, rows = 6;
+            for (let i = 0; i < 54; i++) {
+              const dir = rand() < 0.5 ? -1 : 1;
+              stars.push({
+                startX: ((i % cols) + rRange(0.30, 0.70)) * NW / cols,
+                startY: (Math.floor(i / cols) + rRange(0.30, 0.70)) * NH / rows,
+                radius: rRange(4, 17),
+                phase: rRange(0, Math.PI * 2),
+                orbitRadius: rRange(9, 28),
+                orbitSpeed: rRange(2.8, 4.8) * dir,
+                spinSpeed: rRange(1.2, 2.6) * dir,
+                startTime: rRange(0.9, 1.9),
+                arrivalTime: rRange(4.0, MERGE_TIME),
+                sway: rRange(45, 125) * dir,
+                turns: rRange(0.8, 1.5)
+              });
+            }
+          }
+          initStars();
+
+          function drawRoundedStar(ctx, x, y, radius, rotation) {
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+              const angle = -Math.PI * 0.5 + rotation + (i * Math.PI * 2) / 10;
+              const pr = i % 2 === 0 ? radius : radius * 0.61;
+              const nr = i % 2 === 0 ? radius * 0.61 : radius;
+              const tipX = x + Math.cos(angle) * pr, tipY = y + Math.sin(angle) * pr;
+              const prevA = angle - (Math.PI * 2) / 10, nextA = angle + (Math.PI * 2) / 10;
+              const inX = lerp(tipX, x + Math.cos(prevA) * nr, 0.22);
+              const inY = lerp(tipY, y + Math.sin(prevA) * nr, 0.22);
+              const outX = lerp(tipX, x + Math.cos(nextA) * nr, 0.22);
+              const outY = lerp(tipY, y + Math.sin(nextA) * nr, 0.22);
+              if (i === 0) ctx.moveTo(inX, inY); else ctx.lineTo(inX, inY);
+              ctx.quadraticCurveTo(tipX, tipY, outX, outY);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          return {
+            init() { frame = 0; }, reset() { frame = 0; },
+            onPointerDown() { frame = 0; }, onPointerMove() {}, onPointerUp() {},
+            update() { frame = (frame + 1) % TOTAL_FRAMES; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = 'rgb(8, 10, 22)'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w / NW, h / NH);
+              const ox = (w - NW * s) * 0.5, oy = (h - NH * s) * 0.5;
+              const time = frame / 60.0;
+              const cx = NW * 0.5, cy = NH * 0.5;
+
+              ctx.save();
+              ctx.translate(ox, oy);
+              ctx.scale(s, s);
+
+              for (const st of stars) {
+                if (time >= st.arrivalTime) continue;
+                const travel = constrain((time - st.startTime) / (st.arrivalTime - st.startTime), 0, 1);
+                const gather = smoothStep(0, 1, travel);
+                const orbitFade = 1 - smoothStep(0, 0.55, travel);
+                const orbA = time * st.orbitSpeed + st.phase;
+                const orbX = Math.cos(orbA) * st.orbitRadius * orbitFade;
+                const orbY = Math.sin(orbA) * st.orbitRadius * 0.75 * orbitFade;
+                const dx = cx - st.startX, dy = cy - st.startY;
+                const dist = Math.max(1, Math.hypot(dx, dy));
+                const drift = st.sway * Math.sin(Math.PI * travel) * Math.sin(Math.PI * 2 * st.turns * travel + st.phase);
+                const x = lerp(st.startX, cx, gather) + orbX - (dy / dist) * drift;
+                const y = lerp(st.startY, cy, gather) + orbY + (dx / dist) * drift;
+                const beat = Math.sin(time * 5.5 + st.phase);
+                const twinkle = 0.78 + 0.22 * beat;
+                const opacity = 1 - smoothStep(0.88, 1, travel);
+                const visR = st.radius * lerp(1, 0.55, gather) * (1 + 0.26 * beat * orbitFade);
+
+                ctx.fillStyle = `rgba(255,178,40,${(35 * twinkle * opacity) / 255})`;
+                ctx.beginPath(); ctx.arc(x, y, visR * 1.75, 0, Math.PI * 2); ctx.fill();
+                drawFivePointStar(ctx, x, y, visR, visR * 0.46, time * st.spinSpeed + st.phase, `rgba(255,220,92,${twinkle * opacity})`, null);
+              }
+
+              const formation = smoothStep(MERGE_TIME - 0.55, MERGE_TIME, time);
+              if (formation > 0) {
+                const age = Math.max(0, time - MERGE_TIME);
+                const jolt = Math.sin(age * 34) * (1 - smoothStep(0, 0.30, age));
+                const impact = smoothStep(0, 0.08, age) * (1 - smoothStep(0.08, 0.35, age));
+                const rad = lerp(18, BIG_STAR_RADIUS, formation) * (1 + 0.08 * impact);
+                const bx = cx + jolt * 8, by = cy - jolt * 4, brot = jolt * 0.035;
+                const pulse = 0.5 + 0.5 * Math.sin(age * 3.0);
+                const glowStr = formation * (0.85 + 0.15 * pulse + 0.5 * impact);
+
+                const haloLayers = isThumb ? 18 : 48;
+                for (let l = haloLayers; l >= 1; l--) {
+                  const frac = l / haloLayers;
+                  const al = (20 * Math.pow(1 - frac, 2) * glowStr * (48 / haloLayers)) / 255;
+                  ctx.fillStyle = `rgba(255,176,48,${al})`;
+                  ctx.beginPath(); ctx.arc(bx, by, rad * 1.6 * frac, 0, Math.PI * 2); ctx.fill();
+                }
+
+                if (time >= MERGE_TIME && age < 0.9) {
+                  const spread = smoothStep(0, 0.9, age);
+                  const fade = smoothStep(0, 0.09, age) * (1 - smoothStep(0.22, 0.9, age));
+                  ctx.fillStyle = `rgba(255,215,109,${(220 * fade) / 255})`;
+                  for (let i = 0; i < 28; i++) {
+                    const ang = (i * Math.PI * 2) / 28 + 0.15 * Math.sin(i * 4.3);
+                    const d = BIG_STAR_RADIUS * 0.88 + spread * (95 + 55 * Math.sin(i * 2.4 + 1));
+                    const sz = (2.5 + 1.5 * Math.sin(i * 3.1)) * (1 - 0.5 * spread) * 0.5;
+                    ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d, Math.max(0.5, sz), 0, Math.PI * 2); ctx.fill();
+                  }
+                }
+
+                const bodyLayers = isThumb ? 12 : 28;
+                for (let l = 0; l < bodyLayers; l++) {
+                  const ratio = l / (bodyLayers - 1);
+                  const lScale = lerp(1, 0.16, ratio);
+                  const e = smoothStep(0, 1, ratio);
+                  const cr = Math.round(lerp(246, 255, e)), cg = Math.round(lerp(176, 249, e)), cb = Math.round(lerp(55, 218, e));
+                  ctx.fillStyle = `rgba(${cr},${cg},${cb},${formation})`;
+                  drawRoundedStar(ctx, bx, by, rad * lScale, brot);
+                }
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // 14. PF-14: 《Pulse》 (100% EXACT port of 600x600 Processing sketch)
+        if (artworkId === 'PF-14') {
+          let frame = 0;
+          function beat(t) {
+            const q = t % 1.2;
+            return Math.exp(-Math.pow((q - 0.18) / 0.075, 2)) + 0.55 * Math.exp(-Math.pow((q - 0.39) / 0.09, 2));
+          }
+          return {
+            init() { frame = 0; }, reset() { frame = 0; },
+            onPointerDown() { frame = 0; }, onPointerMove() {}, onPointerUp() {},
+            update() { frame++; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = 'rgb(19, 14, 29)'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 600;
+              const t = frame / 60.0, p = beat(t);
+
+              ctx.save();
+              ctx.translate(w * 0.5, h * 0.5);
+              ctx.scale(s, s);
+
+              // 5 expanding ripples
+              ctx.lineWidth = 1.3;
+              for (let i = 0; i < 5; i++) {
+                const u = (t / 1.2 + i / 5.0) % 1;
+                ctx.strokeStyle = `rgba(220,115,160,${(100 * (1 - u)) / 255})`;
+                const r = 65 + 205 * u;
+                ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+              }
+
+              // 24-layer abstract petal curves
+              ctx.lineWidth = 1.5;
+              const stepJ = isThumb ? 3 : 1;
+              for (let i = 0; i < 24; i++) {
+                const k = i / 23.0;
+                const cr = Math.round(lerp(123, 246, k));
+                const cg = Math.round(lerp(82, 112, k));
+                const cb = Math.round(lerp(156, 145, k));
+                const ca = lerp(125, 205, k) / 255;
+                ctx.strokeStyle = `rgba(${cr},${cg},${cb},${ca})`;
+                ctx.beginPath();
+                for (let j = 0; j <= 180; j += stepJ) {
+                  const a = (Math.PI * 2 * j) / 180.0;
+                  const r = (43 + i * 4.2) * (1 + 0.24 * p) + (11 + i * 0.65) * Math.sin(5 * a + t * 0.7 + i * 0.12);
+                  const ang = a + i * 0.035 + t * 0.12;
+                  const px = r * Math.cos(ang), py = r * Math.sin(ang);
+                  if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.stroke();
+              }
+
+              // Center pulsing circle
+              ctx.fillStyle = `rgba(255,180,199,${210 / 255})`;
+              ctx.beginPath(); ctx.arc(0, 0, (24 + 32 * p) * 0.5, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          };
+        }
+
+        // 15. PF-15: 《侵蝕》 (100% EXACT port of 600x600 Processing sketch, seed 81)
+        if (artworkId === 'PF-15') {
+          const num = isThumb ? 700 : 2000;
+          const xs = new Float32Array(num), ys = new Float32Array(num), ss = new Float32Array(num);
+          const speeds = new Float32Array(num), phases = new Float32Array(num), tones = new Float32Array(num);
+          const rand = createSeededRandom(81);
+          for (let i = 0; i < num; i++) {
+            const a = rand() * Math.PI * 2, r = Math.sqrt(rand());
+            xs[i] = Math.cos(a) * 180 * r;
+            ys[i] = Math.sin(a) * 205 * r;
+            ss[i] = 1.5 + rand() * 3.0;
+            speeds[i] = 18 + rand() * 22;
+            phases[i] = rand() * Math.PI * 2;
+            tones[i] = 120 + rand() * 70;
+          }
+          let frame = 0;
+          return {
+            init() { frame = 0; }, reset() { frame = 0; },
+            onPointerDown() { frame = 0; }, onPointerMove() {}, onPointerUp() {},
+            update() { frame = (frame + 1) % 900; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = 'rgb(16, 22, 25)'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 600;
+              const t = frame / 60.0;
+              const burn = -240 + 480 * constrain((t - 2) / 11.0, 0, 1);
+
+              ctx.save();
+              ctx.translate(w * 0.5, h * 0.5);
+              ctx.scale(s, s);
+              for (let i = 0; i < num; i++) {
+                const edge = burn + 16 * Math.sin(xs[i] * 0.035 + t * 0.8);
+                const d = edge - ys[i];
+                let px = xs[i] + 3 * Math.sin(t * 1.7 + phases[i]);
+                let py = ys[i] + 3 * Math.cos(t * 1.5 + phases[i]);
+                let sz = ss[i];
+
+                if (d < -12) {
+                  ctx.fillStyle = `rgba(104,${tones[i] | 0},158,${210 / 255})`;
+                } else if (d < 12) {
+                  ctx.fillStyle = `rgba(255,155,77,${240 / 255})`;
+                  sz *= 1.35;
+                } else {
+                  const age = (d - 12) / 43.6;
+                  px += Math.sin(age * 1.7 + phases[i]) * age * 10 + age * 7;
+                  py -= age * speeds[i];
+                  sz *= 1 + age * 0.22;
+                  const al = Math.max(0, 165 - age * 23) / 255;
+                  if (al <= 0.005) continue;
+                  ctx.fillStyle = `rgba(169,174,177,${al})`;
+                }
+                ctx.beginPath(); ctx.arc(px, py, sz * 0.5, 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // 16. PF-16: 《裂痕 Fracture》 (100% EXACT port of 600x600 Processing sketch)
+        if (artworkId === 'PF-16') {
+          let frame = 0;
+          return {
+            init() { frame = 0; }, reset() { frame = 0; },
+            onPointerDown() { frame = 0; }, onPointerMove() {}, onPointerUp() {},
+            update() { frame = (frame + 1) % 900; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = 'rgb(21, 20, 23)'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 600;
+              const t = frame / 60.0;
+              const damage = smoothStep(2, 6, t) * (1 - smoothStep(8, 13, t));
+              const healing = smoothStep(8, 13, t);
+
+              ctx.save();
+              ctx.translate(w * 0.5, h * 0.5);
+              ctx.scale(s, s);
+
+              for (let y = -8; y <= 8; y++) {
+                for (let x = -8; x <= 8; x++) {
+                  const r = Math.hypot(x, y);
+                  if (r > 8.5) continue;
+                  const a = Math.atan2(y, x);
+                  const seed = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+                  const n = seed - Math.floor(seed);
+                  const crack = Math.abs(x - 0.65 * y - 0.7 * Math.sin(y * 0.9)) < 1;
+                  const shift = damage * (20 + 85 * n);
+                  const px = x * 24 + Math.cos(a) * shift;
+                  const py = y * 24 + Math.sin(a) * shift;
+
+                  ctx.save();
+                  ctx.translate(px, py);
+                  ctx.rotate(damage * (n - 0.5) * 2.3 + 0.03 * Math.sin(t * 2 + r));
+                  const k = constrain(damage * 0.8 + (crack ? 0.65 : 0.08), 0, 1);
+                  const cr = Math.round(lerp(195, 142, k));
+                  const cg = Math.round(lerp(187, 37, k));
+                  const cb = Math.round(lerp(174, 48, k));
+                  ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+                  const sz = 20 - damage * 8 * n;
+                  ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
+                  ctx.restore();
+                }
+              }
+
+              // Kintsugi gold main curve + 11 suture lines
+              if (healing > 0.005) {
+                ctx.strokeStyle = `rgba(225,190,125,${(healing * 230) / 255})`;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                for (let y = -8; y <= 8; y++) {
+                  const gx = (0.65 * y + 0.7 * Math.sin(y * 0.9)) * 24;
+                  const gy = y * 24;
+                  if (y === -8) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
                 }
                 ctx.stroke();
-                if (tr.prog >= 1) { ctx.fillStyle = hsbToCss(tr.hue, 90, 100, tr.alpha); ctx.beginPath(); ctx.arc(tr.tx, tr.ty, 3.5, 0, Math.PI * 2); ctx.fill(); }
-              }
-              const zw = w * 0.28, zh = h * (0.38 + Math.sin(t) * 0.05), zx = (w - zw) * 0.5, zy = (h - zh) * 0.5;
-              ctx.strokeStyle = 'rgba(251,191,36,0.9)'; ctx.lineWidth = 2; ctx.strokeRect(zx, zy, zw, zh);
-              ctx.strokeStyle = 'rgba(251,191,36,0.25)'; ctx.lineWidth = 1; ctx.beginPath();
-              ctx.moveTo(zx + zw / 3, zy); ctx.lineTo(zx + zw / 3, zy + zh); ctx.moveTo(zx + (zw * 2) / 3, zy); ctx.lineTo(zx + (zw * 2) / 3, zy + zh);
-              ctx.moveTo(zx, zy + zh / 3); ctx.lineTo(zx + zw, zy + zh / 3); ctx.moveTo(zx, zy + (zh * 2) / 3); ctx.lineTo(zx + zw, zy + (zh * 2) / 3); ctx.stroke();
-            }
-          };
-        }
 
-        // 11. PF-11: 《公共共振 Public Resonance》
-        if (artworkId === 'PF-11') {
-          let W = 800, H = 500, nodes = [], pulses = [], timer = 0;
-          const nCount = isThumb ? 28 : 58;
-          function init(w, h) {
-            W = w || 800; H = h || 500; nodes = []; pulses = [];
-            for (let i = 0; i < nCount; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, r: 1.8 + Math.random() * 2.4 });
-            pulses.push({ x: W * 0.5, y: H * 0.5, r: 0, maxR: Math.hypot(W, H) * 0.7 });
-          }
-          return {
-            init, reset() { init(W, H); },
-            onPointerDown(x, y) { pulses.push({ x, y, r: 0, maxR: Math.hypot(W, H) * 0.75 }); }, onPointerMove() {}, onPointerUp() {},
-            update() {
-              if (++timer > 130) { timer = 0; const n = nodes[Math.floor(Math.random() * nodes.length)]; if (n) pulses.push({ x: n.x, y: n.y, r: 0, maxR: Math.hypot(W, H) * 0.65 }); }
-              for (const n of nodes) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > W) n.vx *= -1; if (n.y < 0 || n.y > H) n.vy *= -1; }
-              for (let i = pulses.length - 1; i >= 0; i--) { pulses[i].r += 3.2; if (pulses[i].r > pulses[i].maxR) pulses.splice(i, 1); }
-            },
-            draw(ctx, w, h) {
-              if (Math.abs(w - W) > 4 || Math.abs(h - H) > 4) init(w, h);
-              ctx.fillStyle = '#04050a'; ctx.fillRect(0, 0, w, h);
-              const linkDist = isThumb ? 85 : 125;
-              const getEx = (x, y) => { let ex = 0; for (const p of pulses) { const d = Math.abs(Math.hypot(x - p.x, y - p.y) - p.r); if (d < 45) ex = Math.max(ex, 1 - d / 45); } return ex; };
-              for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-                const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-                if (d < linkDist) {
-                  const ex = getEx((a.x + b.x) * 0.5, (a.y + b.y) * 0.5);
-                  ctx.strokeStyle = ex > 0.1 ? `rgba(129,140,248,${0.25 + ex * 0.75})` : `rgba(255,255,255,${(1 - d / linkDist) * 0.22})`;
-                  ctx.lineWidth = 0.8 + ex * 1.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                for (let i = -5; i <= 5; i++) {
+                  const gy = i * 30;
+                  const gx = 0.65 * gy + 0.7 * Math.sin((gy / 24) * 0.9) * 24;
+                  ctx.beginPath();
+                  ctx.moveTo(gx - 12, gy + 7);
+                  ctx.lineTo(gx + 12, gy - 7);
+                  ctx.stroke();
                 }
               }
-              for (const n of nodes) {
-                const ex = getEx(n.x, n.y);
-                ctx.fillStyle = ex > 0.1 ? `rgba(199,210,254,${0.65 + ex * 0.35})` : 'rgba(255,255,255,0.82)';
-                ctx.beginPath(); ctx.arc(n.x, n.y, n.r + ex * 3.2, 0, Math.PI * 2); ctx.fill();
-              }
+              ctx.restore();
             }
           };
         }
 
-        // 12. PF-12: 《集體思潮》
-        if (artworkId === 'PF-12') {
-          let t = 0, my = 0.5;
-          const colors = ['rgba(30,58,138,0.42)', 'rgba(37,99,235,0.38)', 'rgba(14,165,233,0.36)', 'rgba(56,189,248,0.42)', 'rgba(103,232,249,0.38)'];
-          return {
-            init() { t = 0; my = 0.5; }, reset() { t = 0; },
-            onPointerDown() {}, onPointerMove(x, y, w, h) { if (h > 0) my = y / h; }, onPointerUp() {},
-            update() { t += 0.022; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
-              const ribbons = isThumb ? 9 : 14, targetY = h * (0.3 + my * 0.4);
-              for (let r = 0; r < ribbons; r++) {
-                const ratio = r / (ribbons - 1), startY = h * (0.1 + ratio * 0.8), thick = 14 + (r % 4) * 6;
-                ctx.beginPath();
-                for (let x = 0; x <= w; x += 10) {
-                  const nx = x / w, conv = Math.pow(nx, 1.35);
-                  const by = startY * (1 - conv) + targetY * conv + (ratio - 0.5) * h * 0.16 * conv;
-                  const wave = Math.sin(nx * 7 - t * 1.4 + r * 0.65) * (20 * (1 - conv * 0.45));
-                  if (x === 0) ctx.moveTo(x, by + wave - thick * 0.5); else ctx.lineTo(x, by + wave - thick * 0.5);
-                }
-                for (let x = w; x >= 0; x -= 10) {
-                  const nx = x / w, conv = Math.pow(nx, 1.35);
-                  const by = startY * (1 - conv) + targetY * conv + (ratio - 0.5) * h * 0.16 * conv;
-                  const wave = Math.sin(nx * 7 - t * 1.4 + r * 0.65) * (20 * (1 - conv * 0.45));
-                  ctx.lineTo(x, by + wave + thick * 0.5);
-                }
-                ctx.closePath(); ctx.fillStyle = colors[r % colors.length]; ctx.fill();
-              }
-            }
-          };
-        }
-
-        // 13. PF-13: 《勇氣星星》
-        if (artworkId === 'PF-13') {
-          let t = 0, stars = [];
-          const count = isThumb ? 24 : 46;
-          function init() {
-            t = 0; stars = [];
-            for (let i = 0; i < count; i++) stars.push({ ang: Math.random() * Math.PI * 2, dist: 0.25 + Math.random() * 0.35, delay: (i / count) * 0.55, rot: Math.random() * 6, size: 4 + Math.random() * 4 });
-          }
-          init();
-          return {
-            init, reset: init, onPointerDown: init, onPointerMove() {}, onPointerUp() {},
-            update() { t = (t + 0.0045) % 1.35; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#050712'; ctx.fillRect(0, 0, w, h);
-              const cx = w * 0.5, cy = h * 0.5, minDim = Math.min(w, h);
-              let arrived = 0;
-              for (const s of stars) {
-                const lt = Math.max(0, Math.min(1, (t - s.delay) / 0.45)), ease = lt * lt * (3 - 2 * lt);
-                if (ease > 0.92) arrived++;
-                const d = s.dist * minDim * (1 - ease), a = s.ang + ease * Math.PI * 2.2 + t * 0.8;
-                const alpha = ease > 0.96 ? 1 - (ease - 0.96) * 25 : 0.9;
-                if (alpha > 0.02) drawFivePointStar(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, s.size, s.size * 0.45, s.rot + t * 8, `rgba(253,224,71,${alpha})`, null);
-              }
-              const power = arrived / count;
-              if (power > 0.02) {
-                const bigR = minDim * 0.16 * power * (1 + Math.sin(t * 28) * 0.08);
-                const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, bigR * 2.4);
-                grad.addColorStop(0, `rgba(254,240,138,${0.55 * power})`); grad.addColorStop(1, 'rgba(254,240,138,0)');
-                ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy, bigR * 2.4, 0, Math.PI * 2); ctx.fill();
-                drawFivePointStar(ctx, cx, cy, bigR, bigR * 0.45, Math.sin(t * 6) * 0.15, '#fef08a', '#f59e0b', 1.8);
-              }
-            }
-          };
-        }
-
-        // 14. PF-14: 《Pulse》
-        if (artworkId === 'PF-14') {
-          let t = 0, ripples = [];
-          function triggerBeat() { ripples.push({ r: 16, alpha: 0.85 }); }
-          return {
-            init() { t = 0; ripples = []; triggerBeat(); }, reset() { t = 0; ripples = []; triggerBeat(); },
-            onPointerDown: triggerBeat, onPointerMove() {}, onPointerUp() {},
-            update() {
-              const prev = Math.floor(t); t += 0.016;
-              if (Math.floor(t) > prev) triggerBeat();
-              for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].r += 2.6; ripples[i].alpha -= 0.012; if (ripples[i].alpha <= 0) ripples.splice(i, 1); }
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#14091f'; ctx.fillRect(0, 0, w, h);
-              const cx = w * 0.5, cy = h * 0.5, minDim = Math.min(w, h), phase = t % 1.0;
-              const beat = 1 + (Math.exp(-Math.pow((phase - 0.15) / 0.045, 2)) + 0.65 * Math.exp(-Math.pow((phase - 0.3) / 0.055, 2))) * 0.24;
-              for (const rp of ripples) { ctx.beginPath(); ctx.arc(cx, cy, rp.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(244,114,182,${rp.alpha * 0.65})`; ctx.lineWidth = 2; ctx.stroke(); }
-              for (let l = 0; l < 6; l++) {
-                ctx.beginPath(); const baseR = minDim * (0.11 + l * 0.032) * beat;
-                for (let i = 0; i <= 90; i++) {
-                  const a = (i / 90) * Math.PI * 2, r = baseR + Math.sin(a * 4 + t * 2.5 + l) * 6 + Math.cos(a * 3 - t * 2) * 5;
-                  if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-                }
-                ctx.closePath(); ctx.strokeStyle = l % 2 === 0 ? `rgba(251,113,133,${0.85 - l * 0.1})` : `rgba(192,132,252,${0.8 - l * 0.1})`; ctx.lineWidth = 2.2 - l * 0.2; ctx.stroke();
-              }
-            }
-          };
-        }
-
-        // 15. PF-15: 《侵蝕》
-        if (artworkId === 'PF-15') {
-          let W = 800, H = 500, frontX = -40, particles = [], t = 0;
-          const pCount = isThumb ? 180 : 520;
-          function init(w, h) {
-            W = w || 800; H = h || 500; frontX = -40; particles = [];
-            for (let i = 0; i < pCount; i++) particles.push({ x: Math.random() * W, y: Math.random() * H, r: 1.8 + Math.random() * 2.2, state: 0, ashAlpha: 0.85, vx: 0, vy: 0 });
-          }
-          return {
-            init, reset() { init(W, H); }, onPointerDown() { init(W, H); }, onPointerMove() {}, onPointerUp() {},
-            update() {
-              t += 0.03; frontX += W * 0.0028; if (frontX > W + 140) init(W, H);
-              for (const p of particles) {
-                const wf = frontX + Math.sin(p.y * 0.025 + t) * 28;
-                if (p.state === 0 && p.x < wf) { p.state = 1; p.vx = (Math.random() - 0.3) * 0.8; p.vy = -0.4 - Math.random() * 0.9; }
-                else if (p.state === 1 && p.x < wf - 28) p.state = 2;
-                if (p.state >= 1) { p.x += p.vx; p.y += p.vy; if (p.state === 2) p.ashAlpha = Math.max(0, p.ashAlpha - 0.008); }
-              }
-            },
-            draw(ctx, w, h) {
-              if (Math.abs(w - W) > 4 || Math.abs(h - H) > 4) init(w, h);
-              ctx.fillStyle = '#06080f'; ctx.fillRect(0, 0, w, h);
-              ctx.beginPath(); ctx.strokeStyle = 'rgba(249,115,22,0.55)'; ctx.lineWidth = 3;
-              for (let y = 0; y <= h; y += 12) { const x = frontX + Math.sin(y * 0.025 + t) * 28; if (y === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-              ctx.stroke();
-              for (const p of particles) {
-                if (p.state === 0) { ctx.fillStyle = 'rgba(45,212,191,0.85)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
-                else if (p.state === 1) { ctx.fillStyle = 'rgba(251,146,60,0.95)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.25, 0, Math.PI * 2); ctx.fill(); }
-                else if (p.ashAlpha > 0.02) { ctx.fillStyle = `rgba(203,213,225,${p.ashAlpha * 0.6})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2); ctx.fill(); }
-              }
-            }
-          };
-        }
-
-        // 16. PF-16: 《裂痕 Fracture》
-        if (artworkId === 'PF-16') {
-          let t = 0, tiles = [];
-          const grid = isThumb ? 6 : 8;
-          function init() {
-            t = 0; tiles = [];
-            for (let r = 0; r < grid; r++) for (let c = 0; c < grid; c++) tiles.push({ r, c, dx: (Math.random() - 0.5) * 1.6, dy: (Math.random() - 0.5) * 1.6, dRot: (Math.random() - 0.5) * 2.2 });
-          }
-          init();
-          return {
-            init, reset: init, onPointerDown: init, onPointerMove() {}, onPointerUp() {},
-            update() { t = (t + 0.004) % 1.0; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#0a090d'; ctx.fillRect(0, 0, w, h);
-              const size = Math.min(w, h) * 0.72, cell = size / grid, ox = (w - size) * 0.5, oy = (h - size) * 0.5;
-              let scatter = 0, crimson = 0, gold = 0;
-              if (t >= 0.18 && t < 0.5) { const p = (t - 0.18) / 0.32; scatter = Math.sin(p * Math.PI * 0.5); crimson = scatter; }
-              else if (t >= 0.5 && t < 0.78) { const p = (t - 0.5) / 0.28; scatter = 1 - p; crimson = 1 - p * 0.85; gold = p * 0.7; }
-              else if (t >= 0.78) { scatter = 0; crimson = 0.12; gold = 1; }
-              for (const tl of tiles) {
-                ctx.save();
-                ctx.translate(ox + (tl.c + 0.5) * cell + tl.dx * cell * 1.5 * scatter, oy + (tl.r + 0.5) * cell + tl.dy * cell * 1.5 * scatter);
-                ctx.rotate(tl.dRot * scatter);
-                ctx.fillStyle = `rgb(${Math.round(214 * (1 - crimson) + 153 * crimson)}, ${Math.round(208 * (1 - crimson) + 27 * crimson)}, ${Math.round(196 * (1 - crimson) + 27 * crimson)})`;
-                ctx.fillRect(-cell * 0.44, -cell * 0.44, cell * 0.88, cell * 0.88);
-                if (gold > 0.05) { ctx.strokeStyle = `rgba(250,204,21,${gold * 0.92})`; ctx.lineWidth = 1.6; ctx.strokeRect(-cell * 0.45, -cell * 0.45, cell * 0.9, cell * 0.9); }
-                ctx.restore();
-              }
-            }
-          };
-        }
-
+        // Fallback
         return { init() {}, reset() {}, onPointerDown() {}, onPointerMove() {}, onPointerUp() {}, update() {}, draw() {} };
       }
 
@@ -3008,90 +4645,62 @@ void mousePressed() {
       }
 
       /* -----------------------------------------
-         7. FULLSCREEN MODAL LOGIC (3 SEQUENTIAL TABS)
+         8. FULLSCREEN MODAL LOGIC (3 TABS: 01 / 02 / 03)
          ----------------------------------------- */
       const modal = document.getElementById('artworkModal');
       const liveCanvas = document.getElementById('modalLiveCanvas');
       const liveCtx = liveCanvas.getContext('2d');
-      const localPreviewInput = document.getElementById('localPreviewInput');
 
       let currentIndex = 0;
       let activeTab = 'artwork';
       let modalPaused = false;
       let activeEngine = null;
       let modalRafId = null;
-      let localObjectUrls = {};
 
-      function renderMediaStage(art, customSrc = null) {
-        const stage = document.getElementById('mediaStageContainer');
-        const src = customSrc || localObjectUrls[art.id] || art.mediaSrc;
+      function renderMediaStage(art) {
+        const container = document.getElementById('mediaStageContainer');
+        container.innerHTML = '';
 
-        const showFallback = () => {
-          stage.innerHTML = `
-            <div class="w-full max-w-xl mx-auto p-6 sm:p-8 text-center space-y-4">
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/5 border border-white/15 text-sky-400 font-mono text-sm">
-                ${art.mediaType === 'image' ? 'IMG' : 'MP4'}
-              </div>
-              <div>
-                <h4 class="text-base sm:text-lg font-bold text-white mb-1">尚未偵測到本地媒體檔案</h4>
-                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                  部署至 GitHub Pages 或本機執行時，請將檔案放置於下方相對路徑即可自動播放：
-                </p>
-              </div>
-              <div class="p-3 rounded-xl bg-black/60 border border-white/10 font-mono text-xs text-sky-300 break-all">
-                ${art.mediaSrc}
-              </div>
-              <div class="text-[11px] font-mono text-slate-500">
-                對應雲端硬碟素材：${art.driveHint}
-              </div>
-              <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                <button id="pickLocalFileBtn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer">
-                  選擇本機檔案即時預覽
-                </button>
-                <button id="jumpToTranslationBtn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs sm:text-sm font-medium text-sky-200 transition-colors cursor-pointer">
-                  切換至 02. 原碼轉譯觀看動態畫面 →
-                </button>
-              </div>
-            </div>
-          `;
-          const pickBtn = document.getElementById('pickLocalFileBtn');
-          if (pickBtn) pickBtn.addEventListener('click', () => localPreviewInput.click());
-          const jumpBtn = document.getElementById('jumpToTranslationBtn');
-          if (jumpBtn) jumpBtn.addEventListener('click', () => switchModalTab('translation'));
-        };
+        const fallbackBox = document.createElement('div');
+        fallbackBox.className = 'hidden flex-col items-center justify-center text-center p-6 max-w-md space-y-4';
+        fallbackBox.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-center font-mono text-xs text-sky-300">FILE</div>
+          <div class="space-y-1">
+            <div class="text-sm font-semibold text-white">尚未偵測到本地素材檔案</div>
+            <div class="font-mono text-[11px] text-slate-400 break-all">${art.mediaSrc}</div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            請確認專案資料夾中已放置對應檔案，或直接切換至「02. 原碼轉譯」體驗 100% 即時互動版本。
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button type="button" class="jump-translation-btn px-4 py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-medium text-sky-200 transition-colors cursor-pointer">
+              前往 02. 原碼轉譯 →
+            </button>
+          </div>
+        `;
+        fallbackBox.querySelector('.jump-translation-btn').addEventListener('click', () => switchModalTab('translation'));
 
-        stage.innerHTML = '';
         if (art.mediaType === 'image') {
           const img = document.createElement('img');
-          img.src = src;
+          img.src = art.mediaSrc;
           img.alt = art.title;
-          img.className = 'max-w-full max-h-[62vh] object-contain rounded-lg';
-          img.onerror = showFallback;
-          stage.appendChild(img);
+          img.className = 'max-w-full max-h-full object-contain rounded-lg';
+          img.onerror = () => { img.classList.add('hidden'); fallbackBox.classList.remove('hidden'); fallbackBox.classList.add('flex'); };
+          container.appendChild(img);
         } else {
           const video = document.createElement('video');
-          video.src = src;
+          video.src = art.mediaSrc;
           video.controls = true;
           video.autoplay = true;
           video.loop = true;
           video.muted = true;
           video.playsInline = true;
-          video.className = 'w-full max-h-[62vh] object-contain bg-black rounded-lg';
-          video.onerror = showFallback;
-          stage.appendChild(video);
+          video.className = 'w-full h-full object-contain bg-black';
+          video.onerror = () => { video.classList.add('hidden'); fallbackBox.classList.remove('hidden'); fallbackBox.classList.add('flex'); };
+          container.appendChild(video);
         }
+        container.appendChild(fallbackBox);
       }
-
-      localPreviewInput.addEventListener('change', e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const art = ARTWORKS[currentIndex];
-        if (localObjectUrls[art.id]) URL.revokeObjectURL(localObjectUrls[art.id]);
-        const url = URL.createObjectURL(file);
-        localObjectUrls[art.id] = url;
-        renderMediaStage(art, url);
-        localPreviewInput.value = '';
-      });
 
       function openArtworkModal(artworkId) {
         const idx = ARTWORKS.findIndex(a => a.id === artworkId);
@@ -3115,9 +4724,10 @@ void mousePressed() {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         document.body.style.overflow = '';
+        const v = document.querySelector('#mediaStageContainer video');
+        if (v) v.pause();
         if (modalRafId) { cancelAnimationFrame(modalRafId); modalRafId = null; }
         activeEngine = null;
-        document.getElementById('mediaStageContainer').innerHTML = '';
       }
 
       function loadArtworkIntoModal(art) {
@@ -3128,28 +4738,24 @@ void mousePressed() {
 
         const badge = document.getElementById('modalStatusBadge');
         badge.textContent = art.statusLabel;
-        badge.className = art.portType === 'exact'
-          ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
-          : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
 
-        // Tab 01: 完整作品
+        // Tab 01
         renderMediaStage(art);
         document.getElementById('metaAuthor').textContent = `${art.author}（${art.freq}）`;
-        document.getElementById('metaPdeFile').textContent = art.pdeFilename;
-        document.getElementById('metaAssetPath').textContent = art.mediaSrc;
+        document.getElementById('metaTech').textContent = art.tech;
+        document.getElementById('metaMediaPath').textContent = art.mediaSrc;
 
-        // Tab 02: 原碼轉譯
+        // Tab 02
         document.getElementById('modalInteractHint').textContent = art.interactHint;
-        document.getElementById('modalTechNote').textContent = art.tech;
 
-        // Tab 03: 創作理念與程式碼
-        document.getElementById('conceptFullStatement').textContent = art.fullStatement;
+        // Tab 03
+        document.getElementById('conceptMain').textContent = art.conceptMain;
         document.getElementById('conceptTags').innerHTML = art.tags.map(tg =>
-          `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/5 border border-white/15 text-slate-300"># ${tg}</span>`
+          `<span class="px-3 py-1 rounded-full text-xs font-mono bg-white/5 border border-white/15 text-slate-200"># ${tg}</span>`
         ).join('');
-        document.getElementById('codeFilenameBadge').textContent = art.pdeFilename;
-        document.getElementById('conceptPdeCode').textContent = art.fullCode;
-        document.getElementById('copyCodeBtn').textContent = '一鍵複製程式碼';
+        document.getElementById('conceptPdeCode').textContent = art.pdeCode;
+        document.getElementById('copyCodeBtn').textContent = '複製程式碼';
 
         activeEngine = createArtworkEngine(art.id, false);
         const w = liveCanvas.clientWidth || 800, h = liveCanvas.clientHeight || 500;
@@ -3222,26 +4828,6 @@ void mousePressed() {
       }, { passive: true });
       window.addEventListener('touchend', () => { if (activeEngine) activeEngine.onPointerUp(); });
 
-      function copyCurrentCode() {
-        const btn = document.getElementById('copyCodeBtn');
-        const codeText = ARTWORKS[currentIndex].fullCode;
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = codeText;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          btn.textContent = '✓ 已複製程式碼';
-          setTimeout(() => { btn.textContent = '一鍵複製程式碼'; }, 1800);
-        } catch (err) {
-          btn.textContent = '請手動選取複製';
-          setTimeout(() => { btn.textContent = '一鍵複製程式碼'; }, 1800);
-        }
-      }
-
       window.addEventListener('DOMContentLoaded', () => {
         initHeroCanvas();
         renderFilterBar();
@@ -3257,6 +4843,7 @@ void mousePressed() {
           link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
         });
 
+        // Department Frequency Cards -> Filter & Scroll to Gallery
         document.querySelectorAll('.dept-freq-card').forEach(card => {
           card.addEventListener('click', () => {
             activeFilter = card.dataset.deptCard;
@@ -3268,7 +4855,14 @@ void mousePressed() {
 
         document.getElementById('modalCloseBtn').addEventListener('click', closeArtworkModal);
         modal.addEventListener('click', e => { if (e.target === modal) closeArtworkModal(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && isModalOpen) closeArtworkModal(); });
+        document.addEventListener('keydown', e => {
+          if (!isModalOpen) return;
+          if (e.key === 'Escape') closeArtworkModal();
+          else if (activeTab === 'translation' && activeEngine && activeEngine.onKeyDown) {
+            if (e.key === ' ') e.preventDefault();
+            activeEngine.onKeyDown(e.key);
+          }
+        });
 
         document.getElementById('modalPrevBtn').addEventListener('click', () => {
           currentIndex = (currentIndex - 1 + ARTWORKS.length) % ARTWORKS.length;
@@ -3292,7 +4886,24 @@ void mousePressed() {
           document.getElementById('togglePauseCanvasBtn').textContent = modalPaused ? '▶ 繼續' : '⏸ 暫停';
         });
 
-        document.getElementById('copyCodeBtn').addEventListener('click', copyCurrentCode);
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+          const codeText = document.getElementById('conceptPdeCode').textContent;
+          const ta = document.createElement('textarea');
+          ta.value = codeText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            const btn = document.getElementById('copyCodeBtn');
+            btn.textContent = '✓ 已複製';
+            setTimeout(() => { btn.textContent = '複製程式碼'; }, 1800);
+          } catch (err) {
+            console.error('Copy failed:', err);
+          }
+          document.body.removeChild(ta);
+        });
       });
     })();
   </script>
