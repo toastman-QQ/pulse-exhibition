@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《脈動與頻率》PULSE & FREQUENCY — 當 AI 遇見生成藝術｜期末線上展</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans TC, Space Grotesk, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#06070b',
+            surface: '#0d101b',
+            panel: '#121726',
+            mech: '#38bdf8',
+            geo: '#34d399',
+            music: '#fbbf24',
+            civic: '#818cf8',
+            health: '#fb7185',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #06070b;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Subtle museum architectural grid */
+    .bg-museum-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #06070b; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Equalizer Animation */
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-playing .eq-bar-1 { animation: eqBar 0.75s ease-in-out infinite; }
+    .eq-playing .eq-bar-2 { animation: eqBar 0.55s ease-in-out infinite 0.12s; }
+    .eq-playing .eq-bar-3 { animation: eqBar 0.85s ease-in-out infinite 0.25s; }
+    .eq-playing .eq-bar-4 { animation: eqBar 0.65s ease-in-out infinite 0.08s; }
+  </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 bg-museum-grid">
+
+  <!-- =========================================
+       TOP NAVIGATION BAR
+       ========================================= -->
+  <header class="fixed top-0 inset-x-0 z-40 border-b border-white/10 bg-[#06070b]/85 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <span class="relative flex h-3 w-3">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3 w-3 bg-sky-400"></span>
+        </span>
+        <div class="flex flex-col leading-none">
+          <span class="font-display font-bold tracking-wider text-sm sm:text-base text-white group-hover:text-sky-300 transition-colors">
+            脈動與頻率 PULSE &amp; FREQUENCY
+          </span>
+          <span class="font-mono text-[10px] text-slate-400 tracking-widest mt-0.5">
+            當 AI 遇見生成藝術 ‧ 期末線上展
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7 text-sm text-slate-300">
+        <a href="#statement" class="hover:text-white transition-colors">展覽論述</a>
+        <a href="#frequencies" class="hover:text-white transition-colors">科系頻率</a>
+        <a href="#gallery" class="hover:text-white transition-colors">完整展區 (16)</a>
+        <a href="#team" class="hover:text-white transition-colors">策展團隊</a>
+      </nav>
+
+      <!-- Right Controls: 442.0 Hz Ambient Sound & Mobile Menu -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="soundToggleBtn"
+          type="button"
+          title="Web Audio API 管弦標準音高 A4 = 442.0 Hz 環境音合成"
+          class="flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 hover:border-amber-400/50 text-xs font-mono text-slate-200 transition-all cursor-pointer"
+        >
+          <span id="eqVisualizer" class="flex items-end gap-[2px] h-3.5 w-4">
+            <span class="eq-bar-1 w-[2px] h-1 bg-sky-400 rounded-full"></span>
+            <span class="eq-bar-2 w-[2px] h-2 bg-amber-400 rounded-full"></span>
+            <span class="eq-bar-3 w-[2px] h-1.5 bg-emerald-400 rounded-full"></span>
+            <span class="eq-bar-4 w-[2px] h-1 bg-rose-400 rounded-full"></span>
+          </span>
+          <span id="soundLabel" class="hidden sm:inline">442.0 Hz 環境音</span>
+          <span id="soundLabelMobile" class="sm:hidden">442Hz</span>
+        </button>
+
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="開啟選單"
+          class="md:hidden p-2 rounded-lg border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-[#090b14]/95 backdrop-blur-xl px-4 py-4 space-y-2">
+      <a href="#statement" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">展覽論述</a>
+      <a href="#frequencies" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">科系頻率</a>
+      <a href="#gallery" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">完整展區 (16)</a>
+      <a href="#team" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm text-slate-200 hover:bg-white/10">策展團隊</a>
+    </div>
+  </header>
+
+  <!-- =========================================
+       HERO SECTION (Interactive 5-Color Frequency Canvas)
+       ========================================= -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+    <canvas id="heroCanvas" class="absolute inset-0 w-full h-full block"></canvas>
+    <div class="absolute inset-0 bg-gradient-to-b from-[#06070b]/50 via-transparent to-[#06070b] pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center py-20">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/15 bg-white/5 backdrop-blur-md text-xs font-mono text-sky-300 tracking-widest mb-8">
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+        PULSE &amp; FREQUENCY ‧ 2026 FINAL ONLINE EXHIBITION
+      </div>
+
+      <h1 class="text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-white mb-5 drop-shadow-[0_0_36px_rgba(56,189,248,0.22)]">
+        脈動與頻率
+      </h1>
+
+      <p class="font-display text-base sm:text-xl lg:text-2xl tracking-[0.16em] text-slate-200 mb-8">
+        當 AI 遇見生成藝術｜五科系跨領域期末線上展
+      </p>
+
+      <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-400 leading-relaxed mb-10">
+        匯聚機電、地理、音樂、公領、衛教五種學科頻率與 16 件 Processing 生成藝術作品，<br class="hidden sm:inline" />
+        將抽象的情緒、生命現象、自然變化與社會共振轉化為可互動的動態視覺。
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a
+          href="#gallery"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-sky-400 to-indigo-500 text-slate-950 font-semibold text-sm sm:text-base tracking-wide hover:shadow-[0_0_32px_rgba(56,189,248,0.45)] hover:scale-[1.02] transition-all"
+        >
+          進入完整展區 (16 件作品)
+        </a>
+        <a
+          href="#statement"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-full border border-white/20 bg-white/5 backdrop-blur-md text-white text-sm sm:text-base hover:bg-white/10 transition-all"
+        >
+          閱讀展覽論述
+        </a>
+      </div>
+
+      <div class="mt-14 font-mono text-[11px] text-slate-500 tracking-wider">
+        [ 移動滑鼠或觸控畫面產生五色頻率漣漪 ‧ 右上角可開啟 A4 = 442.0 Hz 環境音 ]
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       SECTION 1: EXHIBITION STATEMENT (展覽論述)
+       ========================================= -->
+  <section id="statement" class="relative py-24 sm:py-28 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <div class="lg:col-span-4">
+          <div class="font-mono text-xs text-sky-400 tracking-widest uppercase mb-3">
+            01 // Curatorial Statement
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white leading-tight mb-4">
+            展覽論述
+          </h2>
+          <p class="font-mono text-xs text-slate-400 leading-relaxed">
+            PULSE &amp; FREQUENCY<br />
+            PROCESSING × GENERATIVE ART
+          </p>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5 text-slate-200 leading-relaxed text-sm sm:text-base">
+          <p>
+            從人體的心跳、情緒的起伏，到自然環境的流動、人與人之間的連結，生活中存在著許多看不見卻持續發生的變化。這些變化可能是規律的，也可能是混亂的；可能來自個體內在，也可能受到外在環境的影響。
+          </p>
+          <p>
+            本次展覽以「脈動與頻率」為核心，透過 Processing 程式設計與生成藝術，將抽象的情緒、生命現象、自然變化及社會關係轉化為動態視覺。創作者運用迴圈、陣列、三角函數、粒子系統、自訂函式及互動機制，讓圖形、線條、色彩與空間隨著時間不斷變化。
+          </p>
+          <p>
+            每一件作品都有自己的節奏，每一種變化也代表不同的意義。有些作品呈現生命持續運作的韻律，有些描繪秩序與混亂之間的轉變，也有些呈現個體如何相互影響，逐漸形成集體的力量。
+          </p>
+          <p>
+            我們希望透過這次展覽，邀請觀眾從不同的視覺頻率中，感受程式與藝術交織的可能性，重新觀察自己與世界之間的關係。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       SECTION 2: 5 DEPARTMENT FREQUENCY CARDS
+       ========================================= -->
+  <section id="frequencies" class="relative py-20 sm:py-24 border-t border-white/10 bg-[#090b13]/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10">
+        <div class="font-mono text-xs text-sky-400 tracking-widest uppercase mb-3">
+          02 // Interdisciplinary Spectrum
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white">
+          五種頻率・跨域共振
+        </h2>
+        <p class="text-slate-400 text-sm sm:text-base mt-2">
+          點擊任一科系頻率卡片，即可快速篩選並跳轉至該創作者的專屬展區。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- 機電系 -->
+        <button type="button" data-dept-card="mechatronics" class="dept-freq-card group text-left p-5 rounded-2xl border border-white/10 bg-white/[0.025] backdrop-blur-md hover:bg-[#38bdf8]/[0.06] hover:border-[#38bdf8]/50 transition-all cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">60.0 Hz</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] shadow-[0_0_12px_#38bdf8]"></span>
+          </div>
+          <div class="text-xs font-mono text-slate-400 mb-1">機電系大四</div>
+          <div class="text-lg font-bold text-white group-hover:text-[#38bdf8] transition-colors mb-2">張怡東</div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">訊號與控制頻率</p>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-slate-300">
+            <span>4 件作品</span>
+            <span class="text-[#38bdf8] group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+
+        <!-- 地理系 -->
+        <button type="button" data-dept-card="geography" class="dept-freq-card group text-left p-5 rounded-2xl border border-white/10 bg-white/[0.025] backdrop-blur-md hover:bg-[#34d399]/[0.06] hover:border-[#34d399]/50 transition-all cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#34d399]/15 text-[#34d399]">7.83 Hz</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#34d399] shadow-[0_0_12px_#34d399]"></span>
+          </div>
+          <div class="text-xs font-mono text-slate-400 mb-1">地理系大三</div>
+          <div class="text-lg font-bold text-white group-hover:text-[#34d399] transition-colors mb-2">高詩涵</div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">空間與場域脈動</p>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-slate-300">
+            <span>3 件作品</span>
+            <span class="text-[#34d399] group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+
+        <!-- 音樂系 (442.0 Hz) -->
+        <button type="button" data-dept-card="music" class="dept-freq-card group text-left p-5 rounded-2xl border border-white/10 bg-white/[0.025] backdrop-blur-md hover:bg-[#fbbf24]/[0.06] hover:border-[#fbbf24]/50 transition-all cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#fbbf24]/15 text-[#fbbf24]">442.0 Hz</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24] shadow-[0_0_12px_#fbbf24]"></span>
+          </div>
+          <div class="text-xs font-mono text-slate-400 mb-1">音樂系大二</div>
+          <div class="text-lg font-bold text-white group-hover:text-[#fbbf24] transition-colors mb-2">黃宥淳</div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">442.0 Hz 聲波共振</p>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-slate-300">
+            <span>4 件 (含聯合創作)</span>
+            <span class="text-[#fbbf24] group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+
+        <!-- 公領系 -->
+        <button type="button" data-dept-card="civic" class="dept-freq-card group text-left p-5 rounded-2xl border border-white/10 bg-white/[0.025] backdrop-blur-md hover:bg-[#818cf8]/[0.06] hover:border-[#818cf8]/50 transition-all cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#818cf8]/15 text-[#818cf8]">12.0 Hz</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#818cf8] shadow-[0_0_12px_#818cf8]"></span>
+          </div>
+          <div class="text-xs font-mono text-slate-400 mb-1">公領系大二</div>
+          <div class="text-lg font-bold text-white group-hover:text-[#818cf8] transition-colors mb-2">林育均</div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">社會與群體共振</p>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-slate-300">
+            <span>3 件作品</span>
+            <span class="text-[#818cf8] group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+
+        <!-- 衛教系 -->
+        <button type="button" data-dept-card="health" class="dept-freq-card group text-left p-5 rounded-2xl border border-white/10 bg-white/[0.025] backdrop-blur-md hover:bg-[#fb7185]/[0.06] hover:border-[#fb7185]/50 transition-all cursor-pointer">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#fb7185]/15 text-[#fb7185]">1.2 Hz</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-[#fb7185] shadow-[0_0_12px_#fb7185]"></span>
+          </div>
+          <div class="text-xs font-mono text-slate-400 mb-1">衛教系大一</div>
+          <div class="text-lg font-bold text-white group-hover:text-[#fb7185] transition-colors mb-2">賴奕晴</div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">生命與身心節律</p>
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-slate-300">
+            <span>3 件作品</span>
+            <span class="text-[#fb7185] group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       SECTION 3: COMPLETE EXHIBITION GALLERY (16 WORKS)
+       ========================================= -->
+  <section id="gallery" class="relative py-24 sm:py-28 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="font-mono text-xs text-sky-400 tracking-widest uppercase mb-3">
+            03 // Complete Exhibition Gallery
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">
+            完整展區（16 件作品）
+          </h2>
+          <p class="text-slate-400 text-sm sm:text-base mt-2">
+            點擊任意作品卡片開啟全螢幕展品視窗，依序瀏覽 01. 完整作品影音、02. 原碼轉譯互動畫布與 03. 創作理念與程式碼。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            原碼精準轉譯 (7)
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            理念模擬轉譯・待補原碼 (9)
+          </span>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div id="filterBar" class="flex flex-wrap items-center gap-2.5 mb-10"></div>
+
+      <!-- Gallery Grid -->
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       SECTION 4: CURATORIAL TEAM & FOOTER
+       ========================================= -->
+  <footer id="team" class="border-t border-white/10 bg-[#040509] pt-20 pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-12">
+        <div class="font-mono text-xs text-sky-400 tracking-widest uppercase mb-3">
+          04 // Curatorial Team
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">策展團隊與分工</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-16">
+        <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#38bdf8]/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#38bdf8]/15 text-[#38bdf8]">機電系大四</span>
+            <span class="font-mono text-[10px] text-slate-500">01 // WEB</span>
+          </div>
+          <div class="text-lg font-bold text-white mb-0.5">張怡東</div>
+          <div class="text-xs font-medium text-[#38bdf8] mb-2">網站設計</div>
+          <p class="text-xs text-slate-400 leading-relaxed">網站架構開發、將作品嵌入網頁</p>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#34d399]/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#34d399]/15 text-[#34d399]">地理系大三</span>
+            <span class="font-mono text-[10px] text-slate-500">02 // COPY</span>
+          </div>
+          <div class="text-lg font-bold text-white mb-0.5">高詩涵</div>
+          <div class="text-xs font-medium text-[#34d399] mb-2">文案統籌</div>
+          <p class="text-xs text-slate-400 leading-relaxed">撰寫展覽總論、潤飾所有作品介紹（語氣一致）</p>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#fbbf24]/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#fbbf24]/15 text-[#fbbf24]">音樂系大二</span>
+            <span class="font-mono text-[10px] text-slate-500">03 // VISUAL</span>
+          </div>
+          <div class="text-lg font-bold text-white mb-0.5">黃宥淳</div>
+          <div class="text-xs font-medium text-[#fbbf24] mb-2">視覺美術</div>
+          <p class="text-xs text-slate-400 leading-relaxed">決定整體配色與主視覺，作品縮圖統一規格</p>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#818cf8]/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#818cf8]/15 text-[#818cf8]">公領系大二</span>
+            <span class="font-mono text-[10px] text-slate-500">04 // QA</span>
+          </div>
+          <div class="text-lg font-bold text-white mb-0.5">林育均</div>
+          <div class="text-xs font-medium text-[#818cf8] mb-2">素材管理&amp;測試</div>
+          <p class="text-xs text-slate-400 leading-relaxed">建立共用資料夾、催繳素材</p>
+        </div>
+
+        <div class="p-5 rounded-2xl border border-white/10 bg-white/[0.02] hover:border-[#fb7185]/40 transition-colors">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#fb7185]/15 text-[#fb7185]">衛教系大一</span>
+            <span class="font-mono text-[10px] text-slate-500">05 // LAYOUT</span>
+          </div>
+          <div class="text-lg font-bold text-white mb-0.5">賴奕晴</div>
+          <div class="text-xs font-medium text-[#fb7185] mb-2">版面編排</div>
+          <p class="text-xs text-slate-400 leading-relaxed">調整作品與文字敘述之版面</p>
+        </div>
+      </div>
+
+      <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div class="font-mono">
+          © 2026 《脈動與頻率》 PULSE &amp; FREQUENCY — 當 AI 遇見生成藝術｜期末線上展
+        </div>
+        <div class="font-mono text-[11px] text-slate-400">
+          16 Processing Generative Artworks ‧ A4 = 442.0 Hz Orchestral Tuning
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================
+       FULLSCREEN ARTWORK DETAIL MODAL (3 SEQUENTIAL TABS)
+       ========================================= -->
+  <div
+    id="artworkModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="relative w-full max-w-6xl h-[94vh] flex flex-col rounded-2xl border border-white/15 bg-[#0b0e18] shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 bg-[#0d111e] shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="modalArtworkId" class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/10 text-sky-300 shrink-0">PF-01</span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-white truncate">作品名稱</h3>
+              <span id="modalStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full"></span>
+            </div>
+            <p id="modalSubtitle" class="font-mono text-[11px] text-slate-400 truncate">作者 ‧ 科系 ‧ 頻率</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="modalPrevBtn" type="button" title="上一件作品" class="p-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/15 text-slate-300 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <button id="modalNextBtn" type="button" title="下一件作品" class="p-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/15 text-slate-300 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <button id="modalCloseBtn" type="button" title="關閉視窗 (ESC)" class="p-2 rounded-lg border border-white/10 bg-white/5 hover:bg-rose-500/20 hover:border-rose-500/40 text-slate-300 hover:text-rose-200 transition-colors cursor-pointer ml-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Tab Sequential Navigation -->
+      <div class="flex overflow-x-auto border-b border-white/10 bg-[#080b14] px-4 sm:px-6 gap-1 sm:gap-2 shrink-0">
+        <button data-tab="artwork" class="modal-tab-btn px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer">
+          01. 完整作品
+        </button>
+        <button data-tab="translation" class="modal-tab-btn px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer">
+          02. 原碼轉譯
+        </button>
+        <button data-tab="concept" class="modal-tab-btn px-4 py-3 text-xs sm:text-sm font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer">
+          03. 創作理念與程式碼
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+
+        <!-- TAB 01: 完整作品 (Local ./assets/ Video or Image with Graceful Fallback) -->
+        <div id="tab-artwork" class="modal-tab-panel space-y-4">
+          <div id="mediaStageContainer" class="relative rounded-xl overflow-hidden border border-white/15 bg-[#040509] w-full min-h-[340px] sm:min-h-[460px] flex items-center justify-center">
+            <!-- Dynamically populated with <video>, <img>, or fallback UI -->
+          </div>
+
+          <!-- Hidden local file picker for instant preview fallback -->
+          <input id="localPreviewInput" type="file" accept="video/*,image/*" class="hidden" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+              <div class="font-mono text-[10px] text-slate-400 uppercase mb-1">創作者與頻率</div>
+              <div id="metaAuthor" class="text-sm font-medium text-white">--</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+              <div class="font-mono text-[10px] text-slate-400 uppercase mb-1">Processing 原始檔名</div>
+              <div id="metaPdeFile" class="font-mono text-sm font-medium text-sky-300">--</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+              <div class="font-mono text-[10px] text-slate-400 uppercase mb-1">本地素材路徑</div>
+              <div id="metaAssetPath" class="font-mono text-xs text-slate-300 truncate">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 02: 原碼轉譯 (Interactive HTML5 Canvas) -->
+        <div id="tab-translation" class="modal-tab-panel hidden space-y-4">
+          <div class="relative rounded-xl overflow-hidden border border-white/15 bg-[#040509] w-full h-[54vh] sm:h-[62vh] min-h-[320px] flex items-center justify-center">
+            <canvas id="modalLiveCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+            <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
+              <span class="px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[10px] text-emerald-300 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                LIVE CANVAS ‧ 60 FPS
+              </span>
+            </div>
+
+            <div class="absolute top-3 right-3 flex items-center gap-2">
+              <button id="resetCanvasBtn" type="button" class="px-3 py-1.5 rounded-lg bg-black/75 hover:bg-black/95 backdrop-blur-md border border-white/20 font-mono text-[11px] text-sky-300 transition-colors cursor-pointer">
+                ↻ 重新啟動作品
+              </button>
+              <button id="togglePauseCanvasBtn" type="button" class="px-3 py-1.5 rounded-lg bg-black/75 hover:bg-black/95 backdrop-blur-md border border-white/20 font-mono text-[11px] text-slate-200 transition-colors cursor-pointer">
+                ⏸ 暫停
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div id="modalInteractHint" class="text-xs sm:text-sm text-slate-200">
+              互動提示
+            </div>
+            <div id="modalTechNote" class="font-mono text-[11px] text-sky-300 shrink-0">
+              Processing Core
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 03: 創作理念與程式碼 -->
+        <div id="tab-concept" class="modal-tab-panel hidden space-y-6">
+          <!-- Top: Complete Verbatim Statement -->
+          <div class="p-5 sm:p-6 rounded-xl bg-white/[0.025] border border-white/10">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="font-mono text-xs text-sky-400 tracking-wider uppercase">01 // 完整創作理念</div>
+              <div id="conceptTags" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="conceptFullStatement" class="text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-line"></div>
+          </div>
+
+          <!-- Bottom: Scrollable Processing .pde Code Viewer -->
+          <div class="rounded-xl border border-white/15 bg-[#05070e] overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 bg-white/[0.04] border-b border-white/10">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-mono text-xs text-emerald-300 shrink-0">&lt;/&gt; Processing 原始碼 (.pde)</span>
+                <span id="codeFilenameBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded bg-black/60 border border-white/15 text-slate-300 truncate">sketch.pde</span>
+              </div>
+              <button
+                id="copyCodeBtn"
+                type="button"
+                class="px-3.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 font-mono text-xs text-sky-200 transition-all cursor-pointer shrink-0"
+              >
+                一鍵複製程式碼
+              </button>
+            </div>
+            <div class="p-4 max-h-[420px] overflow-auto">
+              <pre id="conceptPdeCode" class="font-mono text-xs leading-relaxed text-slate-300 whitespace-pre"></pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================
+       JAVASCRIPT: 16 ARTWORKS, ENGINES, AUDIO & UI
+       ========================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------
+         1. FILTER DEFINITIONS & ALL 16 ARTWORKS DATA
+         ----------------------------------------- */
+      const FILTERS = [
+        { id: 'all', label: '全部作品', color: '#ffffff' },
+        { id: 'mechatronics', label: '張怡東', color: '#38bdf8' },
+        { id: 'geography', label: '高詩涵', color: '#34d399' },
+        { id: 'music', label: '黃宥淳', color: '#fbbf24' },
+        { id: 'civic', label: '林育均', color: '#818cf8' },
+        { id: 'health', label: '賴奕晴', color: '#fb7185' }
+      ];
+
+      const ARTWORKS = [
+        // 1. 無盡幾何：包浩斯希爾伯特曲線
+        {
+          id: 'PF-01',
+          deptIds: ['mechatronics'],
+          deptLabel: '機電系大四',
+          freq: '60.0 Hz',
+          accentColor: '#38bdf8',
+          portType: 'exact',
+          statusLabel: '原碼精準轉譯',
+          title: '無盡幾何：包浩斯希爾伯特曲線',
+          author: '張怡東（機電系大四）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/01_infinite_geometry.mp4',
+          driveHint: '無盡幾何 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261111a.pde',
+          tech: 'Hilbert Curve (Order 1–7) ‧ 8-Stage State Machine ‧ HSB',
+          tags: ['希爾伯特曲線', '八階段狀態機', '包浩斯幾何'],
+          interactHint: '互動提示：點擊畫布即可重新啟動 1 至 7 階希爾伯特曲線的八階段動態循環。',
+          fullStatement: `簡述：本次草稿圖使用Gemini人工智慧進行討論並生成程式碼。
+
+【創作理念】
+本次的生成藝術創作結合了包浩斯（Bauhaus）的極簡幾何美學與數學中的希爾伯特曲線（Hilbert Curve）。包浩斯強調純粹的線條、銳利的直角與強烈的黑白對比；而希爾伯特曲線作為一種「空間填滿曲線（Space-filling Curve）」，能透過不斷自我複製與分裂（從 1 份分裂為 4 份、16 份……），讓單一線條最終覆蓋整個二維平面。
+作品透過「從極簡到極繁、從絢麗色彩回歸純粹黑白」的動態循環，展現幾何秩序如何從單一線段生長、膨脹至極限，再被純白與純黑交替吞噬並歸零重啟的視覺張力。
+
+【創作過程】
+1. 希爾伯特曲線演算法與碎形升階：透過座標演算函數，讓程式從第1階（4 個頂點）動態遞增至第9階（高達 262,144 個頂點），完整呈現碎形幾何逐層細分並填滿畫面的過程。為了符合包浩斯的銳利幾何感，在線條繪製上特別設定 strokeCap(PROJECT)，讓線條端點向外延伸呈現精準直角，確保轉折處完美契合不留圓角縫隙。
+2. 動畫節奏與速度微調：在動畫邏輯上，不以寫死的迴圈等待畫面完成，而是利用 draw() 函數每秒執行60次的特性，逐幀改變變數來推進繪製進度。低階（第 1、2 階）採用「跳幀繪製」技巧刻意放慢節奏，高階則大幅提速以維持流暢度；同時在每一階完成時加入約 0.6 秒的短暫停頓，讓觀看者有時間看清楚每個階段的幾何結構。
+3. 色彩推移與視覺設計：將色彩模式切換為 HSB，固定飽和度與亮度，並利用 %360 讓色相規律且平滑地循環漸變，搭配 noFill()、stroke() 與 strokeWeight() 精準控制每一階段的線條粗細與視覺比重。
+4. 八階段狀態機（State Machine）與線條擴充轉場：拆解為8個連續狀態——遞增生長與停頓、彩色線條逐幀變寬擴充與淡化歸白、在純白畫布上以 0.92 倍網格寬度繪製第9階黑色希爾伯特曲線保留極細微白色幾何縫隙，最後再度加粗擴充至絕對純黑並停頓1秒重啟循環。`,
+          fullCode: `// sketch_261111a.pde — 無盡幾何：包浩斯希爾伯特曲線
+int order = 1;
+int maxOrder = 9;
+int N;
+int total;
+PVector[] path;
+
+int state = 0; // 0:生長 1:階數停頓 2:滿階停頓 3:彩色擴充 4:淡白 5:0.92黑線留白 6:黑線吞噬 7:純黑停頓
+int counter = 1;
+int pauseTimer = 0;
+float pathHue = 0;
+float currentWeight = 0;
+float fadeAlpha = 0;
+int blackCounter = 1;
+float blackWeight = 0;
+
+void setup() {
+  size(800, 800);
+  colorMode(HSB, 360, 100, 100, 100);
+  strokeCap(PROJECT);
+  strokeJoin(MITER);
+  initOrder(1);
+}
+
+void initOrder(int o) {
+  order = o;
+  N = int(pow(2, order));
+  total = N * N;
+  path = new PVector[total];
+  float len = width / float(N);
+  for (int i = 0; i < total; i++) {
+    path[i] = hilbertPoint(i, order);
+    path[i].mult(len);
+    path[i].add(len / 2.0, len / 2.0);
+  }
+  counter = 1;
+  currentWeight = len * 0.4;
+  background(0);
+}
+
+PVector hilbertPoint(int i, int ord) {
+  PVector[] points = {
+    new PVector(0, 0),
+    new PVector(0, 1),
+    new PVector(1, 1),
+    new PVector(1, 0)
+  };
+  int index = i & 3;
+  PVector v = points[index].copy();
+  for (int j = 1; j < ord; j++) {
+    i = i >>> 2;
+    index = i & 3;
+    float len = pow(2, j);
+    if (index == 0) {
+      float temp = v.x; v.x = v.y; v.y = temp;
+    } else if (index == 1) {
+      v.y += len;
+    } else if (index == 2) {
+      v.x += len; v.y += len;
+    } else if (index == 3) {
+      float temp = len - 1 - v.x;
+      v.x = len - 1 - v.y;
+      v.y = temp;
+      v.x += len;
+    }
+  }
+  return v;
+}
+
+void draw() {
+  float cellSize = width / float(N);
+
+  if (state == 0) {
+    if (order == 1 && frameCount % 15 != 0) return;
+    if (order == 2 && frameCount % 4 != 0) return;
+    int speed = max(1, total / 90);
+    noFill();
+    strokeWeight(currentWeight);
+    for (int s = 0; s < speed && counter < total; s++) {
+      pathHue = (pathHue + 0.1) % 360;
+      stroke(pathHue, 90, 95);
+      line(path[counter - 1].x, path[counter - 1].y, path[counter].x, path[counter].y);
+      counter++;
+    }
+    if (counter >= total) {
+      pauseTimer = 0;
+      state = (order < maxOrder) ? 1 : 2;
+    }
+  } else if (state == 1) {
+    if (++pauseTimer >= 35) {
+      initOrder(order + 1);
+      state = 0;
+    }
+  } else if (state == 2) {
+    if (++pauseTimer >= 40) state = 3;
+  } else if (state == 3) {
+    currentWeight += cellSize * 0.08;
+    background(0);
+    noFill();
+    strokeWeight(currentWeight);
+    for (int i = 1; i < total; i++) {
+      float h = (i * 0.1) % 360;
+      stroke(h, 90, 95);
+      line(path[i - 1].x, path[i - 1].y, path[i].x, path[i].y);
+    }
+    if (currentWeight >= cellSize + 1.5) {
+      fadeAlpha = 0;
+      state = 4;
+    }
+  } else if (state == 4) {
+    noStroke();
+    fill(0, 0, 100, 8);
+    rect(0, 0, width, height);
+    fadeAlpha += 4;
+    if (fadeAlpha >= 100) {
+      background(0, 0, 100);
+      blackCounter = 1;
+      blackWeight = cellSize * 0.92;
+      state = 5;
+    }
+  } else if (state == 5) {
+    int speed = max(1, total / 80);
+    stroke(0, 0, 0);
+    strokeWeight(blackWeight);
+    for (int s = 0; s < speed && blackCounter < total; s++) {
+      line(path[blackCounter - 1].x, path[blackCounter - 1].y, path[blackCounter].x, path[blackCounter].y);
+      blackCounter++;
+    }
+    if (blackCounter >= total) state = 6;
+  } else if (state == 6) {
+    blackWeight += cellSize * 0.05;
+    background(0, 0, 100);
+    stroke(0, 0, 0);
+    strokeWeight(blackWeight);
+    for (int i = 1; i < total; i++) {
+      line(path[i - 1].x, path[i - 1].y, path[i].x, path[i].y);
+    }
+    if (blackWeight >= cellSize + 2.0) {
+      background(0);
+      pauseTimer = 0;
+      state = 7;
+    }
+  } else if (state == 7) {
+    if (++pauseTimer >= 60) {
+      initOrder(1);
+      state = 0;
+    }
+  }
+}`
+        },
+
+        // 2. 冬季的節奏 (Co-created by 張怡東 × 黃宥淳)
+        {
+          id: 'PF-02',
+          deptIds: ['mechatronics', 'music'],
+          deptLabel: '機電 × 音樂',
+          freq: '60.0 × 442.0 Hz',
+          accentColor: '#fbbf24',
+          portType: 'exact',
+          statusLabel: '原碼精準轉譯',
+          title: '冬季的節奏',
+          author: '張怡東 × 黃宥淳（機電系 × 音樂系）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/02_winter_rhythm.mp4',
+          driveHint: '冬季的節奏 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261104a.pde',
+          tech: "800×800 Grid ‧ Newton's Cradle ‧ Shockwave ‧ 800 Particles",
+          tags: ['牛頓擺碰撞', '衝擊波', '跨系聯合創作'],
+          interactHint: '互動提示：點擊彩色方塊切換水平移動並觸發牛頓擺碰撞與 Disco 衝擊波；點擊任意處產生發光圓環並排斥雪花。',
+          fullStatement: `簡述：本次創作為張怡東(41273108H 機電116)與黃宥淳(41490101M 音樂118)共同進行發想與創作，其中使用Gemini人工智慧進行討論並生成程式碼。
+
+【創作理念】
+本次的生成藝術創作以上一版「冬季的秩序」為基礎進一步進行創作，試圖將音樂與節奏帶進原本冷清的冬季氛圍中。
+宥淳想法：看到原先學長的作品後，想要融入迴圈和移動的元素，讓點點的流動能出現更多的可能性。我想融入音樂的元素，但旋律似乎不可行，因此使用了節奏和律動的想法。讓原先的矩形變成可互動式，藉由按矩形讓它水平移動，去撞擊另一個矩形，使對方跟著移動，再點擊時又能停下。如此一來，一方面可以製造類似牛頓擺的效果，一方面又能出現特別的韻律感。(概念構想、輔助程式設計)
+怡東想法：在此基礎上我又加入「碰撞時讓背景亮起」的衝擊波機制，在畫面中增加一些迪斯可舞廳(Disco)的氛圍，表現「音樂帶來張力、張力帶來色彩、色彩帶進活力」的意象，使原本冷清的冬季秩序，添上一筆鮮活的動力。(概念構想、主要程式設計)
+
+【創作過程】
+1. 動態漸層背景與視覺衝擊波（Shockwave）：運用巢狀迴圈結合 X、Y 座標與 frameCount 創造對角線推移漸層；設計 Shockwave 類別，當方塊碰撞時產生擴散波紋，掃過背景方格時瞬間提高亮度、降低飽和度，產生如同燈光隨節拍閃爍發白的視覺張力。
+2. 分列主題色系的碰撞方塊（Newton's Cradle Effect）：4×4 共 16 個方塊賦予橫列主題色（相差至少 90 度），碰撞時精準交換水平速度 vx 模擬牛頓擺彈性碰撞，並於該列色系內隨機變色。
+3. 緩降雪花與物理防呆機制：給予粒子穩定重力加速度 vy 與細微水平擾動 vx 搭配空氣阻力，預判下一步座標反彈，並在初始化與 update() 加入避開與推擠機制防卡死。
+4. 點擊排斥與發光擴散圓環：點擊畫面時排斥雪花，並以 Ring 類別擷取當地背景色相呈現發光擴散圓環。`,
+          fullCode: `// sketch_261104a.pde — 冬季的節奏 (張怡東 × 黃宥淳)
+ArrayList<Particle> particles = new ArrayList<Particle>();
+ArrayList<Obstacle> obstacles = new ArrayList<Obstacle>();
+ArrayList<Ring> rings = new ArrayList<Ring>();
+ArrayList<Shockwave> shockwaves = new ArrayList<Shockwave>();
+
+float startingHue;
+
+void setup() {
+  size(800, 800);
+  colorMode(HSB, 360, 100, 100, 100);
+  startingHue = random(360);
+
+  for (int j = 0; j < 4; j++) {
+    float rowHue = (startingHue + j * 90) % 360;
+    for (int i = 0; i < 4; i++) {
+      obstacles.add(new Obstacle(i * 200 + 100, j * 200 + 100, 60, rowHue));
+    }
+  }
+  for (int i = 0; i < 800; i++) {
+    particles.add(new Particle());
+  }
+}
+
+void draw() {
+  noStroke();
+  int gridSize = 40;
+  for (int x = 0; x < width; x += gridSize) {
+    for (int y = 0; y < height; y += gridSize) {
+      float hue = (x * 0.2 + y * 0.2 - frameCount * 0.5) % 360;
+      if (hue < 0) hue += 360;
+      float sat = 60, bri = 20;
+      for (Shockwave sw : shockwaves) {
+        float d = dist(x + gridSize/2, y + gridSize/2, sw.x, sw.y);
+        if (abs(d - sw.radius) < sw.thickness) {
+          float factor = (1 - abs(d - sw.radius) / sw.thickness) * (sw.alpha / 100.0);
+          bri = min(100, bri + 80 * factor);
+          sat = max(0, sat - 5 * factor);
+        }
+      }
+      fill(hue, sat, bri);
+      rect(x, y, gridSize, gridSize);
+    }
+  }
+
+  for (int i = shockwaves.size() - 1; i >= 0; i--) {
+    Shockwave sw = shockwaves.get(i);
+    sw.update();
+    if (sw.alpha <= 0) shockwaves.remove(i);
+  }
+
+  for (int i = 0; i < obstacles.size(); i++) {
+    Obstacle a = obstacles.get(i);
+    a.update();
+    for (int j = i + 1; j < obstacles.size(); j++) {
+      Obstacle b = obstacles.get(j);
+      if (abs(a.y - b.y) < 1 && abs(a.x - b.x) < a.size) {
+        float tmp = a.vx; a.vx = b.vx; b.vx = tmp;
+        float overlap = (a.size - abs(a.x - b.x)) * 0.5;
+        if (a.x < b.x) { a.x -= overlap; b.x += overlap; }
+        else { a.x += overlap; b.x -= overlap; }
+        a.shiftColor(); b.shiftColor();
+        shockwaves.add(new Shockwave((a.x + b.x) * 0.5, a.y));
+      }
+    }
+    a.display();
+  }
+
+  for (Particle p : particles) { p.update(); p.display(); }
+  for (int i = rings.size() - 1; i >= 0; i--) {
+    Ring r = rings.get(i); r.update(); r.display();
+    if (r.alpha <= 0) rings.remove(i);
+  }
+}
+
+void mousePressed() {
+  for (Obstacle ob : obstacles) {
+    if (abs(mouseX - ob.x) <= ob.size/2 && abs(mouseY - ob.y) <= ob.size/2) {
+      ob.vx = (ob.vx == 0) ? (random(1) < 0.5 ? 4 : -4) : 0;
+      break;
+    }
+  }
+  float h = (mouseX * 0.2 + mouseY * 0.2 - frameCount * 0.5) % 360;
+  if (h < 0) h += 360;
+  rings.add(new Ring(mouseX, mouseY, h));
+}
+
+class Shockwave {
+  float x, y, radius = 0, alpha = 100, thickness = 60;
+  Shockwave(float x, float y) { this.x = x; this.y = y; }
+  void update() { radius += 15; alpha -= 4; }
+}
+
+class Ring {
+  float x, y, radius = 0, alpha = 100, hue;
+  Ring(float x, float y, float h) { this.x = x; this.y = y; this.hue = h; }
+  void update() { radius += 13; alpha -= 1.5; }
+  void display() {
+    noFill(); strokeWeight(4);
+    stroke(hue, 80, 100, alpha);
+    ellipse(x, y, radius * 2, radius * 2);
+  }
+}
+
+class Obstacle {
+  float x, y, size, vx = 0, baseHue, hueVal;
+  Obstacle(float x, float y, float s, float bh) {
+    this.x = x; this.y = y; this.size = s; this.baseHue = bh;
+    this.hueVal = (bh + random(-15, 15) + 360) % 360;
+  }
+  void shiftColor() { hueVal = (baseHue + random(-50, 50) + 360) % 360; }
+  void update() {
+    x += vx;
+    if (x - size/2 < 0) { x = size/2; vx = abs(vx); shiftColor(); shockwaves.add(new Shockwave(0, y)); }
+    if (x + size/2 > width) { x = width - size/2; vx = -abs(vx); shiftColor(); shockwaves.add(new Shockwave(width, y)); }
+  }
+  void display() {
+    rectMode(CENTER); noStroke();
+    fill(hueVal, 80, 100);
+    rect(x, y, size, size);
+    rectMode(CORNER);
+  }
+}
+
+class Particle {
+  float x, y, vx, vy;
+  Particle() { x = random(width); y = random(height); vx = 0; vy = random(0.5, 1.5); }
+  void update() {
+    vy += 0.05; vx += random(-0.1, 0.1);
+    if (mousePressed) {
+      float d = dist(x, y, mouseX, mouseY);
+      if (d < 200 && d > 1) { vx += (x - mouseX)/d * 2.5; vy += (y - mouseY)/d * 2.5; }
+    }
+    vx *= 0.95; vy *= 0.95; x += vx; y += vy;
+    if (y > height) { y = 0; x = random(width); }
+    if (x < 0) x = width; if (x > width) x = 0;
+  }
+  void display() { noStroke(); fill(0, 0, 100, 85); ellipse(x, y, 3, 3); }
+}`
+        },
+
+        // 3. 冬季的秩序
+        {
+          id: 'PF-03',
+          deptIds: ['mechatronics'],
+          deptLabel: '機電系大四',
+          freq: '60.0 Hz',
+          accentColor: '#38bdf8',
+          portType: 'exact',
+          statusLabel: '原碼精準轉譯',
+          title: '冬季的秩序',
+          author: '張怡東（機電系大四）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/03_winter_order.mp4',
+          driveHint: '冬季的秩序 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261028a.pde',
+          tech: '800×800 Grid ‧ 15-Step Concentric Obstacles ‧ Noise Particles',
+          tags: ['同心漸層方塊', 'Perlin Noise', '排斥力場'],
+          interactHint: '互動提示：點擊或按住滑鼠拖曳，對 800 顆雪白粒子施加排斥力並激發同色相發光圓環。',
+          fullStatement: `簡述：本次草稿圖使用Gemini人工智慧進行討論並生成程式碼。
+
+【創作理念】
+本次的生成藝術創作以冬季為主題，在探討「秩序與混沌的交錯」，以及「環境與個體的互動」。畫面背景由緩慢規律排列的方格組成，並隨時間有低明度的變化，象徵著有秩序的環境；而四散游移的雪白粒子，則代表著不規則的混沌個體。透過滑鼠點擊，觀看者能對這個系統施加外力，打破粒子的既有軌跡，並產生擴散的發光圓環，藉此展現微小擾動如何在充滿障礙物的空間中產生連鎖的視覺回饋。
+
+【創作過程】
+1. 動態漸層的方格背景：運用巢狀迴圈結合 X、Y 座標與時間變數 frameCount 代入色相運算公式，創造從左上往右下斜向推移的平滑色彩漸層效果。
+2. 與環境融合的漸層障礙物：佈置 4×4 共 16 個方塊，透過 HSB 模式與 map() 將方塊拆分成 15 層同心正方形，最外圍維持白色，內部過渡到該位置背景色相並提升亮度，創造向內發光的立體漸層。
+3. 物理碰撞與防呆機制：粒子套用基於 Perlin Noise 的自然擾動力場，預判下一步座標反彈，並以 do-while 避開障礙物初始化及防呆推擠機制防止卡死。
+4. 互動式的排斥力與發光圓環：滑鼠點擊時施加排斥擾動，並由 Ring 類別動態擷取當地背景色相產生高亮度漸隱圓環。`,
+          fullCode: `// sketch_261028a.pde — 冬季的秩序
+ArrayList<Particle> particles = new ArrayList<Particle>();
+ArrayList<Obstacle> obstacles = new ArrayList<Obstacle>();
+ArrayList<Ring> rings = new ArrayList<Ring>();
+
+void setup() {
+  size(800, 800);
+  colorMode(HSB, 360, 100, 100, 100);
+  for (int j = 0; j < 4; j++) {
+    for (int i = 0; i < 4; i++) {
+      obstacles.add(new Obstacle(i * 200 + 100, j * 200 + 100, 60));
+    }
+  }
+  for (int i = 0; i < 800; i++) particles.add(new Particle());
+}
+
+void draw() {
+  noStroke();
+  int gridSize = 40;
+  for (int x = 0; x < width; x += gridSize) {
+    for (int y = 0; y < height; y += gridSize) {
+      float hue = (x * 0.2 + y * 0.2 - frameCount * 0.5) % 360;
+      if (hue < 0) hue += 360;
+      fill(hue, 60, 20);
+      rect(x, y, gridSize, gridSize);
+    }
+  }
+  for (Obstacle ob : obstacles) ob.display();
+  for (Particle p : particles) { p.update(); p.display(); }
+  for (int i = rings.size() - 1; i >= 0; i--) {
+    Ring r = rings.get(i); r.update(); r.display();
+    if (r.alpha <= 0) rings.remove(i);
+  }
+}
+
+void mousePressed() {
+  float h = (mouseX * 0.2 + mouseY * 0.2 - frameCount * 0.5) % 360;
+  if (h < 0) h += 360;
+  rings.add(new Ring(mouseX, mouseY, h));
+}
+
+class Obstacle {
+  float x, y, size;
+  Obstacle(float x, float y, float s) { this.x = x; this.y = y; this.size = s; }
+  void display() {
+    rectMode(CENTER); noStroke();
+    float localHue = (x * 0.2 + y * 0.2 - frameCount * 0.5) % 360;
+    if (localHue < 0) localHue += 360;
+    int steps = 15;
+    for (int i = 0; i < steps; i++) {
+      float t = i / float(steps - 1);
+      float s = lerp(size, size * 0.15, t);
+      fill(localHue, lerp(0, 60, t), lerp(100, 80, t));
+      rect(x, y, s, s);
+    }
+    rectMode(CORNER);
+  }
+}
+
+class Ring {
+  float x, y, radius = 0, alpha = 100, hue;
+  Ring(float x, float y, float h) { this.x = x; this.y = y; this.hue = h; }
+  void update() { radius += 13; alpha -= 1.5; }
+  void display() {
+    noFill(); strokeWeight(4);
+    stroke(hue, 80, 100, alpha);
+    ellipse(x, y, radius * 2, radius * 2);
+  }
+}
+
+class Particle {
+  float x, y, vx, vy;
+  Particle() { x = random(width); y = random(height); }
+  void update() {
+    vx += (noise(x * 0.01, y * 0.01, frameCount * 0.01) - 0.5) * 0.4;
+    vy += (noise(x * 0.01 + 100, y * 0.01, frameCount * 0.01) - 0.5) * 0.4;
+    if (mousePressed) {
+      float d = dist(x, y, mouseX, mouseY);
+      if (d < 200 && d > 1) { vx += (x - mouseX)/d * 2.0; vy += (y - mouseY)/d * 2.0; }
+    }
+    vx *= 0.98; vy *= 0.98; x += vx; y += vy;
+    if (x < 0) x = width; if (x > width) x = 0;
+    if (y < 0) y = height; if (y > height) y = 0;
+  }
+  void display() { noStroke(); fill(0, 0, 100, 85); ellipse(x, y, 3, 3); }
+}`
+        },
+
+        // 4. Star Blazing
+        {
+          id: 'PF-04',
+          deptIds: ['mechatronics'],
+          deptLabel: '機電系大四',
+          freq: '60.0 Hz',
+          accentColor: '#38bdf8',
+          portType: 'exact',
+          statusLabel: '原碼精準轉譯',
+          title: 'Star Blazing',
+          author: '張怡東（機電系大四）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/04_star_blazing.mp4',
+          driveHint: 'Star Blazing 錄影檔 (.mp4)',
+          pdeFilename: 'Star_Blazing.pde',
+          tech: '1000×1000 HSB ‧ 45° GiantStar ‧ 5-Click SuperGiant',
+          tags: ['物件導向 Class', '星環爆破', '五連擊蓄力'],
+          interactHint: '互動提示：點擊畫布召喚 45° 墜落巨型五芒星爆破！累積點擊第 5 次觸發超巨型三層交錯星環！',
+          fullStatement: `簡述：本次草稿圖使用Gemini人工智慧進行討論並生成程式碼。
+
+【創作理念】
+本次的生成藝術創作，靈感來自於經典獨立遊戲《Undertale》中，最終Boss Asriel Dreemurr 令人印象深刻的「Star Blazing」攻擊。這個攻擊包含了迷幻的背景色彩、從天而降的巨型星星，以及隨後爆發的密集星環，是非常具備視覺震撼力且充滿彈幕遊戲美學的設計。我希望透過 Processing 軟體，運用程式碼來重現這股華麗的破壞力，並將其轉化為一個能夠透過滑鼠點擊來互動的生成藝術作品。讓觀看者不只是看著動畫播放，而是能親自「引發」這些華麗的星星爆破。
+
+【創作過程】
+1. 背景環境建構：由中線不斷產生並向兩側移動的矩形背景，切換為 HSB 模式讓色相從紅到紫規律平滑循環，維持不搶焦點的深邃底色。
+2. 巨型星星與墜落軌跡：滑鼠點擊任意處時，從畫面外 45 度角生成巨型星星，透過三角函數（sin 與 cos）與距離計算自轉並朝點擊處精準墜落。
+3. 星環爆破與物件導向管理：巨星抵達目標後炸出由 6 顆小星星組成的星環，以物件導向 Class 管理背景矩形、巨型星星與星環粒子，達成「星環整體公轉＋個別星星自轉＋向外擴散淡出」。
+4. 進階互動：超巨型星星：加入點擊計數機制，連續點擊滿 5 次時召喚速度較慢、體積放大兩倍的超巨型星星，抵達目標後炸出三層交錯旋轉星環。`,
+          fullCode: `// Star_Blazing.pde — Star Blazing
+ArrayList<BgRect> bgRects = new ArrayList<BgRect>();
+ArrayList<GiantStar> giantStars = new ArrayList<GiantStar>();
+ArrayList<StarParticle> starParticles = new ArrayList<StarParticle>();
+
+float globalHue = 0;
+int clickCount = 0;
+
+void setup() {
+  size(1000, 1000);
+  colorMode(HSB, 360, 100, 100, 100);
+}
+
+void draw() {
+  globalHue = (globalHue + 1) % 360;
+  background(globalHue, 60, 20);
+
+  if (frameCount % 3 == 0) bgRects.add(new BgRect());
+  for (int i = bgRects.size() - 1; i >= 0; i--) {
+    BgRect r = bgRects.get(i); r.update(); r.display();
+    if (r.isOffscreen()) bgRects.remove(i);
+  }
+
+  for (int i = giantStars.size() - 1; i >= 0; i--) {
+    GiantStar gs = giantStars.get(i); gs.update(); gs.display();
+    if (gs.arrived) {
+      explodeStars(gs.tx, gs.ty, gs.isSuper);
+      giantStars.remove(i);
+    }
+  }
+
+  for (int i = starParticles.size() - 1; i >= 0; i--) {
+    StarParticle sp = starParticles.get(i); sp.update(); sp.display();
+    if (sp.alpha <= 0) starParticles.remove(i);
+  }
+}
+
+void mousePressed() {
+  clickCount++;
+  boolean isSuper = (clickCount >= 5);
+  if (isSuper) clickCount = 0;
+  giantStars.add(new GiantStar(mouseX, mouseY, isSuper));
+}
+
+void explodeStars(float x, float y, boolean isSuper) {
+  int[] counts = isSuper ? new int[]{6, 12, 18} : new int[]{6};
+  for (int layer = 0; layer < counts.length; layer++) {
+    int n = counts[layer];
+    float orbitSpd = (layer % 2 == 0 ? 1 : -1) * (0.04 - layer * 0.006);
+    float expSpd = 3.0 + layer * 1.8;
+    for (int i = 0; i < n; i++) {
+      starParticles.add(new StarParticle(x, y, TWO_PI * i / n, expSpd, orbitSpd, (globalHue + layer * 40 + i * 20) % 360));
+    }
+  }
+}
+
+void drawStar(float x, float y, float r1, float r2, float rot) {
+  pushMatrix(); translate(x, y); rotate(rot);
+  beginShape();
+  for (int i = 0; i < 10; i++) {
+    float r = (i % 2 == 0) ? r2 : r1;
+    float a = i * PI / 5.0 - HALF_PI;
+    vertex(cos(a) * r, sin(a) * r);
+  }
+  endShape(CLOSE);
+  popMatrix();
+}
+
+class BgRect {
+  float x = 500, y = random(1000), w = random(20, 80), h = random(100, 500);
+  float vx = (random(1) < 0.5 ? -1 : 1) * random(3, 8), hue = globalHue;
+  void update() { x += vx; }
+  boolean isOffscreen() { return x < -100 || x > 1100; }
+  void display() { noStroke(); fill(hue, 80, 90, 40); rectMode(CENTER); rect(x, y, w, h); rectMode(CORNER); }
+}
+
+class GiantStar {
+  float x, y, tx, ty, speed, innerR, outerR, rot = 0;
+  boolean isSuper, arrived = false;
+  GiantStar(float tx, float ty, boolean isSuper) {
+    this.tx = tx; this.ty = ty; this.isSuper = isSuper;
+    float dist = 1200;
+    this.x = tx + cos(-QUARTER_PI) * dist;
+    this.y = ty + sin(-QUARTER_PI) * dist;
+    this.speed = isSuper ? 5 : 8;
+    this.innerR = isSuper ? 80 : 40;
+    this.outerR = isSuper ? 200 : 100;
+  }
+  void update() {
+    rot -= 0.05;
+    float d = dist(x, y, tx, ty);
+    if (d <= speed) { x = tx; y = ty; arrived = true; }
+    else { x += (tx - x)/d * speed; y += (ty - y)/d * speed; }
+  }
+  void display() { fill(0, 0, 100); stroke(0); strokeWeight(3); drawStar(x, y, innerR, outerR, rot); }
+}
+
+class StarParticle {
+  float cx, cy, angle, radius = 0, expSpd, orbitSpd, selfRot = 0, hue, alpha = 100;
+  StarParticle(float cx, float cy, float a, float es, float os, float h) {
+    this.cx = cx; this.cy = cy; this.angle = a; this.expSpd = es; this.orbitSpd = os; this.hue = h;
+  }
+  void update() { radius += expSpd; angle += orbitSpd; selfRot += 0.12; alpha -= 1.2; }
+  void display() {
+    fill(hue, 85, 100, alpha); stroke(0, 0, 0, alpha); strokeWeight(2);
+    drawStar(cx + cos(angle) * radius, cy + sin(angle) * radius, 10, 25, selfRot);
+  }
+}`
+        },
+
+        // 5. 城市縫隙 (高詩涵 - Image!)
+        {
+          id: 'PF-05',
+          deptIds: ['geography'],
+          deptLabel: '地理系大三',
+          freq: '7.83 Hz',
+          accentColor: '#34d399',
+          portType: 'exact',
+          statusLabel: '原碼精準轉譯',
+          title: '城市縫隙',
+          author: '高詩涵（地理系大三）',
+          mediaType: 'image',
+          mediaSrc: './assets/images/05_city_gaps.png',
+          driveHint: '城市縫隙 靜態成品圖 (.png)',
+          pdeFilename: 'sketch_261117c.pde',
+          tech: '600×600 Bauhaus Functions ‧ drawBars / drawShapes / drawCircles / drawLines',
+          tags: ['包浩斯構成', '懸日意象', '自訂函式'],
+          interactHint: '互動提示：本作品為 600×600 精準包浩斯構成，完整還原原碼中的長條、半透明懸日圓形與四條交錯對角線。',
+          fullStatement: `41323215L 高詩涵｜包浩斯-函式3
+
+想呈現城市的繁華、忙碌、複雜，還有日出和日落時刻的太陽剛剛好在建築縫隙，城市大樓中間夾著日出或日落的「懸日」。
+
+利用高低錯落的長條、大小不一的圓形、重疊色塊和交錯線條呈現。`,
+          fullCode: `// sketch_261117c.pde — 城市縫隙 (41323215L 高詩涵 包浩斯-函式3)
+void setup() {
+  size(600, 600);
+  background(240, 235, 220);
+  noLoop();
+}
+
+void draw() {
+  drawBars();
+  drawShapes();
+  drawCircles();
+  drawLines();
+}
+
+void drawBars() {
+  noStroke();
+  fill(190, 55, 45);  rect(40, 150, 35, 300);
+  fill(40, 85, 145);  rect(100, 70, 55, 420);
+  fill(225, 175, 55); rect(190, 190, 30, 270);
+  fill(35);           rect(260, 40, 45, 400);
+  fill(190, 55, 45);  rect(350, 120, 60, 350);
+  fill(40, 85, 145);  rect(460, 180, 35, 280);
+  fill(225, 175, 55); rect(530, 80, 30, 390);
+}
+
+void drawShapes() {
+  noStroke();
+  fill(225, 175, 55, 210); ellipse(170, 250, 170, 170);
+  fill(190, 55, 45, 190);  ellipse(260, 300, 150, 150);
+  fill(40, 85, 145, 180);  ellipse(340, 260, 130, 130);
+  fill(35);                rect(80, 450, 180, 45);
+  fill(190, 55, 45);       rect(300, 500, 200, 35);
+}
+
+void drawCircles() {
+  noFill();
+  strokeWeight(4);
+  stroke(35);          ellipse(450, 120, 100, 100);
+  stroke(190, 55, 45); ellipse(450, 120, 65, 65);
+  stroke(225, 175, 55);ellipse(130, 520, 90, 90);
+  noStroke();
+  fill(40, 85, 145);   ellipse(520, 350, 35, 35);
+}
+
+void drawLines() {
+  stroke(35, 215);
+  strokeWeight(2.2);
+  line(0, 100, 600, 500);
+  line(0, 400, 600, 150);
+  line(50, 550, 500, 50);
+  line(250, 0, 550, 600);
+}`
+        },
+
+        // 6. 渦動 (高詩涵)
+        {
+          id: 'PF-06',
+          deptIds: ['geography'],
+          deptLabel: '地理系大三',
+          freq: '7.83 Hz',
+          accentColor: '#34d399',
+          portType: 'exact',
+          statusLabel: '原碼精準轉譯',
+          title: '渦動',
+          author: '高詩涵（地理系大三）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/06_vortex.mp4',
+          driveHint: '渦動 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261125b.pde',
+          tech: '600×600 Op-Art Vortex ‧ 18×48 Dots ‧ Radial Mouse Bulge',
+          tags: ['歐普藝術', '滑鼠擾動凸起', '互動型態切換'],
+          interactHint: '互動提示：移動滑鼠攪動漩渦凸起（半徑 180px）；按住滑鼠加速旋轉；點擊切換 MODE 0 / MODE 1。',
+          fullStatement: `41323215L 高詩涵｜歐普藝術2
+
+想更進一步呈現漩渦，這次加上人為或動植物觸碰漩渦的狀態，滑鼠點擊一下就會變換型態，就像是手指或物品插進漩渦，水變成直線下中心的畫面。滑鼠移動就會讓鼠標處凸起，就像是手指或物品在攪拌漩渦或製造漩渦。`,
+          fullCode: `// sketch_261125b.pde — 渦動 (41323215L 高詩涵 歐普藝術2)
+float angle = 0;
+float pulse = 0;
+int mode = 0;
+
+void setup() {
+  size(600, 600);
+}
+
+void draw() {
+  background(0);
+  float speed = mousePressed ? 0.04 : 0.008;
+  angle += speed;
+  pulse += 0.04;
+
+  pushMatrix();
+  translate(width / 2, height / 2);
+  rotate(angle);
+
+  int rings = 18;
+  int count = 48;
+  for (int r = 0; r < rings; r++) {
+    float radius = 20 + r * 21;
+    for (int i = 0; i < count; i++) {
+      float a = TWO_PI * i / count;
+      float distortion = sin(a * 6 + pulse + r * 0.3) * 12;
+      float rad = radius + distortion;
+      float x = cos(a) * rad;
+      float y = sin(a) * rad;
+
+      if (mode == 1) {
+        x += sin(a * 8 + pulse) * 20;
+        y += cos(a * 8 + pulse) * 20;
+      }
+
+      float wx = width/2 + x * cos(angle) - y * sin(angle);
+      float wy = height/2 + x * sin(angle) + y * cos(angle);
+      float d = dist(wx, wy, mouseX, mouseY);
+      if (d < 180) {
+        float force = map(d, 0, 180, 35, 0);
+        x += cos(a) * force;
+        y += sin(a) * force;
+      }
+
+      float dotSize = 14 + sin(pulse + r * 0.4) * 5;
+      noStroke();
+      fill((r + i) % 2 == 0 ? 255 : 0);
+      ellipse(x, y, dotSize, dotSize);
+    }
+  }
+
+  fill(255); ellipse(0, 0, 30, 30);
+  fill(0);   ellipse(0, 0, 13, 13);
+  popMatrix();
+
+  fill(255);
+  textSize(12);
+  text("MOVE : DISTORT", 16, 26);
+  text("HOLD : SPEED UP", 16, 44);
+  text("CLICK : CHANGE MODE", 16, 62);
+}
+
+void mousePressed() {
+  mode = 1 - mode;
+}`
+        },
+
+        // 7. 心象 (高詩涵)
+        {
+          id: 'PF-07',
+          deptIds: ['geography'],
+          deptLabel: '地理系大三',
+          freq: '7.83 Hz',
+          accentColor: '#34d399',
+          portType: 'exact',
+          statusLabel: '原碼精準轉譯',
+          title: '心象',
+          author: '高詩涵（地理系大三）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/07_mindscape.mp4',
+          driveHint: '心象 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261125c.pde',
+          tech: '600×600 HSB Curves ‧ 8-Layer Core Memory ‧ 3 Mental States',
+          tags: ['核心記憶', 'HSB 彩虹波線', '三種意識狀態'],
+          interactHint: '互動提示：左右移動滑鼠改變思緒混亂度 (chaos)；按住滑鼠加速；點擊切換 OVERTHINKING / DISTORTION / MENTAL CHAOS。',
+          fullStatement: `41323215L 高詩涵｜歐普藝術3
+
+想呈現人的內部精神意識和狀態，意識中心有核心記憶，所以會有各種顏色表示不同的情緒狀態，例如黃色開心、藍色憂傷、綠色害怕等等，旁邊的線條表示人會有很多很多想法，所以有雜亂的繽紛線條。點擊滑鼠可以改變型態，這在表達人會受刺激或外物影響，以至於精神意識有不一樣的狀況。`,
+          fullCode: `// sketch_261125c.pde — 心象 (41323215L 高詩涵 歐普藝術3)
+float t = 0;
+float chaos = 20;
+int mode = 0;
+
+void setup() {
+  size(600, 600);
+  colorMode(HSB, 360, 100, 100);
+}
+
+void draw() {
+  background(275, 85, 15);
+  float target = map(mouseX, 0, width, 10, 100);
+  chaos = lerp(chaos, target, 0.04);
+  float speed = mousePressed ? 0.09 : 0.025;
+  t += speed;
+
+  pushMatrix();
+  translate(width / 2, height / 2);
+
+  // 51 Vertical Rainbow Smooth Curves
+  noFill();
+  strokeWeight(2.5);
+  for (int i = -25; i <= 25; i++) {
+    float hue = (i * 18 + t * 40 + 180) % 360;
+    if (hue < 0) hue += 360;
+    stroke(hue, 85, 95);
+    beginShape();
+    for (float y = -300; y <= 300; y += 20) {
+      float wave = sin(y * 0.02 + t + i * 0.3) * chaos;
+      float twist = cos(y * 0.015 - t * 1.2) * (chaos * 0.4);
+      float x = i * 14 + wave + (mode == 1 ? twist : mode == 2 ? sin(y * 0.05 + t * 2) * chaos : 0);
+      curveVertex(x, y);
+    }
+    endShape();
+  }
+
+  // 51 Horizontal Rainbow Smooth Curves
+  strokeWeight(2);
+  for (int i = -25; i <= 25; i++) {
+    float hue = (i * 22 + 60 - t * 50 + 360) % 360;
+    if (hue < 0) hue += 360;
+    stroke(hue, 80, 95);
+    beginShape();
+    for (float x = -300; x <= 300; x += 20) {
+      float wave = cos(x * 0.02 - t + i * 0.3) * chaos;
+      float twist = sin(x * 0.015 + t * 1.2) * (chaos * 0.4);
+      float y = i * 14 + wave + (mode == 1 ? twist : mode == 2 ? cos(x * 0.05 - t * 2) * chaos : 0);
+      curveVertex(x, y);
+    }
+    endShape();
+  }
+
+  // 8 Concentric Core-Memory Circles
+  noStroke();
+  for (int r = 8; r >= 1; r--) {
+    float hue = (r * 42 + t * 60) % 360;
+    float sz = r * 9 + sin(t * 3 + r) * 8;
+    fill(hue, 85, 100);
+    ellipse(sin(t + r) * 8, cos(t + r) * 8, sz, sz);
+  }
+  popMatrix();
+
+  fill(0, 0, 100);
+  textSize(12);
+  text("OVERLOAD", 16, 26);
+  text("MOVE : DISTORT", 16, 44);
+  text("HOLD : CHAOS", 16, 62);
+  text("CLICK : CHANGE MODE", 16, 80);
+  String[] st = {"STATE : OVERTHINKING", "STATE : DISTORTION", "STATE : MENTAL CHAOS"};
+  text(st[mode], 16, height - 20);
+}
+
+void mousePressed() {
+  mode = (mode + 1) % 3;
+}`
+        },
+
+        // 8. key infinity (黃宥淳)
+        {
+          id: 'PF-08',
+          deptIds: ['music'],
+          deptLabel: '音樂系大二',
+          freq: '442.0 Hz',
+          accentColor: '#fbbf24',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: 'key infinity',
+          author: '黃宥淳（音樂系大二）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/08_key_infinity.mp4',
+          driveHint: 'key infinity 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261202b.pde',
+          tech: 'Op-Art Counter-Phase Piano Keys ‧ Optical Green Sheen',
+          tags: ['歐普藝術', '鋼琴黑白鍵', '時間差旋轉'],
+          interactHint: '互動提示：左右移動滑鼠即時調節琴鍵同心圓的旋轉速度與光學時間差，體驗向外旋出的樂音氣場。',
+          fullStatement: `此作品以歐普藝術的風格創作，想利用幾何去創造被吸入中間的幻覺感，在發想過程中有試著將幾何進行有時間差的移動，產生順時針與逆時針同時以不同層次轉動的多重幻覺，且甚至會產生黑色變綠色的視覺效果。
+
+不過後來融入了鋼琴琴鍵的黑白鍵元素之後，作品整體的意象從有稜稜角角轉為較柔軟的感受，然而原先吸入的效果經過琴鍵井然有序的潤飾後，反倒出現旋出的氣場，這同時象徵了源源不絕的樂音能量，也是音樂靈感不斷湧出的具象化。`,
+          fullCode: `// sketch_261202b.pde — key infinity (黃宥淳)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 黃宥淳 / key infinity」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 9. 和諧的不和諧 (黃宥淳)
+        {
+          id: 'PF-09',
+          deptIds: ['music'],
+          deptLabel: '音樂系大二',
+          freq: '442.0 Hz',
+          accentColor: '#fbbf24',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: '和諧的不和諧',
+          author: '黃宥淳（音樂系大二）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/09_harmonious_dissonance.mp4',
+          driveHint: '和諧的不和諧 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261202c.pde',
+          tech: 'Magnetic Polarity Array ‧ Radial Harmonic Field Lines',
+          tags: ['陣列 Array', '磁場相吸相斥', '聲波和聲'],
+          interactHint: '互動提示：點擊畫布新增和聲磁極（暖金協和極／冷青不協和極），觀察放射波紋與細密場線的即時干擾。',
+          fullStatement: `此作品使用陣列的創作技巧，音樂三要素中的和聲，有著決定音樂聽起來「舒不舒服」的特性，而和聲與和聲之間也會互相影響，相似的和聲會為音響加分，反之則會互相干擾。
+
+本作品結合了磁場「同極相斥」、「異極相吸」的原理，將聲音的表現以具象形式呈現。儘管音樂是抽象的，卻有說故事、傳達情感的神奇力量，如同在作品中，我們可以看見放射狀的波紋和細小的線條時刻發生改變與移動，每個線條都影響著彼此，像是聲音一樣，每個微小的不同都足以改變音色或音樂的形狀。`,
+          fullCode: `// sketch_261202c.pde — 和諧的不和諧 (黃宥淳)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 黃宥淳 / 和諧的不和諧」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 10. 好球帶的雜訊 (黃宥淳)
+        {
+          id: 'PF-10',
+          deptIds: ['music'],
+          deptLabel: '音樂系大二',
+          freq: '442.0 Hz',
+          accentColor: '#fbbf24',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: '好球帶的雜訊',
+          author: '黃宥淳（音樂系大二）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/10_strike_zone_noise.mp4',
+          driveHint: '好球帶的雜訊 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261118e.pde',
+          tech: 'MLB Strike Zone Wireframe ‧ Layered Pitch & Thought Curves',
+          tags: ['電子好球帶', '拋物線軌跡', '主觀聽覺框架'],
+          interactHint: '互動提示：點擊畫布任意位置投出一道發光球路／思緒軌跡，觀察其落於中央虛擬框架內外的堆疊殘影。',
+          fullStatement: `此作品剛開始的想法其實和音樂無關，是因為創作者喜愛棒球而以 2026 年正式於 MLB 使用的電子好球帶系統為理念製作，後續才延伸出音樂相關的解釋。作品中央的方框是好球帶，是一個靠想像形成的虛擬框架，並隨著球員的身高而改變範圍；畫面中持續堆疊的線條，則是棒球的投球軌跡，無論是否投進好球帶，每一顆球都是精心思考後的決定，這些軌跡也象徵著投捕間複雜的思緒。
+
+若以音樂的角度詮釋，好球帶的框就是人們對音樂的主觀標準，各有所異。畫面中出現的線條，也從投球軌跡，變成人們對不同風格音樂的喜好或嫌惡，以及聽到音樂時永無止盡的思考及大腦運作。儘管人對音樂的好惡會不斷改變，但終究脫離不了隱形的框架。`,
+          fullCode: `// sketch_261118e.pde — 好球帶的雜訊 (黃宥淳)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 黃宥淳 / 好球帶的雜訊」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 11. 公共共振 Public Resonance (林育均)
+        {
+          id: 'PF-11',
+          deptIds: ['civic'],
+          deptLabel: '公領系大二',
+          freq: '12.0 Hz',
+          accentColor: '#818cf8',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: '公共共振 Public Resonance',
+          author: '林育均（公領系大二）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/11_public_resonance.mp4',
+          driveHint: '公共共振 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261205a.pde',
+          tech: 'Social Graph Network ‧ Sequential Ripple Wavefront',
+          tags: ['人際網絡', '漣漪傳導', '公共共振'],
+          interactHint: '互動提示：點擊畫布任意位置觸發微小刺激，觀察光點與細線如何有先有後向外擴散共振。',
+          fullStatement: `這件作品名為《公共共振》，我的想法是想把日常生活中不容易看見的影響，用看得見的方式呈現出來。把社會中的每一個人想像成黑色畫面上的一個白色小點。這些點有大有小，分散在不同的位置，就像每個人有各自的生活，也處在不同的環境裡。而點與點之間的細線，代表人與人之間的聯繫。那些聯繫可能來自每天見面的同學、家人或朋友，又或是剛好一起經歷了同一件事的人們。
+
+在動畫裡，會因為光點的微微浮動，彼此之間的細線也會因此而跟著改變。當畫面上的某一個白色的點出現刺激，附近的點也會跟著移動、變亮，連接它們的線也會被牽動。我覺得這個畫面變化就像水面的漣漪一樣向外擴散，會讓本來看似有一段距離的光點們也跟著被改變。這種有先有後的感覺，就好比像是一件事發生時，有些人可能立刻感受到，有些人可能要等到它透過別人傳到自己身邊，後來自己也會受到了影響。
+
+我想到的是一些很平常的情況。比方說，在一群人都很安靜的時候，有人先說出自己的想法，可能讓身邊的人願意開口，接著又會帶出原本沒有人提到的經驗。一開始，只是一個人說了一句話。後來，每個人用自己的方式回應，整個場合的氣氛也逐漸改變。而我想把這個過程放進作品裡，所以畫面上除了會動的光點，也留下了會隨之變化的細線。
+
+對我來說，公共指的是我們共同生活、彼此接觸的空間。而共振則是某個人身上發生的變化，沿著人與人之間的聯繫傳出去，並且會逐漸在其他地方引起回應。就如同畫面上所呈現的，原先只發生在一個位置的微小浮動，就這樣成了許多點共同經歷的變化，而我們的社會亦是如此。`,
+          fullCode: `// sketch_261205a.pde — 公共共振 Public Resonance (林育均)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 林育均 / 公共共振」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 12. 集體思潮 (林育均)
+        {
+          id: 'PF-12',
+          deptIds: ['civic'],
+          deptLabel: '公領系大二',
+          freq: '12.0 Hz',
+          accentColor: '#818cf8',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: '集體思潮',
+          author: '林育均（公領系大二）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/12_collective_tide.mp4',
+          driveHint: '集體思潮 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261205b.pde',
+          tech: 'Converging Translucent Deep-Blue & Aqua Wave Ribbons',
+          tags: ['多層海浪', '水藍交疊', '集體共識'],
+          interactHint: '互動提示：上下移動滑鼠可微調右側集體洪流的匯聚中心高度。',
+          fullStatement: `這件作品名為《集體思潮》。我想呈現的是，原本分散在人群中的想法，怎麼在彼此接觸的過程中，慢慢形成一股共同的趨勢。我一開始想到的是海浪，所以把畫面設計成幾層深淺不同的藍色海浪。它們一開始在畫面的左側各自起伏，原本彼此之間還有一些距離。隨著浪帶慢慢往右移動，它們開始靠近、重疊，最後看起來像是一整片海水在往同一個方向流動。
+
+我特別想讓浪看起來有厚度，邊緣又是柔和的。深藍色構成浪的主要部分，較淺的水藍色則會在浪帶交疊時浮現，這樣就能夠看見水流是怎麼一層一層聚在一起的。我覺得這和想法在人群中形成的過程很像。一開始大家可能各有各的看法，但是在聽見別人的經驗之後，有些人會慢慢調整自己的想法，也有人只是對其中一部分產生認同。當這些不同程度的認同累積起來，就可能讓某個原本只有少數人提出的想法，被越來越多人看見和討論。
+
+我也想讓這個聚在一起的過程慢一點，讓人看得到海浪是從什麼時候開始靠近的。就像我們在討論一件事情時，可能先是幾個人對某個部分有相似的感受，後來有人補上自己的經驗，大家才慢慢找到願意一起關心的地方。畫面到了後半段，幾層浪雖然都往右流，仔細看還是能分辨出各自的顏色和起伏。我覺得這就是集體有意思的地方。大家可以朝著相似的方向前進，同時也保有自己對這件事的理解。`,
+          fullCode: `// sketch_261205b.pde — 集體思潮 (林育均)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 林育均 / 集體思潮」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 13. 勇氣星星 (林育均)
+        {
+          id: 'PF-13',
+          deptIds: ['civic'],
+          deptLabel: '公領系大二',
+          freq: '12.0 Hz',
+          accentColor: '#818cf8',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: '勇氣星星',
+          author: '林育均（公領系大二）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/13_courage_stars.mp4',
+          driveHint: '勇氣星星 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261201b.pde',
+          tech: 'Spiral Star Convergence ‧ Pulsing Golden Core',
+          tags: ['曲線路徑', '分批匯聚', '群體勇氣'],
+          interactHint: '互動提示：點擊畫布即可重新播放散落小黃星分批沿曲線聚集成發光大星的歷程。',
+          fullStatement: `這件作品名為《勇氣星星》。我把每個人身上的一點勇氣，都想像成畫面中一顆小小的黃色星星。一開始，大小不一的星星散在不同的地方，有些轉得比較快，有些只是在原地繞小圈。我覺得這很像一場社會運動剛開始的時候，可能只有幾個人願意站出來，說出自己在意的問題。也有些人心裡有類似的感受，只是還在猶豫，不確定有沒有人和自己想得一樣。
+
+我讓星星依著彎彎的路徑飄向中央，有些星星會先出發，而有些會繞了一陣子才跟上。我覺得這就像是在一場社會運動裡，先發聲的人讓自己的經驗被聽見，會讓其他人跟著一起響應。有些人會開始和身邊的人聊這件事，而有些人會分享自己的經驗，也會有人在觀望一段時間後，願意用自己的方式參與。隨著響應的人愈來愈多，而原本只有少數人在意的問題，就也靠著這樣子慢慢進入大家的視野。
+
+最後，散落四地的小星星聚在一起，變成一顆閃閃發亮的大星星。我想展現出大家終於一起站出來的感覺，把每個人一點點的勇氣，集結成一個會照亮社會的大星星。而這道光照亮社會中原本很少被注意到的角落。大家一起響應之後，社會變得更好的象徵。`,
+          fullCode: `// sketch_261201b.pde — 勇氣星星 (林育均)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 林育均 / 勇氣星星」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 14. Pulse (賴奕晴)
+        {
+          id: 'PF-14',
+          deptIds: ['health'],
+          deptLabel: '衛教系大一',
+          freq: '1.2 Hz',
+          accentColor: '#fb7185',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: 'Pulse',
+          author: '賴奕晴（衛教系大一）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/14_pulse.mp4',
+          driveHint: 'Pulse 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261128c.pde',
+          tech: 'Lub-Dub Heartbeat Curve ‧ Deep Purple & Pink Energy Ripples',
+          tags: ['心跳韻律', '粉紫漸層曲線', '能量波紋'],
+          interactHint: '互動提示：點擊畫布可即時觸發一次額外的心跳脈動與向外擴散消逝的圓形能量波紋。',
+          fullStatement: `本作品與Chatgpt共同討論，以「心跳」為創作主題，將人體內部無法直接看見的生命律動，轉化為抽象的視覺藝術。不同於具象的心臟圖案或心電圖，本作品透過多層曲線、圓形波紋以及色彩變化，呈現心跳所帶來的節奏與能量。
+
+畫面中心的圖形隨著心跳不斷擴張與收縮，象徵生命持續運作的過程；向外擴散並逐漸消失的波紋，則代表每一次心跳所釋放的能量。色彩方面，運用深紫色背景搭配粉紅色與紫色的漸層曲線，在明暗對比之中營造生命力與神秘感。
+
+在程式設計上，透過自訂函式分別控制心跳節奏、波紋擴散及抽象圖形的變化，並利用迴圈與三角函數創造具有規律卻不斷變動的視覺效果。
+
+希望藉由這件作品，讓觀者不只是感受到心跳的節奏，也能重新感受生命本身所具有的韻律與美感。`,
+          fullCode: `// sketch_261128c.pde — Pulse (賴奕晴)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 賴奕晴 / Pulse」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 15. 侵蝕 (賴奕晴)
+        {
+          id: 'PF-15',
+          deptIds: ['health'],
+          deptLabel: '衛教系大一',
+          freq: '1.2 Hz',
+          accentColor: '#fb7185',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: '侵蝕',
+          author: '賴奕晴（衛教系大一）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/15_erosion.mp4',
+          driveHint: '侵蝕 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261128e.pde',
+          tech: 'Teal Healthy Particle Field ‧ Orange Burning Front ‧ Ash Smoke',
+          tags: ['菸害防制', '陣列粒子', '燃燒與灰燼'],
+          interactHint: '互動提示：點擊畫布重置青綠健康粒子場，重新觀察橘紅燃燒界線推進並轉化為灰白煙霧的過程。',
+          fullStatement: `本作品與Chatgpt共同討論，以「菸害」為創作主題，透過抽象粒子的色彩與動態變化，呈現菸害對人體健康逐漸累積的影響。畫面初始由大量青綠色粒子構成，象徵健康的身體與生命力。隨著橘紅色的燃燒界線緩慢推進，原本具有活力的粒子逐漸失去色彩，轉化為灰白色的灰燼與煙霧，呈現生命受到侵蝕的過程。
+
+在色彩設計上，運用青綠色與橘紅色形成冷暖對比，並透過灰白色粒子的飄散與消逝，表現健康逐漸流失的意象。作品刻意不使用具象的香菸或人體器官，而是以抽象的視覺變化呈現菸害的隱蔽性與累積性。
+
+程式設計方面，主要運用陣列技巧儲存每個粒子的座標、大小、速度及色彩等屬性，搭配迴圈與條件判斷，使每個粒子具有不同的運動特性，形成自然且不規則的燃燒與煙霧效果。
+
+希望藉由這件作品傳達，菸害並不一定能在短時間內被察覺，而可能在日常生活中逐漸累積，提醒觀者重視自身健康與菸害防制的重要性。`,
+          fullCode: `// sketch_261128e.pde — 侵蝕 (賴奕晴)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 賴奕晴 / 侵蝕」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        },
+
+        // 16. 裂痕 Fracture (賴奕晴)
+        {
+          id: 'PF-16',
+          deptIds: ['health'],
+          deptLabel: '衛教系大一',
+          freq: '1.2 Hz',
+          accentColor: '#fb7185',
+          portType: 'reconstructed',
+          statusLabel: '理念模擬轉譯・待補原碼',
+          title: '裂痕 Fracture',
+          author: '賴奕晴（衛教系大一）',
+          mediaType: 'video',
+          mediaSrc: './assets/videos/16_fracture.mp4',
+          driveHint: '裂痕 Fracture 錄影檔 (.mp4)',
+          pdeFilename: 'sketch_261128d.pde',
+          tech: 'Nested Loop Grid ‧ Crimson Fracture ‧ Kintsugi Gold Veins',
+          tags: ['雙層迴圈', '心理創傷', '日本金繼修復'],
+          interactHint: '互動提示：點擊畫布重新體驗「米灰秩序 → 暗紅破碎散開 → 碎片歸位與金繼修復」的完整歷程。',
+          fullStatement: `本作品與Chatgpt共同討論，以「創傷」為主題，透過抽象的幾何圖形呈現心理創傷所帶來的破壞與修復過程。畫面由許多重複排列的方形組成，象徵個體原本穩定且具有秩序的內在世界。隨著時間推移，原本規律的圖形逐漸破碎、旋轉並向外散開，色彩也由平靜的米灰色轉為暗紅色，表現創傷所帶來的混亂、不安與失序。
+
+在動畫後半段，散落的碎片逐漸回到原本的位置，並出現金色的修復線條。此部分融入日本金繼工藝的概念，不刻意掩蓋破碎的痕跡，而是將裂痕轉化為作品的一部分，象徵創傷後的修復並不代表傷害從未發生，而是逐漸學會接納過去的經歷。
+
+程式設計方面，以雙層迴圈重複繪製幾何圖形，並透過位置、角度、大小及色彩的變化，呈現從秩序走向混亂，再由混亂逐步重建的動態過程。
+
+希望藉由此作品傳達，修復不一定是回到受傷前的狀態，而是帶著曾經留下的痕跡，重新建立屬於自己的完整性。`,
+          fullCode: `// sketch_261128d.pde — 裂痕 Fracture (賴奕晴)
+// ------------------------------------------------------------------
+// 【待補原始碼說明】
+// 此檔案目前存放於共用雲端硬碟「期末展素材 / 賴奕晴 / 裂痕 Fracture」資料夾中。
+// 因雲端硬碟將 .pde 辨識為二進位檔，尚未自動擷取純文字內容。
+// 建議將該檔複製並另存為 .txt，或直接將原始碼貼入此處的 fullCode 欄位即可完成更新。
+// ------------------------------------------------------------------`
+        }
+      ];
+
+      /* -----------------------------------------
+         2. COLOR HELPER: HSB (0-360, 0-100, 0-100) -> CSS HSLA
+         ----------------------------------------- */
+      function hsbToCss(h, s, b, a = 1) {
+        h = ((h % 360) + 360) % 360;
+        s = Math.max(0, Math.min(100, s)) / 100;
+        b = Math.max(0, Math.min(100, b)) / 100;
+        const l = b * (1 - s / 2);
+        const sl = (l === 0 || l === 1) ? 0 : (b - l) / Math.min(l, 1 - l);
+        return `hsla(${h.toFixed(1)}, ${(sl * 100).toFixed(1)}%, ${(l * 100).toFixed(1)}%, ${a})`;
+      }
+
+      /* -----------------------------------------
+         3. WEB AUDIO API AMBIENT SOUND (TUNED TO 442.0 Hz)
+         ----------------------------------------- */
+      let audioCtx = null;
+      let masterGain = null;
+      let isSoundPlaying = false;
+      let audioNodes = [];
+
+      function toggleAmbientSound() {
+        const btn = document.getElementById('soundToggleBtn');
+        const eq = document.getElementById('eqVisualizer');
+        const label = document.getElementById('soundLabel');
+        const labelMobile = document.getElementById('soundLabelMobile');
+
+        try {
+          if (!isSoundPlaying) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!audioCtx) audioCtx = new AudioContextClass();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            masterGain.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 1.4);
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(640, audioCtx.currentTime);
+
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.frequency.setValueAtTime(0.16, audioCtx.currentTime);
+            lfoGain.gain.setValueAtTime(180, audioCtx.currentTime);
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+
+            // Orchestral A4 = 442.0 Hz harmonic drone: 221Hz + 442Hz + 663Hz
+            const partials = [
+              { freq: 221.0, type: 'sine', gain: 0.45 },
+              { freq: 442.0, type: 'sine', gain: 0.25 },
+              { freq: 663.0, type: 'triangle', gain: 0.08 }
+            ];
+            audioNodes = [lfo];
+            partials.forEach(p => {
+              const osc = audioCtx.createOscillator();
+              const oscGain = audioCtx.createGain();
+              osc.type = p.type;
+              osc.frequency.setValueAtTime(p.freq, audioCtx.currentTime);
+              oscGain.gain.setValueAtTime(p.gain, audioCtx.currentTime);
+              osc.connect(oscGain);
+              oscGain.connect(filter);
+              osc.start();
+              audioNodes.push(osc);
+            });
+
+            filter.connect(masterGain);
+            masterGain.connect(audioCtx.destination);
+
+            isSoundPlaying = true;
+            eq.classList.add('eq-playing');
+            btn.classList.add('border-amber-400/60', 'bg-amber-500/10', 'text-amber-200');
+            label.textContent = '442.0 Hz 環境音 ON';
+            labelMobile.textContent = '442Hz ON';
+          } else {
+            if (masterGain && audioCtx) {
+              masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+              masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), audioCtx.currentTime);
+              masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+              const nodesToStop = [...audioNodes];
+              setTimeout(() => nodesToStop.forEach(n => { try { n.stop(); } catch (e) {} }), 550);
+            }
+            isSoundPlaying = false;
+            eq.classList.remove('eq-playing');
+            btn.classList.remove('border-amber-400/60', 'bg-amber-500/10', 'text-amber-200');
+            label.textContent = '442.0 Hz 環境音';
+            labelMobile.textContent = '442Hz';
+          }
+        } catch (err) {
+          console.error('Web Audio error:', err);
+        }
+      }
+
+      /* -----------------------------------------
+         4. HERO 5-COLOR REACTIVE HARMONIC CANVAS
+         ----------------------------------------- */
+      function initHeroCanvas() {
+        const canvas = document.getElementById('heroCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let width = 0, height = 0, dpr = 1;
+        let mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+        let ripples = [];
+        let t = 0;
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = canvas.clientWidth;
+          height = canvas.clientHeight;
+          canvas.width = width * dpr;
+          canvas.height = height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let lastRipple = 0;
+        function onMove(cx, cy) {
+          const rect = canvas.getBoundingClientRect();
+          const nx = (cx - rect.left) / rect.width;
+          const ny = (cy - rect.top) / rect.height;
+          if (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1) {
+            mouse.tx = nx; mouse.ty = ny;
+            const now = performance.now();
+            if (now - lastRipple > 110) {
+              ripples.push({ x: cx - rect.left, y: cy - rect.top, r: 6, alpha: 0.42 });
+              if (ripples.length > 10) ripples.shift();
+              lastRipple = now;
+            }
+          }
+        }
+        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('touchmove', e => {
+          if (e.touches && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        const waves = [
+          { color: 'rgba(56, 189, 248, 0.42)', amp: 46, freq: 0.0046, speed: 0.018, offset: -42 },
+          { color: 'rgba(52, 211, 153, 0.34)', amp: 38, freq: 0.0033, speed: 0.012, offset: 14 },
+          { color: 'rgba(251, 191, 36, 0.38)', amp: 52, freq: 0.0052, speed: -0.015, offset: -12 },
+          { color: 'rgba(129, 140, 248, 0.34)', amp: 34, freq: 0.0039, speed: 0.011, offset: 44 },
+          { color: 'rgba(251, 113, 133, 0.36)', amp: 42, freq: 0.0048, speed: -0.013, offset: 24 }
+        ];
+
+        function loop() {
+          if (!isModalOpen) {
+            t += 1;
+            mouse.x += (mouse.tx - mouse.x) * 0.06;
+            mouse.y += (mouse.ty - mouse.y) * 0.06;
+
+            ctx.clearRect(0, 0, width, height);
+            const gx = mouse.x * width, gy = mouse.y * height;
+            const grad = ctx.createRadialGradient(gx, gy, 10, gx, gy, Math.max(width, height) * 0.55);
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.10)');
+            grad.addColorStop(0.5, 'rgba(129, 140, 248, 0.04)');
+            grad.addColorStop(1, 'rgba(6, 7, 11, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+
+            const baseY = height * 0.52 + (mouse.y - 0.5) * 60;
+            waves.forEach((w, idx) => {
+              ctx.beginPath();
+              ctx.strokeStyle = w.color;
+              ctx.lineWidth = idx === 0 || idx === 2 ? 1.8 : 1.3;
+              const boost = 0.72 + mouse.x * 0.78;
+              for (let x = 0; x <= width; x += 8) {
+                const nx = x / width;
+                const env = Math.sin(nx * Math.PI);
+                const local = Math.exp(-Math.abs(nx - mouse.x) * 6) * 26 * Math.sin(t * 0.05 + idx);
+                const y = baseY + w.offset
+                  + Math.sin(x * w.freq * boost + t * w.speed + idx) * w.amp * env
+                  + Math.cos(x * w.freq * 0.5 - t * w.speed * 0.7) * (w.amp * 0.35)
+                  + local;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            });
+
+            for (let i = ripples.length - 1; i >= 0; i--) {
+              const rp = ripples[i];
+              rp.r += 2.6; rp.alpha -= 0.008;
+              if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
+              ctx.beginPath();
+              ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${rp.alpha})`;
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+          }
+          requestAnimationFrame(loop);
+        }
+        loop();
+      }
+
+      /* -----------------------------------------
+         5. ALL 16 INTERACTIVE ARTWORK ENGINES
+         ----------------------------------------- */
+      function hilbertPoint(i, order) {
+        const pts = [[0, 0], [0, 1], [1, 1], [1, 0]];
+        let idx = i & 3;
+        let x = pts[idx][0], y = pts[idx][1];
+        for (let j = 1; j < order; j++) {
+          i = i >>> 2; idx = i & 3;
+          const len = 1 << j;
+          if (idx === 0) { const tmp = x; x = y; y = tmp; }
+          else if (idx === 1) { y += len; }
+          else if (idx === 2) { x += len; y += len; }
+          else if (idx === 3) { const tmp = len - 1 - x; x = len - 1 - y; y = tmp; x += len; }
+        }
+        return [x, y];
+      }
+
+      function drawFivePointStar(ctx, x, y, outerR, innerR, rot, fill, stroke, lw = 2) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const sx = Math.cos(a) * r, sy = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+        ctx.restore();
+      }
+
+      function createArtworkEngine(artworkId, isThumb = false) {
+        // 1. PF-01: 《無盡幾何：包浩斯希爾伯特曲線》 (Orders 1-7, exact 8-Stage State Machine)
+        if (artworkId === 'PF-01') {
+          const maxOrder = isThumb ? 5 : 7;
+          const cache = {};
+          function getPts(ord) {
+            if (!cache[ord]) {
+              const total = 1 << (ord * 2);
+              const arr = new Float32Array(total * 2);
+              for (let i = 0; i < total; i++) {
+                const p = hilbertPoint(i, ord);
+                arr[i * 2] = p[0]; arr[i * 2 + 1] = p[1];
+              }
+              cache[ord] = arr;
+            }
+            return cache[ord];
+          }
+          let order = 1, state = 0, counter = 1, frame = 0, pauseTimer = 0, expandRatio = 0.4, fadeAlpha = 0, blackCounter = 1, blackRatio = 0.92;
+          function reset() {
+            order = 1; state = 0; counter = 1; frame = 0; pauseTimer = 0;
+            expandRatio = 0.4; fadeAlpha = 0; blackCounter = 1; blackRatio = 0.92;
+          }
+          return {
+            init: reset, reset,
+            onPointerDown: reset, onPointerMove() {}, onPointerUp() {},
+            update() {
+              frame++;
+              const total = 1 << (order * 2);
+              if (state === 0) {
+                if (order === 1 && frame % 12 !== 0) return;
+                if (order === 2 && frame % 3 !== 0) return;
+                const speed = order <= 2 ? 1 : Math.max(1, Math.floor(total / 85));
+                counter += speed;
+                if (counter >= total) { counter = total; pauseTimer = 0; state = order < maxOrder ? 1 : 2; }
+              } else if (state === 1) {
+                if (++pauseTimer >= 35) { order++; counter = 1; expandRatio = 0.4; state = 0; }
+              } else if (state === 2) {
+                if (++pauseTimer >= 40) { state = 3; expandRatio = 0.4; }
+              } else if (state === 3) {
+                expandRatio += 0.08;
+                if (expandRatio >= 1.25) { fadeAlpha = 0; state = 4; }
+              } else if (state === 4) {
+                fadeAlpha += 4;
+                if (fadeAlpha >= 100) { fadeAlpha = 100; blackCounter = 1; blackRatio = 0.92; state = 5; }
+              } else if (state === 5) {
+                const maxT = 1 << (maxOrder * 2);
+                blackCounter += Math.max(1, Math.floor(maxT / 80));
+                if (blackCounter >= maxT) { blackCounter = maxT; state = 6; }
+              } else if (state === 6) {
+                blackRatio += 0.05;
+                if (blackRatio >= 1.3) { pauseTimer = 0; state = 7; }
+              } else if (state === 7) {
+                if (++pauseTimer >= 60) reset();
+              }
+            },
+            draw(ctx, w, h) {
+              const size = Math.min(w, h) * 0.9, ox = (w - size) * 0.5, oy = (h - size) * 0.5;
+              ctx.fillStyle = (state === 5 || state === 6) ? '#ffffff' : '#000000';
+              ctx.fillRect(0, 0, w, h);
+              ctx.save();
+              ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
+
+              if (state <= 4) {
+                const N = 1 << order, cell = size / N, pts = getPts(order);
+                const count = Math.min(counter, pts.length / 2);
+                ctx.lineWidth = Math.max(1, cell * expandRatio);
+                const batch = Math.max(1, Math.ceil(count / 60));
+                for (let b = 0; b < count - 1; b += batch) {
+                  const end = Math.min(count - 1, b + batch);
+                  ctx.beginPath();
+                  ctx.strokeStyle = hsbToCss((b * 0.12) % 360, 90, 96);
+                  ctx.moveTo(ox + (pts[b * 2] + 0.5) * cell, oy + (pts[b * 2 + 1] + 0.5) * cell);
+                  for (let i = b + 1; i <= end; i++) {
+                    ctx.lineTo(ox + (pts[i * 2] + 0.5) * cell, oy + (pts[i * 2 + 1] + 0.5) * cell);
+                  }
+                  ctx.stroke();
+                }
+                if (state === 4) {
+                  ctx.fillStyle = `rgba(255, 255, 255, ${fadeAlpha / 100})`;
+                  ctx.fillRect(0, 0, w, h);
+                }
+              } else if (state === 5 || state === 6) {
+                const N = 1 << maxOrder, cell = size / N, pts = getPts(maxOrder);
+                const count = Math.min(blackCounter, pts.length / 2);
+                ctx.lineWidth = Math.max(1, cell * blackRatio);
+                ctx.strokeStyle = '#000000';
+                ctx.beginPath();
+                if (count > 1) {
+                  ctx.moveTo(ox + (pts[0] + 0.5) * cell, oy + (pts[1] + 0.5) * cell);
+                  for (let i = 1; i < count; i++) ctx.lineTo(ox + (pts[i * 2] + 0.5) * cell, oy + (pts[i * 2 + 1] + 0.5) * cell);
+                  ctx.stroke();
+                }
+              }
+
+              if (!isThumb) {
+                const names = ['逐階生長', '階數停頓', '滿階停頓', '彩色擴充', '淡化歸白', '0.92 黑線留白', '吞噬歸零', '純黑停頓'];
+                ctx.fillStyle = (state === 4 || state === 5) ? 'rgba(15,23,42,0.85)' : 'rgba(226,232,240,0.75)';
+                ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText(`ORDER ${order}/${maxOrder} ‧ STATE ${state}/7: ${names[state]}`, 14, h - 16);
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // 2. PF-02: 《冬季的節奏》 (Exact 800×800 logical coordinate mapping)
+        if (artworkId === 'PF-02') {
+          let frame = 0, startingHue = Math.random() * 360, obstacles = [], shockwaves = [], particles = [], rings = [], pDown = false, lmx = 400, lmy = 400;
+          const pCount = isThumb ? 120 : 800;
+          function init() {
+            frame = 0; startingHue = Math.random() * 360;
+            obstacles = []; shockwaves = []; rings = []; particles = [];
+            for (let j = 0; j < 4; j++) {
+              const rowHue = (startingHue + j * 90) % 360;
+              for (let i = 0; i < 4; i++) {
+                obstacles.push({
+                  x: i * 200 + 100, y: j * 200 + 100, size: 60,
+                  vx: (isThumb && j === 1 && i === 0) ? 4 : 0,
+                  baseHue: rowHue, hueVal: (rowHue + (Math.random() * 30 - 15) + 360) % 360
+                });
+              }
+            }
+            for (let i = 0; i < pCount; i++) {
+              particles.push({ x: Math.random() * 800, y: Math.random() * 800, vx: 0, vy: 0.5 + Math.random() });
+            }
+          }
+          init();
+          function toLogical(x, y, w, h) {
+            const s = Math.min(w, h) / 800;
+            return { x: (x - (w - 800 * s) * 0.5) / s, y: (y - (h - 800 * s) * 0.5) / s };
+          }
+          return {
+            init, reset: init,
+            onPointerDown(x, y, w, h) {
+              const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; pDown = true;
+              for (const ob of obstacles) {
+                if (Math.abs(lp.x - ob.x) <= ob.size * 0.5 && Math.abs(lp.y - ob.y) <= ob.size * 0.5) {
+                  ob.vx = ob.vx === 0 ? (Math.random() < 0.5 ? 4 : -4) : 0; break;
+                }
+              }
+              const hue = ((lp.x * 0.2 + lp.y * 0.2 - frame * 0.5) % 360 + 360) % 360;
+              rings.push({ x: lp.x, y: lp.y, radius: 0, alpha: 100, hue });
+            },
+            onPointerMove(x, y, w, h) { const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; },
+            onPointerUp() { pDown = false; },
+            update() {
+              frame++;
+              for (let i = shockwaves.length - 1; i >= 0; i--) {
+                shockwaves[i].radius += 15; shockwaves[i].alpha -= 4;
+                if (shockwaves[i].alpha <= 0) shockwaves.splice(i, 1);
+              }
+              for (let i = 0; i < obstacles.length; i++) {
+                const a = obstacles[i];
+                a.x += a.vx;
+                if (a.x - a.size * 0.5 < 0) { a.x = a.size * 0.5; a.vx = Math.abs(a.vx); a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360; shockwaves.push({ x: 0, y: a.y, radius: 0, alpha: 100, thickness: 60 }); }
+                else if (a.x + a.size * 0.5 > 800) { a.x = 800 - a.size * 0.5; a.vx = -Math.abs(a.vx); a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360; shockwaves.push({ x: 800, y: a.y, radius: 0, alpha: 100, thickness: 60 }); }
+                for (let j = i + 1; j < obstacles.length; j++) {
+                  const b = obstacles[j];
+                  if (Math.abs(a.y - b.y) < 1 && Math.abs(a.x - b.x) < a.size) {
+                    const tmp = a.vx; a.vx = b.vx; b.vx = tmp;
+                    const ov = (a.size - Math.abs(a.x - b.x)) * 0.5;
+                    if (a.x < b.x) { a.x -= ov; b.x += ov; } else { a.x += ov; b.x -= ov; }
+                    a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360;
+                    b.hueVal = (b.baseHue + (Math.random() * 100 - 50) + 360) % 360;
+                    shockwaves.push({ x: (a.x + b.x) * 0.5, y: a.y, radius: 0, alpha: 100, thickness: 60 });
+                  }
+                }
+              }
+              for (const p of particles) {
+                p.vy += 0.05; p.vx += (Math.random() - 0.5) * 0.2;
+                if (pDown) {
+                  const dx = p.x - lmx, dy = p.y - lmy, d = Math.hypot(dx, dy);
+                  if (d < 200 && d > 1) { p.vx += (dx / d) * 2.5; p.vy += (dy / d) * 2.5; }
+                }
+                p.vx *= 0.95; p.vy *= 0.95; p.x += p.vx; p.y += p.vy;
+                if (p.y > 800) { p.y = 0; p.x = Math.random() * 800; }
+                if (p.x < 0) p.x = 800; if (p.x > 800) p.x = 0;
+                for (const ob of obstacles) {
+                  const dx = p.x - ob.x, dy = p.y - ob.y, hs = ob.size * 0.5 + 2;
+                  if (Math.abs(dx) < hs && Math.abs(dy) < hs) {
+                    if (hs - Math.abs(dx) < hs - Math.abs(dy)) { p.x = ob.x + (dx > 0 ? hs : -hs); p.vx = -p.vx * 0.8 + ob.vx * 0.6; }
+                    else { p.y = ob.y + (dy > 0 ? hs : -hs); p.vy = -Math.abs(p.vy) * 0.7; }
+                  }
+                }
+              }
+              for (let i = rings.length - 1; i >= 0; i--) {
+                rings[i].radius += 13; rings[i].alpha -= 1.5;
+                if (rings[i].alpha <= 0) rings.splice(i, 1);
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#040509'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 800, ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
+              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+
+              const step = isThumb ? 80 : 40;
+              for (let x = 0; x < 800; x += step) {
+                for (let y = 0; y < 800; y += step) {
+                  const hue = ((x * 0.2 + y * 0.2 - frame * 0.5) % 360 + 360) % 360;
+                  let sat = 60, bri = 20;
+                  for (const sw of shockwaves) {
+                    const d = Math.hypot(x + step * 0.5 - sw.x, y + step * 0.5 - sw.y);
+                    if (Math.abs(d - sw.radius) < sw.thickness) {
+                      const f = (1 - Math.abs(d - sw.radius) / sw.thickness) * (sw.alpha / 100);
+                      bri = Math.min(100, bri + 80 * f); sat = Math.max(0, sat - 5 * f);
+                    }
+                  }
+                  ctx.fillStyle = hsbToCss(hue, sat, bri);
+                  ctx.fillRect(x, y, step + 0.8, step + 0.8);
+                }
+              }
+              for (const ob of obstacles) {
+                ctx.fillStyle = hsbToCss(ob.hueVal, 80, 100);
+                ctx.fillRect(ob.x - ob.size * 0.5, ob.y - ob.size * 0.5, ob.size, ob.size);
+              }
+              ctx.fillStyle = 'rgba(255,255,255,0.88)';
+              ctx.beginPath();
+              for (const p of particles) { ctx.moveTo(p.x + 2, p.y); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); }
+              ctx.fill();
+              for (const r of rings) {
+                ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = hsbToCss(r.hue, 80, 100, r.alpha / 100); ctx.lineWidth = 4; ctx.stroke();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // 3. PF-03: 《冬季的秩序》 (Exact 800×800 logical, 15-step concentric obstacles)
+        if (artworkId === 'PF-03') {
+          let frame = 0, obstacles = [], particles = [], rings = [], pDown = false, lmx = 400, lmy = 400;
+          const pCount = isThumb ? 120 : 800;
+          function init() {
+            frame = 0; obstacles = []; particles = []; rings = [];
+            for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) obstacles.push({ x: i * 200 + 100, y: j * 200 + 100, size: 60 });
+            for (let i = 0; i < pCount; i++) particles.push({ x: Math.random() * 800, y: Math.random() * 800, vx: 0, vy: 0, seed: Math.random() * 100 });
+          }
+          init();
+          function toLogical(x, y, w, h) {
+            const s = Math.min(w, h) / 800;
+            return { x: (x - (w - 800 * s) * 0.5) / s, y: (y - (h - 800 * s) * 0.5) / s };
+          }
+          return {
+            init, reset: init,
+            onPointerDown(x, y, w, h) {
+              const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; pDown = true;
+              const hue = ((lp.x * 0.2 + lp.y * 0.2 - frame * 0.5) % 360 + 360) % 360;
+              rings.push({ x: lp.x, y: lp.y, radius: 0, alpha: 100, hue });
+            },
+            onPointerMove(x, y, w, h) { const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; },
+            onPointerUp() { pDown = false; },
+            update() {
+              frame++;
+              for (const p of particles) {
+                const n1 = Math.sin(p.x * 0.01 + frame * 0.012 + p.seed) * Math.cos(p.y * 0.01 - frame * 0.01);
+                const n2 = Math.cos(p.x * 0.01 - frame * 0.01) * Math.sin(p.y * 0.01 + frame * 0.012 + p.seed);
+                p.vx += n1 * 0.14; p.vy += n2 * 0.14;
+                if (pDown) {
+                  const dx = p.x - lmx, dy = p.y - lmy, d = Math.hypot(dx, dy);
+                  if (d < 200 && d > 1) { p.vx += (dx / d) * 2.0; p.vy += (dy / d) * 2.0; }
+                }
+                p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
+                if (p.x < 0) p.x = 800; if (p.x > 800) p.x = 0;
+                if (p.y < 0) p.y = 800; if (p.y > 800) p.y = 0;
+                for (const ob of obstacles) {
+                  const dx = p.x - ob.x, dy = p.y - ob.y, hs = ob.size * 0.5 + 2;
+                  if (Math.abs(dx) < hs && Math.abs(dy) < hs) {
+                    if (hs - Math.abs(dx) < hs - Math.abs(dy)) { p.x = ob.x + (dx > 0 ? hs : -hs); p.vx = -p.vx * 0.85; }
+                    else { p.y = ob.y + (dy > 0 ? hs : -hs); p.vy = -p.vy * 0.85; }
+                  }
+                }
+              }
+              for (let i = rings.length - 1; i >= 0; i--) {
+                rings[i].radius += 13; rings[i].alpha -= 1.5;
+                if (rings[i].alpha <= 0) rings.splice(i, 1);
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#040509'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 800, ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
+              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+
+              const step = isThumb ? 80 : 40;
+              for (let x = 0; x < 800; x += step) {
+                for (let y = 0; y < 800; y += step) {
+                  const hue = ((x * 0.2 + y * 0.2 - frame * 0.5) % 360 + 360) % 360;
+                  ctx.fillStyle = hsbToCss(hue, 60, 20);
+                  ctx.fillRect(x, y, step + 0.8, step + 0.8);
+                }
+              }
+              const steps = isThumb ? 7 : 15;
+              for (const ob of obstacles) {
+                const localHue = ((ob.x * 0.2 + ob.y * 0.2 - frame * 0.5) % 360 + 360) % 360;
+                for (let i = 0; i < steps; i++) {
+                  const t = i / (steps - 1), sz = ob.size * (1 - t * 0.85);
+                  ctx.fillStyle = hsbToCss(localHue, t * 60, 100 - t * 20);
+                  ctx.fillRect(ob.x - sz * 0.5, ob.y - sz * 0.5, sz, sz);
+                }
+              }
+              ctx.fillStyle = 'rgba(255,255,255,0.88)';
+              ctx.beginPath();
+              for (const p of particles) { ctx.moveTo(p.x + 2, p.y); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); }
+              ctx.fill();
+              for (const r of rings) {
+                ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = hsbToCss(r.hue, 80, 100, r.alpha / 100); ctx.lineWidth = 4; ctx.stroke();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // 4. PF-04: 《Star Blazing》 (Exact 1000×1000 logical, 5-Click SuperGiant)
+        if (artworkId === 'PF-04') {
+          let frame = 0, globalHue = 0, clickCount = 0, bgRects = [], giantStars = [], starParticles = [], idleFrames = 0;
+          function spawnGiant(tx, ty, isSuper) {
+            const dist = 1200;
+            giantStars.push({
+              x: tx + Math.cos(-Math.PI / 4) * dist, y: ty + Math.sin(-Math.PI / 4) * dist,
+              tx, ty, speed: isSuper ? 5 : 8, innerR: isSuper ? 80 : 40, outerR: isSuper ? 200 : 100,
+              rot: 0, isSuper
+            });
+          }
+          function init() { frame = 0; globalHue = 0; clickCount = 0; bgRects = []; giantStars = []; starParticles = []; idleFrames = 0; spawnGiant(500, 500, false); }
+          init();
+          function toLogical(x, y, w, h) {
+            const s = Math.min(w, h) / 1000;
+            return { x: (x - (w - 1000 * s) * 0.5) / s, y: (y - (h - 1000 * s) * 0.5) / s };
+          }
+          return {
+            init, reset: init,
+            onPointerDown(x, y, w, h) {
+              idleFrames = 0;
+              const lp = toLogical(x, y, w, h);
+              clickCount++;
+              const isSuper = clickCount >= 5;
+              if (isSuper) clickCount = 0;
+              spawnGiant(lp.x, lp.y, isSuper);
+            },
+            onPointerMove() {}, onPointerUp() {},
+            update() {
+              frame++; idleFrames++;
+              globalHue = (globalHue + 1) % 360;
+              if (idleFrames > 150) {
+                idleFrames = 0;
+                spawnGiant(250 + Math.random() * 500, 250 + Math.random() * 500, Math.random() < 0.25);
+              }
+              if (frame % 3 === 0) {
+                bgRects.push({ x: 500, y: Math.random() * 1000, w: 20 + Math.random() * 60, h: 100 + Math.random() * 400, vx: (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 5), hue: globalHue });
+              }
+              for (let i = bgRects.length - 1; i >= 0; i--) {
+                bgRects[i].x += bgRects[i].vx;
+                if (bgRects[i].x < -100 || bgRects[i].x > 1100) bgRects.splice(i, 1);
+              }
+              for (let i = giantStars.length - 1; i >= 0; i--) {
+                const gs = giantStars[i]; gs.rot -= 0.05;
+                const dx = gs.tx - gs.x, dy = gs.ty - gs.y, d = Math.hypot(dx, dy);
+                if (d <= gs.speed) {
+                  const counts = gs.isSuper ? [6, 12, 18] : [6];
+                  counts.forEach((n, layer) => {
+                    const orb = (layer % 2 === 0 ? 1 : -1) * (0.04 - layer * 0.006);
+                    const exp = 3.0 + layer * 1.8;
+                    for (let k = 0; k < n; k++) {
+                      starParticles.push({ cx: gs.tx, cy: gs.ty, angle: (Math.PI * 2 * k) / n, radius: 0, exp, orb, selfRot: 0, hue: (globalHue + layer * 40 + k * 20) % 360, alpha: 100 });
+                    }
+                  });
+                  giantStars.splice(i, 1);
+                } else { gs.x += (dx / d) * gs.speed; gs.y += (dy / d) * gs.speed; }
+              }
+              for (let i = starParticles.length - 1; i >= 0; i--) {
+                const sp = starParticles[i]; sp.radius += sp.exp; sp.angle += sp.orb; sp.selfRot += 0.12; sp.alpha -= 1.2;
+                if (sp.alpha <= 0) starParticles.splice(i, 1);
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = hsbToCss(globalHue, 60, 20); ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 1000, ox = (w - 1000 * s) * 0.5, oy = (h - 1000 * s) * 0.5;
+              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+              for (const br of bgRects) {
+                ctx.fillStyle = hsbToCss(br.hue, 80, 90, 0.4);
+                ctx.fillRect(br.x - br.w * 0.5, br.y - br.h * 0.5, br.w, br.h);
+              }
+              for (const sp of starParticles) {
+                drawFivePointStar(ctx, sp.cx + Math.cos(sp.angle) * sp.radius, sp.cy + Math.sin(sp.angle) * sp.radius, 25, 10, sp.selfRot, hsbToCss(sp.hue, 85, 100, sp.alpha / 100), `rgba(0,0,0,${sp.alpha / 100})`, 2);
+              }
+              for (const gs of giantStars) {
+                drawFivePointStar(ctx, gs.x, gs.y, gs.outerR, gs.innerR, gs.rot, '#ffffff', '#000000', 3);
+              }
+              ctx.restore();
+              if (!isThumb) {
+                ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(14, h - 42, 152, 28);
+                ctx.strokeStyle = clickCount === 4 ? '#facc15' : 'rgba(255,255,255,0.25)'; ctx.strokeRect(14, h - 42, 152, 28);
+                ctx.fillStyle = clickCount === 4 ? '#fde047' : '#e2e8f0'; ctx.font = '12px "JetBrains Mono", monospace';
+                ctx.fillText(`點擊蓄力: ${clickCount}/5`, 26, h - 24);
+              }
+            }
+          };
+        }
+
+        // 5. PF-05: 《城市縫隙》 (Exact 600×600 Bauhaus Port)
+        if (artworkId === 'PF-05') {
+          return {
+            init() {}, reset() {}, onPointerDown() {}, onPointerMove() {}, onPointerUp() {}, update() {},
+            draw(ctx, w, h) {
+              ctx.fillStyle = 'rgb(240, 235, 220)'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
+              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+              // drawBars
+              const bars = [
+                [40, 150, 35, 300, 'rgb(190, 55, 45)'], [100, 70, 55, 420, 'rgb(40, 85, 145)'],
+                [190, 190, 30, 270, 'rgb(225, 175, 55)'], [260, 40, 45, 400, 'rgb(35, 35, 35)'],
+                [350, 120, 60, 350, 'rgb(190, 55, 45)'], [460, 180, 35, 280, 'rgb(40, 85, 145)'],
+                [530, 80, 30, 390, 'rgb(225, 175, 55)']
+              ];
+              bars.forEach(([x, y, bw, bh, col]) => { ctx.fillStyle = col; ctx.fillRect(x, y, bw, bh); });
+              // drawShapes
+              ctx.fillStyle = 'rgba(225, 175, 55, 0.823)'; ctx.beginPath(); ctx.arc(170, 250, 85, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(190, 55, 45, 0.745)'; ctx.beginPath(); ctx.arc(260, 300, 75, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgba(40, 85, 145, 0.706)'; ctx.beginPath(); ctx.arc(340, 260, 65, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = 'rgb(35, 35, 35)'; ctx.fillRect(80, 450, 180, 45);
+              ctx.fillStyle = 'rgb(190, 55, 45)'; ctx.fillRect(300, 500, 200, 35);
+              // drawCircles
+              ctx.lineWidth = 4;
+              ctx.strokeStyle = 'rgb(35, 35, 35)'; ctx.beginPath(); ctx.arc(450, 120, 50, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = 'rgb(190, 55, 45)'; ctx.beginPath(); ctx.arc(450, 120, 32.5, 0, Math.PI * 2); ctx.stroke();
+              ctx.strokeStyle = 'rgb(225, 175, 55)'; ctx.beginPath(); ctx.arc(130, 520, 45, 0, Math.PI * 2); ctx.stroke();
+              ctx.fillStyle = 'rgb(40, 85, 145)'; ctx.beginPath(); ctx.arc(520, 350, 17.5, 0, Math.PI * 2); ctx.fill();
+              // drawLines
+              ctx.strokeStyle = 'rgba(35, 35, 35, 0.843)'; ctx.lineWidth = 2.2;
+              [[0, 100, 600, 500], [0, 400, 600, 150], [50, 550, 500, 50], [250, 0, 550, 600]].forEach(([x1, y1, x2, y2]) => {
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+              });
+              ctx.restore();
+            }
+          };
+        }
+
+        // 6. PF-06: 《渦動》 (Exact 600×600 Port)
+        if (artworkId === 'PF-06') {
+          let angle = 0, pulse = 0, mode = 0, isPressed = false, lmx = -999, lmy = -999;
+          function toLogical(x, y, w, h) {
+            const s = Math.min(w, h) / 600;
+            return { x: (x - (w - 600 * s) * 0.5) / s, y: (y - (h - 600 * s) * 0.5) / s };
+          }
+          return {
+            init() { angle = 0; pulse = 0; mode = 0; isPressed = false; },
+            reset() { angle = 0; pulse = 0; mode = 0; },
+            onPointerDown(x, y, w, h) { isPressed = true; const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; mode = 1 - mode; },
+            onPointerMove(x, y, w, h) { const lp = toLogical(x, y, w, h); lmx = lp.x; lmy = lp.y; },
+            onPointerUp() { isPressed = false; },
+            update() { angle += isPressed ? 0.04 : 0.008; pulse += 0.04; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
+              ctx.save(); ctx.translate(ox + 300 * s, oy + 300 * s); ctx.scale(s, s); ctx.rotate(angle);
+
+              const rings = 18, count = 48, cosA = Math.cos(angle), sinA = Math.sin(angle);
+              for (let r = 0; r < rings; r++) {
+                const radius = 20 + r * 21;
+                const dotSize = (14 + Math.sin(pulse + r * 0.4) * 5) * 0.5;
+                for (let i = 0; i < count; i++) {
+                  const a = (Math.PI * 2 * i) / count;
+                  const rad = radius + Math.sin(a * 6 + pulse + r * 0.3) * 12;
+                  let x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+                  if (mode === 1) { x += Math.sin(a * 8 + pulse) * 20; y += Math.cos(a * 8 + pulse) * 20; }
+                  if (!isThumb && lmx > -500) {
+                    const wx = 300 + x * cosA - y * sinA, wy = 300 + x * sinA + y * cosA;
+                    const d = Math.hypot(wx - lmx, wy - lmy);
+                    if (d < 180) { const force = (1 - d / 180) * 35; x += Math.cos(a) * force; y += Math.sin(a) * force; }
+                  }
+                  ctx.fillStyle = (r + i) % 2 === 0 ? '#ffffff' : '#000000';
+                  ctx.beginPath(); ctx.arc(x, y, dotSize, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+              ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+
+              if (!isThumb) {
+                ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText('MOVE : DISTORT', 16, 56);
+                ctx.fillText('HOLD : SPEED UP', 16, 74);
+                ctx.fillText('CLICK : CHANGE MODE', 16, 92);
+              }
+            }
+          };
+        }
+
+        // 7. PF-07: 《心象》 (Exact 600×600 Port)
+        if (artworkId === 'PF-07') {
+          let t = 0, chaos = 20, mode = 0, isPressed = false, mx = 300;
+          const states = ['STATE : OVERTHINKING', 'STATE : DISTORTION', 'STATE : MENTAL CHAOS'];
+          return {
+            init() { t = 0; chaos = 20; mode = 0; isPressed = false; mx = 300; },
+            reset() { t = 0; chaos = 20; mode = 0; },
+            onPointerDown() { isPressed = true; mode = (mode + 1) % 3; },
+            onPointerMove(x, y, w) { if (w > 0) mx = (x / w) * 600; },
+            onPointerUp() { isPressed = false; },
+            update() {
+              const target = 10 + (mx / 600) * 90;
+              chaos += (target - chaos) * 0.04;
+              t += isPressed ? 0.09 : 0.025;
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = hsbToCss(275, 85, 15); ctx.fillRect(0, 0, w, h);
+              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
+              ctx.save(); ctx.translate(ox + 300 * s, oy + 300 * s); ctx.scale(s, s);
+              const stepI = isThumb ? 3 : 1;
+
+              // Vertical curves
+              ctx.lineWidth = 2.5;
+              for (let i = -25; i <= 25; i += stepI) {
+                const hue = ((i * 18 + t * 40 + 180) % 360 + 360) % 360;
+                ctx.strokeStyle = hsbToCss(hue, 85, 95, 0.72);
+                ctx.beginPath();
+                for (let y = -300; y <= 300; y += 24) {
+                  const wave = Math.sin(y * 0.02 + t + i * 0.3) * chaos;
+                  const twist = Math.cos(y * 0.015 - t * 1.2) * (chaos * 0.4);
+                  const x = i * 14 + wave + (mode === 1 ? twist : mode === 2 ? Math.sin(y * 0.05 + t * 2) * chaos : 0);
+                  if (y === -300) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+
+              // Horizontal curves
+              ctx.lineWidth = 2;
+              for (let i = -25; i <= 25; i += stepI) {
+                const hue = ((i * 22 + 60 - t * 50) % 360 + 360) % 360;
+                ctx.strokeStyle = hsbToCss(hue, 80, 95, 0.65);
+                ctx.beginPath();
+                for (let x = -300; x <= 300; x += 24) {
+                  const wave = Math.cos(x * 0.02 - t + i * 0.3) * chaos;
+                  const twist = Math.sin(x * 0.015 + t * 1.2) * (chaos * 0.4);
+                  const y = i * 14 + wave + (mode === 1 ? twist : mode === 2 ? Math.cos(x * 0.05 - t * 2) * chaos : 0);
+                  if (x === -300) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+
+              // 8 Core Memory Circles
+              for (let r = 8; r >= 1; r--) {
+                const hue = (r * 42 + t * 60) % 360;
+                const rad = (r * 9 + Math.sin(t * 3 + r) * 8) * 0.5;
+                ctx.fillStyle = hsbToCss(hue, 85, 100);
+                ctx.beginPath(); ctx.arc(Math.sin(t + r) * 8, Math.cos(t + r) * 8, Math.max(2, rad), 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.restore();
+
+              if (!isThumb) {
+                ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = '11px "JetBrains Mono", monospace';
+                ctx.fillText('OVERLOAD', 16, 56);
+                ctx.fillText('MOVE : DISTORT', 16, 74);
+                ctx.fillText('HOLD : CHAOS', 16, 92);
+                ctx.fillText('CLICK : CHANGE MODE', 16, 110);
+                ctx.fillText(states[mode], 16, h - 18);
+              }
+            }
+          };
+        }
+
+        // 8. PF-08: 《key infinity》
+        if (artworkId === 'PF-08') {
+          let t = 0, mx = 0.5;
+          return {
+            init() { t = 0; mx = 0.5; }, reset() { t = 0; },
+            onPointerDown() {}, onPointerMove(x, y, w) { if (w > 0) mx = x / w; }, onPointerUp() {},
+            update() { t += 0.015 + mx * 0.025; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#06070b'; ctx.fillRect(0, 0, w, h);
+              const cx = w * 0.5, cy = h * 0.5, maxR = Math.hypot(w, h) * 0.55;
+              const rings = isThumb ? 10 : 16, ringW = maxR / rings;
+              for (let r = rings; r >= 1; r--) {
+                const rad = r * ringW, keys = 24, dir = r % 2 === 0 ? 1 : -1;
+                const baseAngle = dir * (t * 0.65 - r * 0.22) + Math.sin(t * 0.8 - r * 0.35) * 0.25;
+                for (let k = 0; k < keys; k++) {
+                  const a1 = baseAngle + (k / keys) * Math.PI * 2, a2 = baseAngle + ((k + 1) / keys) * Math.PI * 2;
+                  ctx.beginPath(); ctx.arc(cx, cy, rad, a1, a2);
+                  ctx.arc(cx, cy, Math.max(2, rad - ringW * 0.92), a2, a1, true); ctx.closePath();
+                  ctx.fillStyle = k % 2 === 1 ? '#0c0f17' : `rgba(241,245,249,${0.82 + 0.18 * Math.sin(t * 2 - r * 0.5 + k * 0.4)})`;
+                  ctx.fill();
+                }
+                ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(52, 211, 153, ${0.14 + 0.1 * Math.sin(t * 2 - r * 0.4)})`; ctx.lineWidth = 1.2; ctx.stroke();
+              }
+            }
+          };
+        }
+
+        // 9. PF-09: 《和諧的不和諧》
+        if (artworkId === 'PF-09') {
+          let t = 0, poles = [];
+          function init() { poles = [{ x: 0.32, y: 0.45, charge: 1 }, { x: 0.68, y: 0.55, charge: -1 }, { x: 0.5, y: 0.28, charge: 1 }]; }
+          init();
+          return {
+            init, reset: init,
+            onPointerDown(x, y, w, h) { if (w > 0 && h > 0) { poles.push({ x: x / w, y: y / h, charge: poles.length % 2 === 0 ? 1 : -1 }); if (poles.length > 6) poles.shift(); } },
+            onPointerMove() {}, onPointerUp() {},
+            update() { t += 0.02; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#060810'; ctx.fillRect(0, 0, w, h);
+              const dynPoles = poles.map((p, idx) => ({ x: p.x * w + Math.cos(t + idx * 2) * w * 0.04, y: p.y * h + Math.sin(t * 0.9 + idx * 1.7) * h * 0.04, charge: p.charge }));
+              const step = isThumb ? 22 : 24;
+              for (let y = step * 0.5; y < h; y += step) {
+                for (let x = step * 0.5; x < w; x += step) {
+                  let fx = 0, fy = 0;
+                  for (const p of dynPoles) {
+                    const dx = x - p.x, dy = y - p.y, d2 = dx * dx + dy * dy + 180, f = (p.charge * 1200) / d2;
+                    fx += (dx / Math.sqrt(d2)) * f; fy += (dy / Math.sqrt(d2)) * f;
+                  }
+                  const ang = Math.atan2(fy, fx), mag = Math.min(1, Math.hypot(fx, fy) * 0.35), len = step * 0.45;
+                  ctx.strokeStyle = fx >= 0 ? `rgba(251,191,36,${0.22 + mag * 0.65})` : `rgba(56,189,248,${0.22 + mag * 0.65})`;
+                  ctx.lineWidth = 1.2; ctx.beginPath();
+                  ctx.moveTo(x - Math.cos(ang) * len, y - Math.sin(ang) * len);
+                  ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); ctx.stroke();
+                }
+              }
+              dynPoles.forEach((p, idx) => {
+                const col = p.charge > 0 ? '251,191,36' : '56,189,248';
+                for (let r = 0; r < 3; r++) {
+                  const rad = (t * 36 + idx * 28 + r * 42) % 120;
+                  ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+                  ctx.strokeStyle = `rgba(${col},${(1 - rad / 120) * 0.55})`; ctx.lineWidth = 1.5; ctx.stroke();
+                }
+                ctx.fillStyle = `rgb(${col})`; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill();
+              });
+            }
+          };
+        }
+
+        // 10. PF-10: 《好球帶的雜訊》
+        if (artworkId === 'PF-10') {
+          let t = 0, trails = [], W = 800, H = 500;
+          function spawnTrail(tx, ty) {
+            const sx = W * (0.1 + Math.random() * 0.8), sy = H * 1.05;
+            const cx = (sx + tx) * 0.5 + (Math.random() - 0.5) * W * 0.35, cy = Math.min(sy, ty) - H * (0.15 + Math.random() * 0.25);
+            trails.push({ sx, sy, cx, cy, tx, ty, prog: 0, hue: Math.random() * 360, alpha: 0.9 });
+            if (trails.length > (isThumb ? 18 : 42)) trails.shift();
+          }
+          function init(w, h) { W = w || 800; H = h || 500; trails = []; for (let i = 0; i < 10; i++) spawnTrail(W * (0.28 + Math.random() * 0.44), H * (0.22 + Math.random() * 0.56)); }
+          return {
+            init, reset() { init(W, H); },
+            onPointerDown(x, y) { spawnTrail(x, y); }, onPointerMove() {}, onPointerUp() {},
+            update() {
+              t += 0.025;
+              if (Math.random() < 0.08) spawnTrail(W * (0.25 + Math.random() * 0.5), H * (0.2 + Math.random() * 0.6));
+              for (const tr of trails) { if (tr.prog < 1) tr.prog = Math.min(1, tr.prog + 0.032); else tr.alpha = Math.max(0.18, tr.alpha - 0.004); }
+            },
+            draw(ctx, w, h) {
+              if (Math.abs(w - W) > 4 || Math.abs(h - H) > 4) init(w, h);
+              ctx.fillStyle = '#060810'; ctx.fillRect(0, 0, w, h);
+              ctx.strokeStyle = 'rgba(148,163,184,0.08)'; ctx.lineWidth = 1;
+              for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+              for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+              for (const tr of trails) {
+                ctx.beginPath(); ctx.strokeStyle = hsbToCss(tr.hue, 85, 96, tr.alpha * 0.75); ctx.lineWidth = 1.8;
+                const steps = 22, maxS = Math.floor(steps * tr.prog);
+                for (let i = 0; i <= maxS; i++) {
+                  const u = i / steps;
+                  const px = (1 - u) * (1 - u) * tr.sx + 2 * (1 - u) * u * tr.cx + u * u * tr.tx;
+                  const py = (1 - u) * (1 - u) * tr.sy + 2 * (1 - u) * u * tr.cy + u * u * tr.ty;
+                  if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                if (tr.prog >= 1) { ctx.fillStyle = hsbToCss(tr.hue, 90, 100, tr.alpha); ctx.beginPath(); ctx.arc(tr.tx, tr.ty, 3.5, 0, Math.PI * 2); ctx.fill(); }
+              }
+              const zw = w * 0.28, zh = h * (0.38 + Math.sin(t) * 0.05), zx = (w - zw) * 0.5, zy = (h - zh) * 0.5;
+              ctx.strokeStyle = 'rgba(251,191,36,0.9)'; ctx.lineWidth = 2; ctx.strokeRect(zx, zy, zw, zh);
+              ctx.strokeStyle = 'rgba(251,191,36,0.25)'; ctx.lineWidth = 1; ctx.beginPath();
+              ctx.moveTo(zx + zw / 3, zy); ctx.lineTo(zx + zw / 3, zy + zh); ctx.moveTo(zx + (zw * 2) / 3, zy); ctx.lineTo(zx + (zw * 2) / 3, zy + zh);
+              ctx.moveTo(zx, zy + zh / 3); ctx.lineTo(zx + zw, zy + zh / 3); ctx.moveTo(zx, zy + (zh * 2) / 3); ctx.lineTo(zx + zw, zy + (zh * 2) / 3); ctx.stroke();
+            }
+          };
+        }
+
+        // 11. PF-11: 《公共共振 Public Resonance》
+        if (artworkId === 'PF-11') {
+          let W = 800, H = 500, nodes = [], pulses = [], timer = 0;
+          const nCount = isThumb ? 28 : 58;
+          function init(w, h) {
+            W = w || 800; H = h || 500; nodes = []; pulses = [];
+            for (let i = 0; i < nCount; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, r: 1.8 + Math.random() * 2.4 });
+            pulses.push({ x: W * 0.5, y: H * 0.5, r: 0, maxR: Math.hypot(W, H) * 0.7 });
+          }
+          return {
+            init, reset() { init(W, H); },
+            onPointerDown(x, y) { pulses.push({ x, y, r: 0, maxR: Math.hypot(W, H) * 0.75 }); }, onPointerMove() {}, onPointerUp() {},
+            update() {
+              if (++timer > 130) { timer = 0; const n = nodes[Math.floor(Math.random() * nodes.length)]; if (n) pulses.push({ x: n.x, y: n.y, r: 0, maxR: Math.hypot(W, H) * 0.65 }); }
+              for (const n of nodes) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > W) n.vx *= -1; if (n.y < 0 || n.y > H) n.vy *= -1; }
+              for (let i = pulses.length - 1; i >= 0; i--) { pulses[i].r += 3.2; if (pulses[i].r > pulses[i].maxR) pulses.splice(i, 1); }
+            },
+            draw(ctx, w, h) {
+              if (Math.abs(w - W) > 4 || Math.abs(h - H) > 4) init(w, h);
+              ctx.fillStyle = '#04050a'; ctx.fillRect(0, 0, w, h);
+              const linkDist = isThumb ? 85 : 125;
+              const getEx = (x, y) => { let ex = 0; for (const p of pulses) { const d = Math.abs(Math.hypot(x - p.x, y - p.y) - p.r); if (d < 45) ex = Math.max(ex, 1 - d / 45); } return ex; };
+              for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+                const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (d < linkDist) {
+                  const ex = getEx((a.x + b.x) * 0.5, (a.y + b.y) * 0.5);
+                  ctx.strokeStyle = ex > 0.1 ? `rgba(129,140,248,${0.25 + ex * 0.75})` : `rgba(255,255,255,${(1 - d / linkDist) * 0.22})`;
+                  ctx.lineWidth = 0.8 + ex * 1.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                }
+              }
+              for (const n of nodes) {
+                const ex = getEx(n.x, n.y);
+                ctx.fillStyle = ex > 0.1 ? `rgba(199,210,254,${0.65 + ex * 0.35})` : 'rgba(255,255,255,0.82)';
+                ctx.beginPath(); ctx.arc(n.x, n.y, n.r + ex * 3.2, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          };
+        }
+
+        // 12. PF-12: 《集體思潮》
+        if (artworkId === 'PF-12') {
+          let t = 0, my = 0.5;
+          const colors = ['rgba(30,58,138,0.42)', 'rgba(37,99,235,0.38)', 'rgba(14,165,233,0.36)', 'rgba(56,189,248,0.42)', 'rgba(103,232,249,0.38)'];
+          return {
+            init() { t = 0; my = 0.5; }, reset() { t = 0; },
+            onPointerDown() {}, onPointerMove(x, y, w, h) { if (h > 0) my = y / h; }, onPointerUp() {},
+            update() { t += 0.022; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, w, h);
+              const ribbons = isThumb ? 9 : 14, targetY = h * (0.3 + my * 0.4);
+              for (let r = 0; r < ribbons; r++) {
+                const ratio = r / (ribbons - 1), startY = h * (0.1 + ratio * 0.8), thick = 14 + (r % 4) * 6;
+                ctx.beginPath();
+                for (let x = 0; x <= w; x += 10) {
+                  const nx = x / w, conv = Math.pow(nx, 1.35);
+                  const by = startY * (1 - conv) + targetY * conv + (ratio - 0.5) * h * 0.16 * conv;
+                  const wave = Math.sin(nx * 7 - t * 1.4 + r * 0.65) * (20 * (1 - conv * 0.45));
+                  if (x === 0) ctx.moveTo(x, by + wave - thick * 0.5); else ctx.lineTo(x, by + wave - thick * 0.5);
+                }
+                for (let x = w; x >= 0; x -= 10) {
+                  const nx = x / w, conv = Math.pow(nx, 1.35);
+                  const by = startY * (1 - conv) + targetY * conv + (ratio - 0.5) * h * 0.16 * conv;
+                  const wave = Math.sin(nx * 7 - t * 1.4 + r * 0.65) * (20 * (1 - conv * 0.45));
+                  ctx.lineTo(x, by + wave + thick * 0.5);
+                }
+                ctx.closePath(); ctx.fillStyle = colors[r % colors.length]; ctx.fill();
+              }
+            }
+          };
+        }
+
+        // 13. PF-13: 《勇氣星星》
+        if (artworkId === 'PF-13') {
+          let t = 0, stars = [];
+          const count = isThumb ? 24 : 46;
+          function init() {
+            t = 0; stars = [];
+            for (let i = 0; i < count; i++) stars.push({ ang: Math.random() * Math.PI * 2, dist: 0.25 + Math.random() * 0.35, delay: (i / count) * 0.55, rot: Math.random() * 6, size: 4 + Math.random() * 4 });
+          }
+          init();
+          return {
+            init, reset: init, onPointerDown: init, onPointerMove() {}, onPointerUp() {},
+            update() { t = (t + 0.0045) % 1.35; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#050712'; ctx.fillRect(0, 0, w, h);
+              const cx = w * 0.5, cy = h * 0.5, minDim = Math.min(w, h);
+              let arrived = 0;
+              for (const s of stars) {
+                const lt = Math.max(0, Math.min(1, (t - s.delay) / 0.45)), ease = lt * lt * (3 - 2 * lt);
+                if (ease > 0.92) arrived++;
+                const d = s.dist * minDim * (1 - ease), a = s.ang + ease * Math.PI * 2.2 + t * 0.8;
+                const alpha = ease > 0.96 ? 1 - (ease - 0.96) * 25 : 0.9;
+                if (alpha > 0.02) drawFivePointStar(ctx, cx + Math.cos(a) * d, cy + Math.sin(a) * d, s.size, s.size * 0.45, s.rot + t * 8, `rgba(253,224,71,${alpha})`, null);
+              }
+              const power = arrived / count;
+              if (power > 0.02) {
+                const bigR = minDim * 0.16 * power * (1 + Math.sin(t * 28) * 0.08);
+                const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, bigR * 2.4);
+                grad.addColorStop(0, `rgba(254,240,138,${0.55 * power})`); grad.addColorStop(1, 'rgba(254,240,138,0)');
+                ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx, cy, bigR * 2.4, 0, Math.PI * 2); ctx.fill();
+                drawFivePointStar(ctx, cx, cy, bigR, bigR * 0.45, Math.sin(t * 6) * 0.15, '#fef08a', '#f59e0b', 1.8);
+              }
+            }
+          };
+        }
+
+        // 14. PF-14: 《Pulse》
+        if (artworkId === 'PF-14') {
+          let t = 0, ripples = [];
+          function triggerBeat() { ripples.push({ r: 16, alpha: 0.85 }); }
+          return {
+            init() { t = 0; ripples = []; triggerBeat(); }, reset() { t = 0; ripples = []; triggerBeat(); },
+            onPointerDown: triggerBeat, onPointerMove() {}, onPointerUp() {},
+            update() {
+              const prev = Math.floor(t); t += 0.016;
+              if (Math.floor(t) > prev) triggerBeat();
+              for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].r += 2.6; ripples[i].alpha -= 0.012; if (ripples[i].alpha <= 0) ripples.splice(i, 1); }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#14091f'; ctx.fillRect(0, 0, w, h);
+              const cx = w * 0.5, cy = h * 0.5, minDim = Math.min(w, h), phase = t % 1.0;
+              const beat = 1 + (Math.exp(-Math.pow((phase - 0.15) / 0.045, 2)) + 0.65 * Math.exp(-Math.pow((phase - 0.3) / 0.055, 2))) * 0.24;
+              for (const rp of ripples) { ctx.beginPath(); ctx.arc(cx, cy, rp.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(244,114,182,${rp.alpha * 0.65})`; ctx.lineWidth = 2; ctx.stroke(); }
+              for (let l = 0; l < 6; l++) {
+                ctx.beginPath(); const baseR = minDim * (0.11 + l * 0.032) * beat;
+                for (let i = 0; i <= 90; i++) {
+                  const a = (i / 90) * Math.PI * 2, r = baseR + Math.sin(a * 4 + t * 2.5 + l) * 6 + Math.cos(a * 3 - t * 2) * 5;
+                  if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+                }
+                ctx.closePath(); ctx.strokeStyle = l % 2 === 0 ? `rgba(251,113,133,${0.85 - l * 0.1})` : `rgba(192,132,252,${0.8 - l * 0.1})`; ctx.lineWidth = 2.2 - l * 0.2; ctx.stroke();
+              }
+            }
+          };
+        }
+
+        // 15. PF-15: 《侵蝕》
+        if (artworkId === 'PF-15') {
+          let W = 800, H = 500, frontX = -40, particles = [], t = 0;
+          const pCount = isThumb ? 180 : 520;
+          function init(w, h) {
+            W = w || 800; H = h || 500; frontX = -40; particles = [];
+            for (let i = 0; i < pCount; i++) particles.push({ x: Math.random() * W, y: Math.random() * H, r: 1.8 + Math.random() * 2.2, state: 0, ashAlpha: 0.85, vx: 0, vy: 0 });
+          }
+          return {
+            init, reset() { init(W, H); }, onPointerDown() { init(W, H); }, onPointerMove() {}, onPointerUp() {},
+            update() {
+              t += 0.03; frontX += W * 0.0028; if (frontX > W + 140) init(W, H);
+              for (const p of particles) {
+                const wf = frontX + Math.sin(p.y * 0.025 + t) * 28;
+                if (p.state === 0 && p.x < wf) { p.state = 1; p.vx = (Math.random() - 0.3) * 0.8; p.vy = -0.4 - Math.random() * 0.9; }
+                else if (p.state === 1 && p.x < wf - 28) p.state = 2;
+                if (p.state >= 1) { p.x += p.vx; p.y += p.vy; if (p.state === 2) p.ashAlpha = Math.max(0, p.ashAlpha - 0.008); }
+              }
+            },
+            draw(ctx, w, h) {
+              if (Math.abs(w - W) > 4 || Math.abs(h - H) > 4) init(w, h);
+              ctx.fillStyle = '#06080f'; ctx.fillRect(0, 0, w, h);
+              ctx.beginPath(); ctx.strokeStyle = 'rgba(249,115,22,0.55)'; ctx.lineWidth = 3;
+              for (let y = 0; y <= h; y += 12) { const x = frontX + Math.sin(y * 0.025 + t) * 28; if (y === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+              ctx.stroke();
+              for (const p of particles) {
+                if (p.state === 0) { ctx.fillStyle = 'rgba(45,212,191,0.85)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+                else if (p.state === 1) { ctx.fillStyle = 'rgba(251,146,60,0.95)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.25, 0, Math.PI * 2); ctx.fill(); }
+                else if (p.ashAlpha > 0.02) { ctx.fillStyle = `rgba(203,213,225,${p.ashAlpha * 0.6})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2); ctx.fill(); }
+              }
+            }
+          };
+        }
+
+        // 16. PF-16: 《裂痕 Fracture》
+        if (artworkId === 'PF-16') {
+          let t = 0, tiles = [];
+          const grid = isThumb ? 6 : 8;
+          function init() {
+            t = 0; tiles = [];
+            for (let r = 0; r < grid; r++) for (let c = 0; c < grid; c++) tiles.push({ r, c, dx: (Math.random() - 0.5) * 1.6, dy: (Math.random() - 0.5) * 1.6, dRot: (Math.random() - 0.5) * 2.2 });
+          }
+          init();
+          return {
+            init, reset: init, onPointerDown: init, onPointerMove() {}, onPointerUp() {},
+            update() { t = (t + 0.004) % 1.0; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#0a090d'; ctx.fillRect(0, 0, w, h);
+              const size = Math.min(w, h) * 0.72, cell = size / grid, ox = (w - size) * 0.5, oy = (h - size) * 0.5;
+              let scatter = 0, crimson = 0, gold = 0;
+              if (t >= 0.18 && t < 0.5) { const p = (t - 0.18) / 0.32; scatter = Math.sin(p * Math.PI * 0.5); crimson = scatter; }
+              else if (t >= 0.5 && t < 0.78) { const p = (t - 0.5) / 0.28; scatter = 1 - p; crimson = 1 - p * 0.85; gold = p * 0.7; }
+              else if (t >= 0.78) { scatter = 0; crimson = 0.12; gold = 1; }
+              for (const tl of tiles) {
+                ctx.save();
+                ctx.translate(ox + (tl.c + 0.5) * cell + tl.dx * cell * 1.5 * scatter, oy + (tl.r + 0.5) * cell + tl.dy * cell * 1.5 * scatter);
+                ctx.rotate(tl.dRot * scatter);
+                ctx.fillStyle = `rgb(${Math.round(214 * (1 - crimson) + 153 * crimson)}, ${Math.round(208 * (1 - crimson) + 27 * crimson)}, ${Math.round(196 * (1 - crimson) + 27 * crimson)})`;
+                ctx.fillRect(-cell * 0.44, -cell * 0.44, cell * 0.88, cell * 0.88);
+                if (gold > 0.05) { ctx.strokeStyle = `rgba(250,204,21,${gold * 0.92})`; ctx.lineWidth = 1.6; ctx.strokeRect(-cell * 0.45, -cell * 0.45, cell * 0.9, cell * 0.9); }
+                ctx.restore();
+              }
+            }
+          };
+        }
+
+        return { init() {}, reset() {}, onPointerDown() {}, onPointerMove() {}, onPointerUp() {}, update() {}, draw() {} };
+      }
+
+      /* -----------------------------------------
+         6. GALLERY FILTER & THUMBNAIL RENDERING
+         ----------------------------------------- */
+      let activeFilter = 'all';
+      let isModalOpen = false;
+      let thumbItems = [];
+      let thumbObserver = null;
+
+      function renderFilterBar() {
+        const bar = document.getElementById('filterBar');
+        bar.innerHTML = FILTERS.map(f => {
+          const count = f.id === 'all' ? ARTWORKS.length : ARTWORKS.filter(a => a.deptIds.includes(f.id)).length;
+          const isActive = activeFilter === f.id;
+          return `
+            <button
+              type="button"
+              data-filter="${f.id}"
+              class="filter-pill flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
+                isActive ? 'bg-white text-slate-950 border-white shadow-lg' : 'bg-white/5 text-slate-300 border-white/15 hover:bg-white/10'
+              }"
+            >
+              ${f.id !== 'all' ? `<span class="w-2 h-2 rounded-full" style="background:${f.color};"></span>` : ''}
+              <span>${f.label}</span>
+              <span class="font-mono text-[11px] opacity-70">(${count})</span>
+            </button>
+          `;
+        }).join('');
+
+        bar.querySelectorAll('.filter-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter;
+            renderFilterBar();
+            renderGallery();
+          });
+        });
+      }
+
+      function renderGallery() {
+        const grid = document.getElementById('galleryGrid');
+        thumbItems.forEach(item => { item.active = false; });
+        thumbItems = [];
+        if (thumbObserver) thumbObserver.disconnect();
+
+        const list = activeFilter === 'all' ? ARTWORKS : ARTWORKS.filter(a => a.deptIds.includes(activeFilter));
+
+        grid.innerHTML = list.map(art => {
+          const isExact = art.portType === 'exact';
+          const badgeClass = isExact
+            ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+            : 'bg-amber-500/15 border-amber-400/40 text-amber-300';
+
+          return `
+            <article
+              data-artwork-id="${art.id}"
+              class="artwork-card group rounded-2xl border border-white/10 bg-[#0d101b] overflow-hidden hover:border-white/30 transition-all duration-300 cursor-pointer flex flex-col"
+            >
+              <div class="relative aspect-[16/10] w-full bg-[#040509] overflow-hidden">
+                <canvas data-thumb-id="${art.id}" class="thumb-canvas w-full h-full block group-hover:scale-[1.03] transition-transform duration-500"></canvas>
+
+                <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/75 backdrop-blur-md border border-white/15 text-slate-200">
+                    ${art.id}
+                  </span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/75 backdrop-blur-md border border-white/10" style="color:${art.accentColor};">
+                    ${art.deptLabel}
+                  </span>
+                </div>
+
+                <div class="absolute top-2.5 right-2.5">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full border backdrop-blur-md ${badgeClass}">
+                    <span class="w-1.5 h-1.5 rounded-full ${isExact ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}"></span>
+                    ${art.statusLabel}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-white group-hover:text-sky-300 transition-colors mb-1.5 line-clamp-1">
+                    ${art.title}
+                  </h3>
+                  <p class="text-xs text-slate-400 leading-relaxed mb-3 line-clamp-2">
+                    ${art.fullStatement.replace(/\n+/g, ' ')}
+                  </p>
+                </div>
+
+                <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                  <span class="text-slate-300 font-medium truncate pr-2">${art.author}</span>
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${art.accentColor}; box-shadow:0 0 8px ${art.accentColor};"></span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.artwork-card').forEach(card => {
+          card.addEventListener('click', () => openArtworkModal(card.dataset.artworkId));
+        });
+
+        thumbObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            const item = thumbItems.find(t => t.canvas === entry.target);
+            if (item) item.visible = entry.isIntersecting;
+          });
+        }, { threshold: 0.05 });
+
+        grid.querySelectorAll('.thumb-canvas').forEach(canvas => {
+          const engine = createArtworkEngine(canvas.dataset.thumbId, true);
+          engine.init(300, 188);
+          const item = { canvas, ctx: canvas.getContext('2d'), engine, visible: true, active: true };
+          thumbItems.push(item);
+          thumbObserver.observe(canvas);
+        });
+      }
+
+      function startThumbnailLoop() {
+        function tick() {
+          if (!isModalOpen) {
+            thumbItems.forEach(item => {
+              if (!item.active || !item.visible) return;
+              const w = item.canvas.clientWidth, h = item.canvas.clientHeight;
+              if (w === 0 || h === 0) return;
+              if (item.canvas.width !== w || item.canvas.height !== h) {
+                item.canvas.width = w; item.canvas.height = h;
+                item.engine.init(w, h);
+              }
+              item.engine.update();
+              item.engine.draw(item.ctx, w, h);
+            });
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      /* -----------------------------------------
+         7. FULLSCREEN MODAL LOGIC (3 SEQUENTIAL TABS)
+         ----------------------------------------- */
+      const modal = document.getElementById('artworkModal');
+      const liveCanvas = document.getElementById('modalLiveCanvas');
+      const liveCtx = liveCanvas.getContext('2d');
+      const localPreviewInput = document.getElementById('localPreviewInput');
+
+      let currentIndex = 0;
+      let activeTab = 'artwork';
+      let modalPaused = false;
+      let activeEngine = null;
+      let modalRafId = null;
+      let localObjectUrls = {};
+
+      function renderMediaStage(art, customSrc = null) {
+        const stage = document.getElementById('mediaStageContainer');
+        const src = customSrc || localObjectUrls[art.id] || art.mediaSrc;
+
+        const showFallback = () => {
+          stage.innerHTML = `
+            <div class="w-full max-w-xl mx-auto p-6 sm:p-8 text-center space-y-4">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/5 border border-white/15 text-sky-400 font-mono text-sm">
+                ${art.mediaType === 'image' ? 'IMG' : 'MP4'}
+              </div>
+              <div>
+                <h4 class="text-base sm:text-lg font-bold text-white mb-1">尚未偵測到本地媒體檔案</h4>
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  部署至 GitHub Pages 或本機執行時，請將檔案放置於下方相對路徑即可自動播放：
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-black/60 border border-white/10 font-mono text-xs text-sky-300 break-all">
+                ${art.mediaSrc}
+              </div>
+              <div class="text-[11px] font-mono text-slate-500">
+                對應雲端硬碟素材：${art.driveHint}
+              </div>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <button id="pickLocalFileBtn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer">
+                  選擇本機檔案即時預覽
+                </button>
+                <button id="jumpToTranslationBtn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs sm:text-sm font-medium text-sky-200 transition-colors cursor-pointer">
+                  切換至 02. 原碼轉譯觀看動態畫面 →
+                </button>
+              </div>
+            </div>
+          `;
+          const pickBtn = document.getElementById('pickLocalFileBtn');
+          if (pickBtn) pickBtn.addEventListener('click', () => localPreviewInput.click());
+          const jumpBtn = document.getElementById('jumpToTranslationBtn');
+          if (jumpBtn) jumpBtn.addEventListener('click', () => switchModalTab('translation'));
+        };
+
+        stage.innerHTML = '';
+        if (art.mediaType === 'image') {
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = art.title;
+          img.className = 'max-w-full max-h-[62vh] object-contain rounded-lg';
+          img.onerror = showFallback;
+          stage.appendChild(img);
+        } else {
+          const video = document.createElement('video');
+          video.src = src;
+          video.controls = true;
+          video.autoplay = true;
+          video.loop = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.className = 'w-full max-h-[62vh] object-contain bg-black rounded-lg';
+          video.onerror = showFallback;
+          stage.appendChild(video);
+        }
+      }
+
+      localPreviewInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const art = ARTWORKS[currentIndex];
+        if (localObjectUrls[art.id]) URL.revokeObjectURL(localObjectUrls[art.id]);
+        const url = URL.createObjectURL(file);
+        localObjectUrls[art.id] = url;
+        renderMediaStage(art, url);
+        localPreviewInput.value = '';
+      });
+
+      function openArtworkModal(artworkId) {
+        const idx = ARTWORKS.findIndex(a => a.id === artworkId);
+        if (idx === -1) return;
+        currentIndex = idx;
+        isModalOpen = true;
+        modalPaused = false;
+        document.getElementById('togglePauseCanvasBtn').textContent = '⏸ 暫停';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+
+        loadArtworkIntoModal(ARTWORKS[currentIndex]);
+        switchModalTab('artwork');
+        startModalLoop();
+      }
+
+      function closeArtworkModal() {
+        isModalOpen = false;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+        if (modalRafId) { cancelAnimationFrame(modalRafId); modalRafId = null; }
+        activeEngine = null;
+        document.getElementById('mediaStageContainer').innerHTML = '';
+      }
+
+      function loadArtworkIntoModal(art) {
+        document.getElementById('modalArtworkId').textContent = art.id;
+        document.getElementById('modalArtworkId').style.color = art.accentColor;
+        document.getElementById('modalTitle').textContent = art.title;
+        document.getElementById('modalSubtitle').textContent = `${art.author} ‧ ${art.freq}`;
+
+        const badge = document.getElementById('modalStatusBadge');
+        badge.textContent = art.statusLabel;
+        badge.className = art.portType === 'exact'
+          ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
+          : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300';
+
+        // Tab 01: 完整作品
+        renderMediaStage(art);
+        document.getElementById('metaAuthor').textContent = `${art.author}（${art.freq}）`;
+        document.getElementById('metaPdeFile').textContent = art.pdeFilename;
+        document.getElementById('metaAssetPath').textContent = art.mediaSrc;
+
+        // Tab 02: 原碼轉譯
+        document.getElementById('modalInteractHint').textContent = art.interactHint;
+        document.getElementById('modalTechNote').textContent = art.tech;
+
+        // Tab 03: 創作理念與程式碼
+        document.getElementById('conceptFullStatement').textContent = art.fullStatement;
+        document.getElementById('conceptTags').innerHTML = art.tags.map(tg =>
+          `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/5 border border-white/15 text-slate-300"># ${tg}</span>`
+        ).join('');
+        document.getElementById('codeFilenameBadge').textContent = art.pdeFilename;
+        document.getElementById('conceptPdeCode').textContent = art.fullCode;
+        document.getElementById('copyCodeBtn').textContent = '一鍵複製程式碼';
+
+        activeEngine = createArtworkEngine(art.id, false);
+        const w = liveCanvas.clientWidth || 800, h = liveCanvas.clientHeight || 500;
+        liveCanvas.width = w; liveCanvas.height = h;
+        activeEngine.init(w, h);
+      }
+
+      function switchModalTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle('border-sky-400', isActive);
+          btn.classList.toggle('text-white', isActive);
+          btn.classList.toggle('border-transparent', !isActive);
+          btn.classList.toggle('text-slate-400', !isActive);
+        });
+        document.querySelectorAll('.modal-tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+        });
+      }
+
+      function startModalLoop() {
+        if (modalRafId) cancelAnimationFrame(modalRafId);
+        function loop() {
+          if (isModalOpen && activeEngine && activeTab === 'translation') {
+            if (!modalPaused) activeEngine.update();
+            const w = liveCanvas.clientWidth, h = liveCanvas.clientHeight;
+            if (w > 0 && h > 0) {
+              if (liveCanvas.width !== w || liveCanvas.height !== h) { liveCanvas.width = w; liveCanvas.height = h; }
+              activeEngine.draw(liveCtx, w, h);
+            }
+          }
+          modalRafId = requestAnimationFrame(loop);
+        }
+        modalRafId = requestAnimationFrame(loop);
+      }
+
+      /* -----------------------------------------
+         8. POINTER EVENTS, CLIPBOARD & BOOTSTRAP
+         ----------------------------------------- */
+      function getCanvasPos(e, canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      liveCanvas.addEventListener('mousedown', e => {
+        if (!activeEngine) return;
+        const p = getCanvasPos(e, liveCanvas);
+        activeEngine.onPointerDown(p.x, p.y, liveCanvas.width, liveCanvas.height);
+      });
+      liveCanvas.addEventListener('mousemove', e => {
+        if (!activeEngine) return;
+        const p = getCanvasPos(e, liveCanvas);
+        activeEngine.onPointerMove(p.x, p.y, liveCanvas.width, liveCanvas.height);
+      });
+      window.addEventListener('mouseup', () => { if (activeEngine) activeEngine.onPointerUp(); });
+
+      liveCanvas.addEventListener('touchstart', e => {
+        if (!activeEngine) return;
+        e.preventDefault();
+        const p = getCanvasPos(e, liveCanvas);
+        activeEngine.onPointerDown(p.x, p.y, liveCanvas.width, liveCanvas.height);
+      }, { passive: false });
+      liveCanvas.addEventListener('touchmove', e => {
+        if (!activeEngine) return;
+        const p = getCanvasPos(e, liveCanvas);
+        activeEngine.onPointerMove(p.x, p.y, liveCanvas.width, liveCanvas.height);
+      }, { passive: true });
+      window.addEventListener('touchend', () => { if (activeEngine) activeEngine.onPointerUp(); });
+
+      function copyCurrentCode() {
+        const btn = document.getElementById('copyCodeBtn');
+        const codeText = ARTWORKS[currentIndex].fullCode;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = codeText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = '✓ 已複製程式碼';
+          setTimeout(() => { btn.textContent = '一鍵複製程式碼'; }, 1800);
+        } catch (err) {
+          btn.textContent = '請手動選取複製';
+          setTimeout(() => { btn.textContent = '一鍵複製程式碼'; }, 1800);
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        initHeroCanvas();
+        renderFilterBar();
+        renderGallery();
+        startThumbnailLoop();
+
+        document.getElementById('soundToggleBtn').addEventListener('click', toggleAmbientSound);
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+          link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        document.querySelectorAll('.dept-freq-card').forEach(card => {
+          card.addEventListener('click', () => {
+            activeFilter = card.dataset.deptCard;
+            renderFilterBar();
+            renderGallery();
+            document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+
+        document.getElementById('modalCloseBtn').addEventListener('click', closeArtworkModal);
+        modal.addEventListener('click', e => { if (e.target === modal) closeArtworkModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && isModalOpen) closeArtworkModal(); });
+
+        document.getElementById('modalPrevBtn').addEventListener('click', () => {
+          currentIndex = (currentIndex - 1 + ARTWORKS.length) % ARTWORKS.length;
+          loadArtworkIntoModal(ARTWORKS[currentIndex]);
+        });
+        document.getElementById('modalNextBtn').addEventListener('click', () => {
+          currentIndex = (currentIndex + 1) % ARTWORKS.length;
+          loadArtworkIntoModal(ARTWORKS[currentIndex]);
+        });
+
+        document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchModalTab(btn.dataset.tab));
+        });
+
+        document.getElementById('resetCanvasBtn').addEventListener('click', () => {
+          if (activeEngine && activeEngine.reset) activeEngine.reset();
+        });
+
+        document.getElementById('togglePauseCanvasBtn').addEventListener('click', () => {
+          modalPaused = !modalPaused;
+          document.getElementById('togglePauseCanvasBtn').textContent = modalPaused ? '▶ 繼續' : '⏸ 暫停';
+        });
+
+        document.getElementById('copyCodeBtn').addEventListener('click', copyCurrentCode);
+      });
+    })();
+  </script>
+</body>
+</html>
