@@ -95,10 +95,10 @@
           id="soundToggleBtn"
           type="button"
           class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-mono border border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 transition-all cursor-pointer"
-          aria-label="切換 442.0 Hz 環境音"
+          aria-label="切換展覽背景音樂"
         >
           <span id="soundDot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
-          <span id="soundLabel">442.0 Hz 環境音：關</span>
+          <span id="soundLabel">背景音樂：關</span>
         </button>
 
         <button
@@ -485,994 +485,950 @@
   <!-- Hidden file input for local media preview fallback -->
   <input id="localMediaPicker" type="file" accept="video/*,image/*" class="hidden" />
 
+  <!-- Exhibition Background Music (Place your MP3 at ./assets/audio/bgm.mp3) -->
+  <audio id="bgmAudio" src="./assets/audio/bgm.mp3" loop preload="auto"></audio>
+
   <!-- ==================== Main Application Script ==================== -->
   <script>
     (function () {
       'use strict';
 
       /* ---------------------------------------------------
-         1. MATH & COLOR UTILITIES (Processing Compatibility)
+         1. MATH, COLOR & CANVAS UTILITIES
          --------------------------------------------------- */
       const TWO_PI = Math.PI * 2;
-      const HALF_PI = Math.PI * 0.5;
+      const HALF_PI = Math.PI / 2;
 
-      function constrain(val, lo, hi) {
-        return Math.max(lo, Math.min(hi, val));
+      function constrain(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
       }
 
       function lerp(a, b, t) {
         return a + (b - a) * t;
       }
 
-      function smoothStep(start, end, value) {
-        const t = constrain((value - start) / (end - start), 0, 1);
+      function smoothStep(start, end, val) {
+        const t = constrain((val - start) / (end - start), 0, 1);
         return t * t * (3 - 2 * t);
       }
 
-      function createSeededRandom(seed) {
-        let s = (seed >>> 0) || 1;
+      // Deterministic Mulberry32 PRNG to match Processing randomSeed()
+      function makeRng(seed) {
+        let a = seed >>> 0;
         return function () {
-          s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-          return s / 4294967296;
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
 
       function hsbToCss(h, s, b, a = 1) {
-        const hh = ((h % 360) + 360) % 360;
-        const ss = constrain(s, 0, 100) / 100;
-        const vv = constrain(b, 0, 100) / 100;
-        const c = vv * ss;
-        const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
-        const m = vv - c;
+        h = ((h % 360) + 360) % 360;
+        s = constrain(s, 0, 100) / 100;
+        b = constrain(b, 0, 100) / 100;
+        const c = b * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = b - c;
         let r = 0, g = 0, bl = 0;
-        if (hh < 60) { r = c; g = x; }
-        else if (hh < 120) { r = x; g = c; }
-        else if (hh < 180) { g = c; bl = x; }
-        else if (hh < 240) { g = x; bl = c; }
-        else if (hh < 300) { r = x; bl = c; }
+        if (h < 60) { r = c; g = x; }
+        else if (h < 120) { r = x; g = c; }
+        else if (h < 180) { g = c; bl = x; }
+        else if (h < 240) { g = x; bl = c; }
+        else if (h < 300) { r = x; bl = c; }
         else { r = c; bl = x; }
-        const R = Math.round((r + m) * 255);
-        const G = Math.round((g + m) * 255);
-        const B = Math.round((bl + m) * 255);
-        return `rgba(${R},${G},${B},${constrain(a, 0, 1)})`;
+        return `rgba(${Math.round((r + m) * 255)},${Math.round((g + m) * 255)},${Math.round((bl + m) * 255)},${constrain(a, 0, 1)})`;
       }
 
-      function drawFivePointStar(ctx, cx, cy, outerR, innerR, rot, fillStyle, strokeStyle, lineWidth) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(rot);
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const ang = -HALF_PI + (i * Math.PI) / 5;
-          const rad = i % 2 === 0 ? outerR : innerR;
-          const x = Math.cos(ang) * rad;
-          const y = Math.sin(ang) * rad;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
-        if (strokeStyle && lineWidth > 0) {
-          ctx.strokeStyle = strokeStyle;
-          ctx.lineWidth = lineWidth;
-          ctx.stroke();
-        }
-        ctx.restore();
+      function lerpRgbCss(c1, c2, t, alpha = 1) {
+        t = constrain(t, 0, 1);
+        const r = Math.round(lerp(c1[0], c2[0], t));
+        const g = Math.round(lerp(c1[1], c2[1], t));
+        const b = Math.round(lerp(c1[2], c2[2], t));
+        return `rgba(${r},${g},${b},${constrain(alpha, 0, 1)})`;
+      }
+
+      // Compute uniform scale transform to fit a virtual Processing canvas inside container
+      function getFitTransform(w, h, vw, vh) {
+        const scale = Math.min(w / vw, h / vh);
+        return { scale, ox: (w - vw * scale) * 0.5, oy: (h - vh * scale) * 0.5 };
+      }
+
+      function toVirtualPoint(px, py, w, h, vw, vh) {
+        const tf = getFitTransform(w, h, vw, vh);
+        return { x: (px - tf.ox) / tf.scale, y: (py - tf.oy) / tf.scale };
       }
 
       /* ---------------------------------------------------
-         2. ARTWORK REGISTRY (All 16 Works - Scheme A)
-         Code files are loaded dynamically from ./assets/code/
+         2. FILTERS & 16 ARTWORKS DATASET (SCHEME A)
          --------------------------------------------------- */
+      const FILTERS = [
+        { id: 'all', label: '全部展品 (16)' },
+        { id: 'mechatronics', label: '機電 ‧ 張怡東 (4)' },
+        { id: 'geography', label: '地理 ‧ 高詩涵 (3)' },
+        { id: 'music', label: '音樂 ‧ 黃宥淳 (4)' },
+        { id: 'civic', label: '公領 ‧ 林育均 (3)' },
+        { id: 'health', label: '衛教 ‧ 賴奕晴 (3)' }
+      ];
+
       const ARTWORKS = [
         {
           id: 'PF-01',
+          title: '無盡幾何：包浩斯希爾伯特曲線',
+          author: '張怡東 ‧ 機電系大四',
           deptIds: ['mechatronics'],
           deptLabel: '機電 ‧ 60.0 Hz',
-          freq: '60.0 Hz',
           accentColor: '#38bdf8',
-          title: '無盡幾何：包浩斯希爾伯特曲線',
-          author: '張怡東（機電系大四）',
           mediaType: 'video',
           mediaSrc: './assets/videos/01_infinite_geometry.mp4',
           codeSrc: './assets/code/01_infinite_geometry.pde',
-          pdeFilename: '01_infinite_geometry.pde (sketch_261111a.pde)',
-          tech: '800×800 ‧ Hilbert Curve Recursion ‧ 8-State Cycle',
-          tags: ['希爾伯特空間填充曲線', 'HSB 漸層', '狀態機循環'],
-          interactHint: '互動提示：點擊畫布可從第 1 階重新啟動希爾伯特曲線生長與吞噬循環。',
-          fullStatement: `《無盡幾何：包浩斯希爾伯特曲線》以數學中的空間填充曲線（Hilbert Curve）為骨幹，結合 8 階段狀態機，呈現秩序如何由極簡線段逐階遞迴擴張至填滿整個二維平面。
-
-作品採用 HSB 色相平滑漸層，在滿階擴張、淡化歸白、0.92 網格寬黑線留白與吞噬歸零之間不斷輪迴，象徵工程邏輯裡無限逼近與重生的系統脈動。`
+          pdeFilename: '01_infinite_geometry.pde',
+          tech: 'Hilbert Curve / State Machine / HSB',
+          tags: ['空間填充曲線', '狀態機', '包浩斯色彩', '遞迴結構'],
+          interactHint: '互動提示：畫面依 8 階段狀態機自動循環演化（生長 → 擴充 → 淡白 → 黑線覆蓋）；點擊畫布可立即重新開始。',
+          fullStatement: '以數學家希爾伯特提出的空間填充曲線為核心，透過狀態機控制 1 階至高階的遞迴演化過程。\n\n線條從極簡的單一折線開始逐階倍增，在 HSB 漸層色相中擴張填滿整個平面，再逐步淡化為白並由高密度黑線重新覆寫歸零，象徵秩序、滿溢與重生的無盡幾何循環。'
         },
         {
           id: 'PF-02',
+          title: '冬季的節奏',
+          author: '張怡東 × 黃宥淳 ‧ 機電 × 音樂',
           deptIds: ['mechatronics', 'music'],
           deptLabel: '機電 × 音樂',
-          freq: '60.0 × 442.0 Hz',
-          accentColor: '#fbbf24',
-          title: '冬季的節奏',
-          author: '張怡東 × 黃宥淳（機電系 × 音樂系）',
+          accentColor: '#38bdf8',
           mediaType: 'video',
           mediaSrc: './assets/videos/02_winter_rhythm.mp4',
           codeSrc: './assets/code/02_winter_rhythm.pde',
           pdeFilename: '02_winter_rhythm.pde',
-          tech: '800×800 ‧ Newton Cradle Physics ‧ Disco Shockwave',
-          tags: ['跨領域共創', '動量碰撞傳遞', '雪花粒子反彈'],
-          interactHint: '互動提示：點擊方塊可啟動或停止碰撞動能；點擊空白處觸發發光圓環並排斥雪花。',
-          fullStatement: `《冬季的節奏》由機電系與音樂系跨領域共創，將物理中的牛頓擺動量傳遞轉化為視覺節拍器。
-
-16 個分列不同色系的幾何方塊在水平軌道上互相撞擊，每次碰撞皆激發出向背景 40×40 漸層格點擴散的霓虹衝擊波（Shockwave），搭配飄落反彈的雪白粒子，交織出冬日裡的機械與聲響節奏。`
+          tech: 'Collision Physics / Shockwave / Particles',
+          tags: ['動量碰撞', '衝擊波', '雪花粒子', '跨界共創'],
+          interactHint: '互動提示：點擊或拖曳畫布可在指定位置產生發光排斥圓環，擾動飄落雪花與視覺節奏。',
+          fullStatement: '結合機電的剛體碰撞邏輯與音樂的節拍律動，在 40×40 的對角漸層色塊背景之上，排列兩組互撞的色彩方塊。\n\n每次碰撞皆會激發出如音響低頻般的擴散衝擊波，同時牽動畫面中數百顆雪花粒子反彈與閃爍，將冬夜裡清脆而規律的敲擊聲轉化為視覺節奏。'
         },
         {
           id: 'PF-03',
+          title: '冬季的秩序',
+          author: '張怡東 ‧ 機電系大四',
           deptIds: ['mechatronics'],
           deptLabel: '機電 ‧ 60.0 Hz',
-          freq: '60.0 Hz',
           accentColor: '#38bdf8',
-          title: '冬季的秩序',
-          author: '張怡東（機電系大四）',
           mediaType: 'video',
           mediaSrc: './assets/videos/03_winter_order.mp4',
           codeSrc: './assets/code/03_winter_order.pde',
           pdeFilename: '03_winter_order.pde',
-          tech: '800×800 ‧ Flow Field Particles ‧ Concentric Grid',
-          tags: ['流場粒子系統', '同心漸層陣列', '斥力波互動'],
-          interactHint: '互動提示：按住滑鼠拖曳可發射同色相發光圓環並推開周圍雪花粒子。',
-          fullStatement: `《冬季的秩序》探討在靜態幾何陣列與流動粒子之間的平衡關係。
-
-畫面上 16 座由多層同心正方形構成的漸層障礙物代表穩固的結構秩序，數百顆受流場驅動的雪白粒子穿梭其間、碰撞轉向；當觀者介入互動時，擴散的同色相光環會短暫打破秩序，隨後又自然回歸平靜流動。`
+          tech: 'Flow Field / Concentric Geometry / Repulsion',
+          tags: ['同心幾何', '粒子流場', '邊界反彈', '互動干擾'],
+          interactHint: '互動提示：按住滑鼠或觸控螢幕並移動，可生成發光力場圓環推開周圍流動的雪白粒子。',
+          fullStatement: '以多層同心正方形構成冷峻而穩定的幾何框架，象徵工程世界中的結構與規則；而穿梭其間的雪白粒子流場，則代表自然界中不可預測的隨機擾動。\n\n當觀眾介入並施加外力圓環時，粒子在秩序邊界與外力排斥之間重新尋找平衡。'
         },
         {
           id: 'PF-04',
+          title: 'Star Blazing',
+          author: '張怡東 ‧ 機電系大四',
           deptIds: ['mechatronics'],
           deptLabel: '機電 ‧ 60.0 Hz',
-          freq: '60.0 Hz',
           accentColor: '#38bdf8',
-          title: 'Star Blazing',
-          author: '張怡東（機電系大四）',
           mediaType: 'video',
           mediaSrc: './assets/videos/04_star_blazing.mp4',
           codeSrc: './assets/code/04_star_blazing.pde',
           pdeFilename: '04_star_blazing.pde',
-          tech: '1000×1000 ‧ Multi-Stage Particle Burst ‧ Charge Mechanic',
-          tags: ['45度墜落巨星', '公轉自轉星環', '五次蓄力超新星'],
-          interactHint: '互動提示：點擊任意位置召喚墜落巨型五芒星；累積點擊 5 次觸發三層超巨型星環大爆發！',
-          fullStatement: `《Star Blazing》以高能量的街機視覺與迷幻 HSB 動態色條為舞台，建構具蓄力反饋機制的星體爆破互動。
-
-每一次點擊都會自右上方 45 度角召喚高速旋轉的巨型五芒星，抵達目標點後爆裂成同時公轉與自轉的繽紛星環；連續蓄力 5 次更將引爆三層交錯旋轉的超巨型星體，釋放強烈的視覺張力。`
+          tech: 'Orbital Kinematics / HSB Trails / Charge System',
+          tags: ['星爆特效', '蓄力機制', '公轉自轉', '迷幻光譜'],
+          interactHint: '互動提示：點擊畫布可立即召喚高速墜落的巨型五芒星並累積能量（滿 5 次觸發三層超巨型星環爆破）。',
+          fullStatement: '致敬經典彈幕與星光視覺特效，利用 HSB 全彩循環與高速飛散的背景粒子營造星際穿梭感。\n\n五芒星以 45 度角墜落並在衝擊瞬間綻放公轉星環，累積五次能量蓄力後更會釋放三層超巨型星環，呈現高頻脈衝爆發的視覺張力。'
         },
         {
           id: 'PF-05',
+          title: '城市縫隙',
+          author: '高詩涵 ‧ 地理系大三',
           deptIds: ['geography'],
           deptLabel: '地理 ‧ 7.83 Hz',
-          freq: '7.83 Hz',
           accentColor: '#34d399',
-          title: '城市縫隙',
-          author: '高詩涵（地理系大三）',
           mediaType: 'image',
           mediaSrc: './assets/images/05_city_gaps.png',
           codeSrc: './assets/code/05_city_gaps.pde',
-          pdeFilename: '05_city_gaps.pde (sketch_261117c.pde)',
-          tech: '600×600 ‧ Bauhaus Geometric Composition ‧ Urban Horizon',
-          tags: ['包浩斯構成', '都市懸日', '空間幾何節奏'],
-          interactHint: '互動提示：此作品為靜態包浩斯幾何構成，完整呈現 600×600 原碼色塊、圓弧與對角視線。',
-          fullStatement: `《城市縫隙》以包浩斯（Bauhaus）風格的紅、藍、黃、黑原色與米白紙感底色，重新詮釋都市空間中的建築密度與光影節奏。
-
-垂直錯落的長條象徵林立高樓，半透明交疊的暖色圓形則捕捉了夾在城市大樓縫隙之間、稍縱即逝的日出與日落「懸日」景象，在理性幾何中保留自然天光的溫度。`
+          pdeFilename: '05_city_gaps.pde',
+          tech: 'Bauhaus Geometry / Urban Landscape / Composition',
+          tags: ['包浩斯構成', '都市懸日', '空間切片', '幾何節奏'],
+          interactHint: '互動提示：點擊畫布可重新生成不同比例的都市高樓建築群與懸日落點；移動滑鼠可微調日照高度。',
+          fullStatement: '以地理空間的視角觀察高密度都市，運用包浩斯風格的垂直幾何長條、色塊與線條勾勒出層層疊疊的建築天際線。\n\n在剛硬規律的大樓縫隙之間，夾著一輪緩緩升降的橘紅「懸日」，在理性網格與自然光影的交界處捕捉城市短暫而溫柔的呼吸。'
         },
         {
           id: 'PF-06',
+          title: '渦動',
+          author: '高詩涵 ‧ 地理系大三',
           deptIds: ['geography'],
           deptLabel: '地理 ‧ 7.83 Hz',
-          freq: '7.83 Hz',
           accentColor: '#34d399',
-          title: '渦動',
-          author: '高詩涵（地理系大三）',
           mediaType: 'video',
           mediaSrc: './assets/videos/06_vortex.mp4',
           codeSrc: './assets/code/06_vortex.pde',
-          pdeFilename: '06_vortex.pde (sketch_261125b.pde)',
-          tech: '600×600 ‧ Op-Art Radial Matrix ‧ Dual Flow Mode',
-          tags: ['歐普藝術錯視', '徑向波擾動', '雙模式切換'],
-          interactHint: '互動提示：移動滑鼠攪動波形；按住加速旋轉；點擊畫布切換兩種漩渦流動型態。',
-          fullStatement: `《渦動》運用強烈黑白對比的歐普藝術（Op-Art）視覺語彙，透過 18 圈同心排列、隨三角函數伸縮與旋轉的圓點陣列，營造出深邃的氣旋與洋流捲動感。
-
-觀者的滑鼠如同進入流體中的擾動源，移動時可推開並扭曲周圍波紋，按住則能加速渦流旋轉，點擊即可切換流體型態，體驗空間能量的即時反饋。`
+          pdeFilename: '06_vortex.pde',
+          tech: 'Op-Art / Polar Coordinates / Interactive Distortion',
+          tags: ['歐普藝術', '渦旋流場', '極座標', '互動變形'],
+          interactHint: '互動提示：移動滑鼠可攪動並扭曲漩渦波形；按住滑鼠加速旋轉；點擊可切換不同流動型態。',
+          fullStatement: '靈感源自大氣環流、洋流渦旋與歐普藝術的視覺錯覺。透過極座標與正弦波疊加，建構出不斷向內收斂又向外擴張的動態螺旋場。\n\n觀眾的游標位置即成為攪動流體的外力核心，展現自然環境中能量流動與空間形變的動態美感。'
         },
         {
           id: 'PF-07',
+          title: '心象',
+          author: '高詩涵 ‧ 地理系大三',
           deptIds: ['geography'],
           deptLabel: '地理 ‧ 7.83 Hz',
-          freq: '7.83 Hz',
           accentColor: '#34d399',
-          title: '心象',
-          author: '高詩涵（地理系大三）',
           mediaType: 'video',
           mediaSrc: './assets/videos/07_mental_image.mp4',
           codeSrc: './assets/code/07_mental_image.pde',
-          pdeFilename: '07_mental_image.pde (sketch_261125c.pde)',
-          tech: '600×600 ‧ Concentric Harmonic Rings ‧ 3 Emotional States',
-          tags: ['心理意識核心', '三階段狀態切換', '頻率扭曲'],
-          interactHint: '互動提示：移動滑鼠擾動中心情緒張力；點擊畫布切換 Overthinking / Distortion / Mental Chaos。',
-          fullStatement: `《心象》描繪人類內在精神意識與情緒核心的微妙波動。
-
-作品以多層同心頻率環包覆著不斷微幅偏移的核心，滑鼠距離中心越遠，施加在頻率環上的張力與振幅就越劇烈；點擊畫面可在「過度思慮（Overthinking）」、「知覺扭曲（Distortion）」與「心緒混沌（Mental Chaos）」三種狀態間切換，將無形的情緒頻率具象化。`
+          pdeFilename: '07_mental_image.pde',
+          tech: 'Multi-State Visualizer / Noise / Emotional Core',
+          tags: ['情緒狀態機', '過度思考', '扭曲張力', '精神意識'],
+          interactHint: '互動提示：點擊畫布可在 Overthinking / Distortion / Mental Chaos 三種意識狀態間切換；移動滑鼠影響核心偏移。',
+          fullStatement: '將不可見的內在精神意識與情緒波動具象化為三個階段的動態核心：從繁複交織的「Overthinking（過度思考）」、產生撕裂波紋的「Distortion（扭曲）」到高頻震盪的「Mental Chaos（思緒混亂）」，讓觀眾在互動中直視情緒頻率的劇烈轉換。'
         },
         {
           id: 'PF-08',
+          title: 'key infinity',
+          author: '黃宥淳 ‧ 音樂系大二',
           deptIds: ['music'],
           deptLabel: '音樂 ‧ 442.0 Hz',
-          freq: '442.0 Hz',
           accentColor: '#fbbf24',
-          title: 'key infinity',
-          author: '黃宥淳（音樂系大二）',
           mediaType: 'video',
           mediaSrc: './assets/videos/08_key_infinity.mp4',
           codeSrc: './assets/code/08_key_infinity.pde',
-          pdeFilename: '08_key_infinity.pde (sketch_261202b.pde)',
-          tech: '800×800 ‧ 26×28 Spiral Piano Keys ‧ Harmonic Echo & Sound Waves',
-          tags: ['歐普螺旋鋼琴鍵', '三層泛音殘影', '雙頻聲波擴散'],
-          interactHint: '互動提示：100% 依原碼轉譯 26 圈螺旋黑白鍵、共振縮放、3 層泛音殘影與 7 道雙頻聲波環。',
-          fullStatement: `《key infinity》結合歐普藝術的無限螺旋視覺與鋼琴 2 黑 3 黑的經典鍵盤排列，展現樂音在演奏與創作之間源源不絕的能量流動。
-
-程式碼透過 26 層螺旋半徑與 28 個環狀鍵位構成二維振動矩陣，每個白鍵與黑鍵皆會隨聲波與共振函式即時伸縮扭曲，背後疊加 3 層漸淡的泛音殘影，並自中心向外擴散 7 道疊加雙頻率的聲波圓環，彷彿靈感與旋律從無窮深處湧現。`
+          pdeFilename: '08_key_infinity.pde',
+          tech: '2D Arrays / Spiral Keyboard / Harmonic Echoes',
+          tags: ['螺旋琴鍵', '泛音殘影', '歐普視覺', '雙頻聲波'],
+          interactHint: '互動提示：依原始碼忠實轉譯（26 層螺旋、28 鍵排列、3 層泛音殘影與 7 道雙頻擴散聲波）。',
+          fullStatement: '融合歐普藝術的視覺幻覺與鋼琴黑白鍵的經典排列（二黑鍵、三黑鍵循環），將 26 圈螺旋琴鍵置於不斷旋轉的空間之中。\n\n每顆琴鍵皆透過二維陣列即時運算基礎聲波與高次共振，伴隨三層泛音殘影與七道向外擴散的雙頻聲波環，呈現源源不絕的樂音能量與創作靈感。'
         },
         {
           id: 'PF-09',
+          title: '和諧的不和諧',
+          author: '黃宥淳 ‧ 音樂系大二',
           deptIds: ['music'],
           deptLabel: '音樂 ‧ 442.0 Hz',
-          freq: '442.0 Hz',
           accentColor: '#fbbf24',
-          title: '和諧的不和諧',
-          author: '黃宥淳（音樂系大二）',
           mediaType: 'video',
           mediaSrc: './assets/videos/09_harmonious_dissonance.mp4',
           codeSrc: './assets/code/09_harmonious_dissonance.pde',
-          pdeFilename: '09_harmonious_dissonance.pde (sketch_261202c.pde)',
-          tech: '800×800 ‧ 40×40 Acoustic Interference Field ‧ Dual Sources',
-          tags: ['雙音源聲波干涉', '和聲張力視覺化', '磁場向量陣列'],
-          interactHint: '互動提示：100% 依原碼轉譯 40×40 線條場與雙移動音源（6.0 / 6.5 頻率差）的建設性與破壞性干涉。',
-          fullStatement: `《和諧的不和諧》以音樂中的和聲張力與物理波的干涉現象為靈感，借用磁場中同極相斥、異極相吸的動態視覺，呈現兩個不同頻率（6.0 與 6.5）的移動音源在空間中交會時的細微拉扯。
-
-在深藍底色上的 40×40 線條矩陣，會即時計算與雙音源的距離與波峰疊加值，進而決定每條線段的角度偏移、長短伸縮、色彩冷暖與明暗透明度，展現不協和音程在衝突中蘊含的秩序之美。`
+          pdeFilename: '09_harmonious_dissonance.pde',
+          tech: '40×40 Vector Field / Dual-Source Wave Interference',
+          tags: ['聲波干涉', '和聲張力', '向量場', '磁場隱喻'],
+          interactHint: '互動提示：依原始碼忠實轉譯 40×40 線段網格受雙移動音源（6.0 Hz / 6.5 Hz）干涉之角度、長度與色相變化。',
+          fullStatement: '結合二維陣列與物理磁場「同極相斥、異極相吸」的波場概念，在 40×40 的深藍線段陣列中置入兩個頻率略有差異（6.0 與 6.5）的移動音源。\n\n當兩股聲波在空間中相遇、疊加與抵銷時，線段的長度、偏轉角與冷暖色調隨之起伏，具象化音樂和聲中「協和」與「不協和」並存的微妙張力。'
         },
         {
           id: 'PF-10',
+          title: '好球帶的雜訊',
+          author: '黃宥淳 ‧ 音樂系大二',
           deptIds: ['music'],
           deptLabel: '音樂 ‧ 442.0 Hz',
-          freq: '442.0 Hz',
           accentColor: '#fbbf24',
-          title: '好球帶的雜訊',
-          author: '黃宥淳（音樂系大二）',
           mediaType: 'video',
           mediaSrc: './assets/videos/10_strike_zone_noise.mp4',
           codeSrc: './assets/code/10_strike_zone_noise.pde',
-          pdeFilename: '10_strike_zone_noise.pde (sketch_261118e.pde)',
-          tech: '800×800 ‧ Persistent PGraphics Trail ‧ Quadratic Bezier Pitches',
-          tags: ['電子好球帶隱喻', '二階貝茲球路', '持久軌跡堆疊'],
-          interactHint: '互動提示：每 0.2 秒隨機飛出 30 條貝茲軌跡並永久疊加；點擊畫布可清空軌跡重新累積。',
-          fullStatement: `《好球帶的雜訊》借用 MLB 棒球轉播中的電子好球帶九宮格框架，隱喻人們聆聽音樂時心中各自存在的主觀評判標準。
-
-每 0.2 秒便有 30 條色彩繽紛的二階貝茲曲線從畫面四面八方飛掠而出，有些精準穿過中央好球帶，有些則偏離框架化作漫天雜訊；所有軌跡都會永久堆疊於圖層之上，紀錄著大腦思緒與聽覺感受不斷交錯累積的過程。`
+          pdeFilename: '10_strike_zone_noise.pde',
+          tech: 'Offscreen PGraphics / Quadratic Bezier / HSB',
+          tags: ['貝茲球路', '離屏持久圖層', '電子好球帶', '主觀標準'],
+          interactHint: '互動提示：每 0.2 秒隨機射出 30 道彩色貝茲軌跡並永久疊加於畫布；點擊畫布可清除軌跡重新累積。',
+          fullStatement: '借用 MLB 棒球轉播中的電子九宮格好球帶作為視覺框架，每 0.2 秒從畫面四周射出 30 道色彩繽紛的二次貝茲曲線並永久層層疊加。\n\n穿越框內或擦邊飛過的軌跡，隱喻聽眾對音樂好壞的主觀評判標準，以及大腦中永不停歇、交錯奔流的思緒雜訊。'
         },
         {
           id: 'PF-11',
+          title: '公共共振 Public Resonance',
+          author: '林育均 ‧ 公領系大二',
           deptIds: ['civic'],
           deptLabel: '公領 ‧ 12.0 Hz',
-          freq: '12.0 Hz',
           accentColor: '#c084fc',
-          title: '公共共振 Public Resonance',
-          author: '林育均（公領系大二）',
           mediaType: 'video',
           mediaSrc: './assets/videos/11_public_resonance.mp4',
           codeSrc: './assets/code/11_public_resonance.pde',
-          pdeFilename: '11_public_resonance.pde (sketch_261205a.pde)',
-          tech: '1000×700 ‧ 160 Spring-Anchored Nodes ‧ Ripple Propagation',
-          tags: ['人際網絡拓樸', '公共發聲漣漪', '群體能量傳導'],
-          interactHint: '互動提示：點擊畫布任意位置或按下空白鍵（Space），即可發出一道公共發聲漣漪並激發周圍節點共振。',
-          fullStatement: `《公共共振 Public Resonance》以純黑背景上的 160 個光點與動態連線，隱喻現代社會中彼此連結的人際與公民網絡。
-
-當某個角落出現一個微小的發聲（漣漪），波動會迅速向四周擴散，牽動經過的節點產生彈性位移並點亮彼此之間的連線。原本看似孤立的個體，在波紋傳導之間形成強烈的集體共振，詮釋公共議題如何由點成面地引發社會迴響。`
+          pdeFilename: '11_public_resonance.pde',
+          tech: 'Spring Particle Network / Dual-Ring Ripples',
+          tags: ['人際網絡', '公共發聲', '彈簧動力學', '群體共振'],
+          interactHint: '互動提示：點擊畫布任意處可發起新的公共共振漣漪；按下空白鍵（Space）可在畫面中央觸發強共振波。',
+          fullStatement: '以 160 個彼此相連的微光粒子描繪社會中的人際網絡。平時每個節點僅在自身位置微幅晃動，然而一旦某個角落發出聲音，漣漪便迅速向外擴散。\n\n波紋經過的個體會被激發能量、彼此連線加粗增亮，呈現單一微小發聲如何逐步串聯、引發整個群體的公共共振。'
         },
         {
           id: 'PF-12',
+          title: '集體思潮',
+          author: '林育均 ‧ 公領系大二',
           deptIds: ['civic'],
           deptLabel: '公領 ‧ 12.0 Hz',
-          freq: '12.0 Hz',
           accentColor: '#c084fc',
-          title: '集體思潮',
-          author: '林育均（公領系大二）',
           mediaType: 'video',
           mediaSrc: './assets/videos/12_collective_tide.mp4',
           codeSrc: './assets/code/12_collective_tide.pde',
-          pdeFilename: '12_collective_tide.pde (sketch_261205b.pde)',
-          tech: '1000×700 ‧ 24-Layer Soft Wave Synthesis ‧ 900-Frame Cycle',
-          tags: ['多層柔邊浪潮', '多元觀點匯流', '集體共識演進'],
-          interactHint: '互動提示：900 幀平滑匯聚循環，呈現四股深淺藍色海浪由分散交錯至共流；按 R 鍵或點擊可重播循環。',
-          fullStatement: `《集體思潮》透過四道由 24 層柔邊光影堆疊而成的深淺藍色波浪，描繪社會思潮與公共共識逐漸成形的動態歷程。
-
-在 900 幀的完整週期中，原先各自起伏、相位分歧的數股浪潮，隨著時間推進逐步向中央靠攏、交疊並融合成更厚實且具推進力的前進浪峰，呈現多元觀點如何在碰撞與交流中匯聚為時代的集體力量。`
+          pdeFilename: '12_collective_tide.pde',
+          tech: 'Multi-Layer Soft Waves / SmoothStep Choreography',
+          tags: ['海浪疊層', '多元觀點', '共識匯流', '900 幀循環'],
+          interactHint: '互動提示：四道深淺不一的藍浪依 900 幀週期由分散逐步交疊匯流；按 R 鍵或點擊畫布可從頭重播。',
+          fullStatement: '透過四道由 24 層半透明柔邊疊加而成的深淺藍海浪，描繪社會思潮的演變歷程。\n\n作品開場時各股水流高低分散、相位各異，象徵多元而分歧的社會觀點；隨著時間推進，波峰逐漸靠攏並交疊共流，最終匯聚成一股強大且清澈的集體共識。'
         },
         {
           id: 'PF-13',
+          title: '勇氣星星',
+          author: '林育均 ‧ 公領系大二',
           deptIds: ['civic'],
           deptLabel: '公領 ‧ 12.0 Hz',
-          freq: '12.0 Hz',
           accentColor: '#c084fc',
-          title: '勇氣星星',
-          author: '林育均（公領系大二）',
           mediaType: 'video',
           mediaSrc: './assets/videos/13_courage_stars.mp4',
           codeSrc: './assets/code/13_courage_stars.pde',
-          pdeFilename: '13_courage_stars.pde (sketch_261201b.pde)',
-          tech: '1000×700 ‧ 54 Orbiting Stars ‧ 48-Layer Glow & Rounded Merge',
-          tags: ['群體響應聚集', '彎曲軌道匯流', '耀眼大星合體'],
-          interactHint: '互動提示：完整還原 9 秒循環（開場繞圈 → 沿曲線奔赴中央 → 第 5 秒震撼合體與火花四射）；點擊可重播。',
-          fullStatement: `《勇氣星星》象徵社會行動中，來自四面八方的微小勇氣如何跨越猶豫、彼此響應並凝聚成照亮夜空的光芒。
-
-開場時，54 顆各自閃爍的小黃星先在原地小幅繞圈徘徊，接著沿著搖曳的彎曲軌跡奔向畫面中央；在第 5 秒匯聚的瞬間伴隨震動衝擊與金色火花，合體為一顆擁有 48 層柔和光暈與 28 層溫潤漸層的發光大星。`
+          pdeFilename: '13_courage_stars.pde',
+          tech: 'Seeded Choreography / Curved Paths / Glow Layers',
+          tags: ['群體響應', '星光匯聚', '圓角五芒星', '火花綻放'],
+          interactHint: '互動提示：54 顆小黃星於 9 秒週期內繞圈、沿曲線奔向中央並在第 5 秒合體為發光大星；點擊畫布可重播。',
+          fullStatement: '以固定隨機種子（2026）於夜空中佈局 54 顆閃爍的小黃星，起初各自在原處微弱繞行，隨後陸續沿著蜿蜒軌跡向畫面中心匯聚。\n\n在第 5 秒合體瞬間激發出 28 顆火花與 48 層暖金光暈，象徵社會行動中眾人彼此響應、將零散微光凝聚為照亮黑夜的集體勇氣。'
         },
         {
           id: 'PF-14',
+          title: 'Pulse',
+          author: '賴奕晴 ‧ 衛教系大一',
           deptIds: ['health'],
           deptLabel: '衛教 ‧ 1.2 Hz',
-          freq: '1.2 Hz',
           accentColor: '#fb7185',
-          title: 'Pulse',
-          author: '賴奕晴（衛教系大一）',
           mediaType: 'video',
           mediaSrc: './assets/videos/14_pulse.mp4',
           codeSrc: './assets/code/14_pulse.pde',
-          pdeFilename: '14_pulse.pde (sketch_261128c.pde)',
-          tech: '600×600 ‧ Double-Peak Gaussian Heartbeat ‧ 24 Floral Curves',
-          tags: ['雙峰高斯心跳函數', '五層擴散波紋', '生命有機韻律'],
-          interactHint: '互動提示：100% 依原碼 1.2 秒雙峰心跳週期（收縮＋次波）驅動 24 層粉紫花瓣曲線與 5 圈擴散波紋。',
-          fullStatement: `《Pulse》以人體最核心的生命現象——「心跳」為創作起點，透過雙峰高斯函式精準模擬每 1.2 秒一次的心室收縮與次級搏動（lub-dub）。
-
-24 層由深紫過渡至粉紅的抽象花瓣曲線隨著搏動節律呼吸膨脹，搭配中心跳動光核與 5 道穩定向外擴散的粉紅圓形波紋，抽象而溫柔地呈現生命持續運作的韻律與能量。`
+          pdeFilename: '14_pulse.pde',
+          tech: 'Double-Peak Gaussian Beat / Polar Petal Curves',
+          tags: ['雙峰心跳', '生命韻律', '粉紫漸層', '擴散波紋'],
+          interactHint: '互動提示：以 1.2 秒為週期精準模擬心縮與心舒的雙峰高斯脈衝，牽動 24 層粉紫花瓣曲線與 5 道擴散波紋。',
+          fullStatement: '以衛生教育視角凝視人體最核心的生理節律——心跳。透過雙峰高斯函式精準重現每 1.2 秒一次的「撲通」搏動節奏，帶動中央跳動光點、五道向外傳遞的圓形波紋以及 24 層由深紫漸變至粉紅的花瓣曲線，抽象詮釋生命持續運作的溫柔能量。'
         },
         {
           id: 'PF-15',
+          title: '侵蝕',
+          author: '賴奕晴 ‧ 衛教系大一',
           deptIds: ['health'],
           deptLabel: '衛教 ‧ 1.2 Hz',
-          freq: '1.2 Hz',
           accentColor: '#fb7185',
-          title: '侵蝕',
-          author: '賴奕晴（衛教系大一）',
           mediaType: 'video',
           mediaSrc: './assets/videos/15_erosion.mp4',
           codeSrc: './assets/code/15_erosion.pde',
-          pdeFilename: '15_erosion.pde (sketch_261128e.pde)',
-          tech: '600×600 ‧ 2000 Seeded Particles ‧ 3-Stage Combustion & Smoke',
-          tags: ['菸害健康隱喻', '三階段粒子轉化', '燃燒界線侵蝕'],
-          interactHint: '互動提示：15 秒循環呈現青綠健康組織遭波浪燃燒線由上而下侵蝕、化為灰白煙霧飄散；點擊可重播。',
-          fullStatement: `《侵蝕》以衛生教育關注的「菸害」為題，將身體健康比擬為由 2000 顆青綠色粒子組成的有機橢圓結構，在平靜中維持微幅的生命律動。
-
-隨著 15 秒週期推進，一道不規則起伏的橘紅色燃燒界線由上而下緩緩掃過；被火線吞噬的粒子瞬間膨脹燃燒，隨即轉化為灰白灰燼向上飄散淡去，警示菸害對肺部與健康造成的緩慢卻不可逆的隱蔽流失。`
+          pdeFilename: '15_erosion.pde',
+          tech: '2000-Particle System / 3-Stage Burn Front',
+          tags: ['菸害防制', '三階段粒子', '燃燒界線', '煙霧消散'],
+          interactHint: '互動提示：15 秒週期呈現青綠健康粒子遭不規則橘紅火線由上往下侵蝕並化為灰白煙霧飄散；點擊可重播。',
+          fullStatement: '以「菸害對健康的隱蔽侵蝕」為創作命題，由 2000 顆微幅律動的青綠色粒子構成如肺部般的有機輪廓。\n\n隨著不規則的橘紅燃燒界線由上而下緩緩推進，原本充滿生機的健康粒子瞬間點燃、碎裂並化為向上飄散的灰白煙霧，警示不良習慣在無聲中對身體造成的不可逆耗損。'
         },
         {
           id: 'PF-16',
+          title: '裂痕 Fracture',
+          author: '賴奕晴 ‧ 衛教系大一',
           deptIds: ['health'],
           deptLabel: '衛教 ‧ 1.2 Hz',
-          freq: '1.2 Hz',
           accentColor: '#fb7185',
-          title: '裂痕 Fracture',
-          author: '賴奕晴（衛教系大一）',
           mediaType: 'video',
           mediaSrc: './assets/videos/16_fracture.mp4',
           codeSrc: './assets/code/16_fracture.pde',
-          pdeFilename: '16_fracture.pde (sketch_261128d.pde)',
-          tech: '600×600 ‧ Radial Fragment Grid ‧ Kintsugi Golden Repair',
-          tags: ['心理創傷與復原', '日本金繼工藝', '幾何破碎與縫合'],
-          interactHint: '互動提示：15 秒循環歷經完整秩序 → 暗紅破碎失序 → 金繼裂線與縫合線浮現修復；點擊可重播。',
-          fullStatement: `《裂痕 Fracture》以「心理創傷與自我修復」為核心，融合日本傳統「金繼（Kintsugi）」以金粉修補破损器皿的哲學美學。
-
-原本整齊排列成圓形的米灰幾何方塊，在第 2 至 8 秒間沿著斜向裂痕劇烈向外四散、翻轉並染上代表傷痛的暗紅色；隨後在第 8 至 13 秒間，碎片逐步歸位，傷口處浮現出溫潤的金色修復線條與 11 道細緻縫合線，傳達創傷並非缺陷，而是重塑生命韌性的印記。`
+          pdeFilename: '16_fracture.pde',
+          tech: 'Grid Fragmentation / Kintsugi Gold Repair',
+          tags: ['心理創傷', '日本金繼', '秩序破碎', '溫柔修復'],
+          interactHint: '互動提示：15 秒週期完整演繹幾何秩序破碎、暗紅傷痛擴散，最終浮現金色修復線與 11 條縫合線的療癒過程。',
+          fullStatement: '聚焦於「心理創傷與復原力」，並融合日本傳統「金繼（Kintsugi）」工藝精神。原本排列整齊的米灰色幾何方塊在衝擊下向外四散旋轉、於裂痕處染上暗紅傷色。\n\n隨著時間進入修復期，碎片重新靠攏，一道溫潤的金色裂線與縫合線緩緩浮現——傷痕不會完全消失，卻成為重塑自我力量的一部分。'
         }
       ];
 
-      const FILTERS = [
-        { id: 'all', label: '全部作品 (16)' },
-        { id: 'mechatronics', label: '機電 ‧ 張怡東' },
-        { id: 'geography', label: '地理 ‧ 高詩涵' },
-        { id: 'music', label: '音樂 ‧ 黃宥淳' },
-        { id: 'civic', label: '公領 ‧ 林育均' },
-        { id: 'health', label: '衛教 ‧ 賴奕晴' }
-      ];
-
       /* ---------------------------------------------------
-         3. FAITHFUL PROCESSING-TO-CANVAS ENGINE FACTORY
-         All 16 Works (Thumbnails + Full Interactive Modal)
+         3. FAITHFUL PROCESSING-TO-CANVAS ENGINES (16 WORKS)
          --------------------------------------------------- */
-      function createArtworkEngine(artworkId, isThumb) {
-        // PF-01: 無盡幾何 (Hilbert Curve 8-state machine)
-        if (artworkId === 'PF-01') {
-          const maxOrder = isThumb ? 5 : 7;
-          let order = 1, state = 0, stateTimer = 0, progress = 0;
-          let cache = new Map();
+      function createArtworkEngine(id, isThumb) {
+        let frame = 0;
+        let pointerX = 0.5, pointerY = 0.5, pointerDown = false;
 
+        // ---- PF-01: Hilbert Curve State Machine ----
+        if (id === 'PF-01') {
+          const maxOrder = isThumb ? 5 : 6;
+          let order = 1, state = 0, stateFrame = 0, pts = [];
           function hilbertPoint(idx, ord) {
-            const pts = [[0, 0], [0, 1], [1, 1], [1, 0]];
-            let p = pts[idx & 3].slice();
-            let cur = idx >>> 2;
+            const base = [[0, 0], [0, 1], [1, 1], [1, 0]];
+            let p = base[idx & 3].slice();
             for (let j = 1; j < ord; j++) {
+              idx >>>= 2;
               const len = 1 << j;
-              const q = cur & 3;
+              const q = idx & 3;
               if (q === 0) { const t = p[0]; p[0] = p[1]; p[1] = t; }
               else if (q === 1) { p[1] += len; }
               else if (q === 2) { p[0] += len; p[1] += len; }
               else { const t = len - 1 - p[0]; p[0] = len - 1 - p[1] + len; p[1] = t; }
-              cur >>>= 2;
             }
             return p;
           }
-
-          function getCurve(ord) {
-            if (cache.has(ord)) return cache.get(ord);
+          function buildOrder(ord) {
             const n = 1 << ord;
             const total = n * n;
             const cell = 800 / n;
-            const arr = new Float32Array(total * 2);
+            pts = new Array(total);
             for (let i = 0; i < total; i++) {
-              const pt = hilbertPoint(i, ord);
-              arr[i * 2] = pt[0] * cell + cell * 0.5;
-              arr[i * 2 + 1] = pt[1] * cell + cell * 0.5;
+              const p = hilbertPoint(i, ord);
+              pts[i] = [(p[0] + 0.5) * cell, (p[1] + 0.5) * cell];
             }
-            cache.set(ord, arr);
-            return arr;
           }
-
-          function reset() { order = 1; state = 0; stateTimer = 0; progress = 0; }
-          reset();
+          buildOrder(order);
 
           return {
-            reset,
-            onPointerDown() { reset(); },
+            reset() { order = 1; state = 0; stateFrame = 0; buildOrder(1); },
+            onPointerDown() { this.reset(); },
             update() {
-              stateTimer++;
-              if (state === 0) {
-                progress += isThumb ? 0.045 : 0.032;
-                if (progress >= 1) {
-                  progress = 1;
-                  state = order < maxOrder ? 1 : 2;
-                  stateTimer = 0;
-                }
-              } else if (state === 1) {
-                if (stateTimer > 18) { order++; progress = 0; state = 0; stateTimer = 0; }
-              } else if (state === 2) {
-                if (stateTimer > 35) { state = 3; stateTimer = 0; }
-              } else if (state === 3) {
-                if (stateTimer > 45) { state = 4; stateTimer = 0; }
-              } else if (state === 4) {
-                if (stateTimer > 40) { state = 5; stateTimer = 0; }
-              } else if (state === 5) {
-                if (stateTimer > 45) { state = 6; stateTimer = 0; }
-              } else if (state === 6) {
-                if (stateTimer > 45) { state = 7; stateTimer = 0; }
-              } else if (state === 7) {
-                if (stateTimer > 28) reset();
-              }
+              stateFrame++;
+              if (state === 0 && stateFrame > 36) {
+                if (order < maxOrder) { order++; buildOrder(order); stateFrame = 0; }
+                else { state = 1; stateFrame = 0; }
+              } else if (state === 1 && stateFrame > 70) { state = 2; stateFrame = 0; }
+              else if (state === 2 && stateFrame > 60) { state = 3; stateFrame = 0; }
+              else if (state === 3 && stateFrame > 75) { this.reset(); }
             },
             draw(ctx, w, h) {
-              const s = Math.min(w, h) / 800;
-              const ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
-              const bgLight = state === 4 ? (stateTimer / 40) * 255 : (state === 5 ? 255 : (state === 6 ? (1 - stateTimer / 45) * 255 : 0));
-              const bg = Math.round(constrain(bgLight, 0, 255));
-              ctx.fillStyle = `rgb(${bg},${bg},${bg})`;
+              ctx.fillStyle = '#070910';
               ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
 
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              const pts = getCurve(order);
-              const total = pts.length / 2;
               const cell = 800 / (1 << order);
-              const maxSeg = state === 0 ? Math.max(1, Math.floor((total - 1) * progress)) : total - 1;
-
-              let lw = Math.max(1.5, cell * 0.42);
-              if (state === 3) lw = lerp(cell * 0.42, cell * 1.02, stateTimer / 45);
-              else if (state === 4) lw = cell * 1.02;
-              else if (state === 5) lw = cell * 0.92;
-              else if (state === 6) lw = lerp(cell * 0.92, cell * 1.15, stateTimer / 45);
+              const prog = state === 0 ? constrain(stateFrame / 28, 0, 1) : 1;
+              const drawCount = Math.max(2, Math.floor(pts.length * prog));
+              const expandT = state === 1 ? smoothStep(0, 70, stateFrame) : (state > 1 ? 1 : 0);
+              const fadeWhiteT = state === 2 ? smoothStep(0, 60, stateFrame) : (state > 2 ? 1 : 0);
+              const blackT = state === 3 ? smoothStep(0, 75, stateFrame) : 0;
 
               ctx.lineCap = 'square';
               ctx.lineJoin = 'miter';
-              ctx.lineWidth = lw;
+              ctx.lineWidth = lerp(Math.max(2, cell * 0.24), cell * 0.94, expandT);
 
-              if (state <= 4) {
-                const chunks = isThumb ? 18 : 48;
-                const step = Math.max(1, Math.ceil(maxSeg / chunks));
-                const sat = state === 4 ? lerp(85, 0, stateTimer / 40) : 85;
-                const bri = state === 4 ? 100 : 95;
-                for (let i = 0; i < maxSeg; i += step) {
-                  const end = Math.min(maxSeg, i + step);
-                  ctx.strokeStyle = hsbToCss((i / total) * 360, sat, bri);
-                  ctx.beginPath();
-                  ctx.moveTo(pts[i * 2], pts[i * 2 + 1]);
-                  for (let k = i + 1; k <= end; k++) ctx.lineTo(pts[k * 2], pts[k * 2 + 1]);
-                  ctx.stroke();
-                }
-              } else if (state === 5 || state === 6) {
-                ctx.strokeStyle = '#050608';
+              const step = Math.max(1, Math.floor(drawCount / (isThumb ? 320 : 1200)));
+              for (let i = 0; i < drawCount - step; i += step) {
+                const ratio = i / pts.length;
                 ctx.beginPath();
-                ctx.moveTo(pts[0], pts[1]);
-                for (let k = 1; k <= maxSeg; k++) ctx.lineTo(pts[k * 2], pts[k * 2 + 1]);
+                ctx.moveTo(pts[i][0], pts[i][1]);
+                for (let k = 1; k <= step && i + k < drawCount; k++) {
+                  ctx.lineTo(pts[i + k][0], pts[i + k][1]);
+                }
+                const sat = lerp(85, 0, fadeWhiteT);
+                const bri = lerp(95, 100, fadeWhiteT);
+                ctx.strokeStyle = hsbToCss((ratio * 320 + frame * 0.6) % 360, sat, bri, 1);
+                ctx.stroke();
+              }
+
+              if (state === 3) {
+                const blackCount = Math.floor(pts.length * blackT);
+                ctx.strokeStyle = '#070910';
+                ctx.lineWidth = cell * 0.96;
+                ctx.beginPath();
+                for (let i = 0; i < blackCount; i++) {
+                  if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+                  else ctx.lineTo(pts[i][0], pts[i][1]);
+                }
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-02: Winter Rhythm ----
+        if (id === 'PF-02') {
+          const snowCount = isThumb ? 140 : 420;
+          const snow = Array.from({ length: snowCount }, () => ({
+            x: Math.random() * 800, y: Math.random() * 800,
+            vx: (Math.random() - 0.5) * 1.4, vy: 1.2 + Math.random() * 2.2,
+            r: 1.5 + Math.random() * 2.5
+          }));
+          let blocks = [], shocks = [], rings = [];
+          function initBlocks() {
+            blocks = [];
+            for (let i = 0; i < 16; i++) {
+              const left = i < 8;
+              blocks.push({
+                x: left ? 90 + i * 32 : 710 - (i - 8) * 32,
+                y: 400 + ((i % 4) - 1.5) * 65,
+                vx: left ? (i === 7 ? 5.2 : 0) : (i === 15 ? -5.2 : 0),
+                hue: left ? 195 + i * 8 : 310 + (i - 8) * 9,
+                size: 26
+              });
+            }
+            shocks = [];
+            rings = [];
+          }
+          initBlocks();
+
+          return {
+            reset() { initBlocks(); },
+            onPointerDown(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, 800, 800);
+              rings.push({ x: p.x, y: p.y, r: 10, maxR: 170, hue: (frame * 5) % 360 });
+            },
+            update() {
+              frame++;
+              for (const b of blocks) {
+                b.x += b.vx;
+                if (b.x < 40 || b.x > 760) {
+                  b.vx *= -1;
+                  b.x = constrain(b.x, 40, 760);
+                  shocks.push({ x: b.x, y: b.y, r: 8, alpha: 0.7, hue: b.hue });
+                }
+              }
+              for (let i = 0; i < blocks.length; i++) {
+                for (let j = i + 1; j < blocks.length; j++) {
+                  const a = blocks[i], b = blocks[j];
+                  if (Math.abs(a.y - b.y) < 30 && Math.abs(a.x - b.x) < a.size) {
+                    const tmp = a.vx; a.vx = b.vx; b.vx = tmp;
+                    if (a.x < b.x) { a.x -= 2; b.x += 2; } else { a.x += 2; b.x -= 2; }
+                    shocks.push({ x: (a.x + b.x) * 0.5, y: a.y, r: 10, alpha: 0.85, hue: (a.hue + b.hue) * 0.5 });
+                  }
+                }
+              }
+              for (let i = shocks.length - 1; i >= 0; i--) {
+                shocks[i].r += 7; shocks[i].alpha -= 0.025;
+                if (shocks[i].alpha <= 0) shocks.splice(i, 1);
+              }
+              for (let i = rings.length - 1; i >= 0; i--) {
+                rings[i].r += 6;
+                if (rings[i].r > rings[i].maxR) rings.splice(i, 1);
+              }
+              for (const s of snow) {
+                s.x += s.vx + Math.sin(frame * 0.02 + s.y * 0.01) * 0.4;
+                s.y += s.vy;
+                for (const rg of rings) {
+                  const dx = s.x - rg.x, dy = s.y - rg.y;
+                  const d = Math.hypot(dx, dy);
+                  if (Math.abs(d - rg.r) < 26 && d > 1) {
+                    s.x += (dx / d) * 6; s.y += (dy / d) * 6;
+                  }
+                }
+                if (s.y > 810) { s.y = -10; s.x = Math.random() * 800; }
+                if (s.x < 0) s.x = 800; if (s.x > 800) s.x = 0;
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#070b14';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              const grid = isThumb ? 12 : 20;
+              const cell = 800 / grid;
+              for (let r = 0; r < grid; r++) {
+                for (let c = 0; c < grid; c++) {
+                  const pulse = shocks.length > 0 ? 12 : 0;
+                  const hue = (205 + (r + c) * 4 + frame * 0.35 + pulse) % 360;
+                  ctx.fillStyle = hsbToCss(hue, 55, 16 + ((r + c) % 3) * 3, 1);
+                  ctx.fillRect(c * cell, r * cell, cell + 0.5, cell + 0.5);
+                }
+              }
+
+              for (const sh of shocks) {
+                ctx.beginPath();
+                ctx.arc(sh.x, sh.y, sh.r, 0, TWO_PI);
+                ctx.strokeStyle = hsbToCss(sh.hue, 75, 100, sh.alpha);
+                ctx.lineWidth = 3;
+                ctx.stroke();
+              }
+
+              for (const rg of rings) {
+                const a = 1 - rg.r / rg.maxR;
+                ctx.beginPath();
+                ctx.arc(rg.x, rg.y, rg.r, 0, TWO_PI);
+                ctx.strokeStyle = hsbToCss(rg.hue, 80, 100, a);
+                ctx.lineWidth = 4;
+                ctx.stroke();
+              }
+
+              for (const b of blocks) {
+                ctx.fillStyle = hsbToCss(b.hue, 75, 95, 0.95);
+                ctx.fillRect(b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
+              }
+
+              ctx.fillStyle = 'rgba(240,248,255,0.85)';
+              for (const s of snow) {
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, TWO_PI);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-03: Winter Order ----
+        if (id === 'PF-03') {
+          const count = isThumb ? 160 : 480;
+          const parts = Array.from({ length: count }, () => ({
+            x: Math.random() * 800, y: Math.random() * 800,
+            vx: 1.5 + Math.random() * 1.5, vy: 0.6 + Math.random() * 1.2,
+            r: 1.5 + Math.random() * 2.2
+          }));
+          let mx = 400, my = 400, hold = false;
+
+          return {
+            reset() {
+              parts.forEach(p => { p.x = Math.random() * 800; p.y = Math.random() * 800; });
+            },
+            onPointerDown(px, py, w, h) { hold = true; const p = toVirtualPoint(px, py, w, h, 800, 800); mx = p.x; my = p.y; },
+            onPointerMove(px, py, w, h) { const p = toVirtualPoint(px, py, w, h, 800, 800); mx = p.x; my = p.y; },
+            onPointerUp() { hold = false; },
+            update() {
+              frame++;
+              for (const p of parts) {
+                const ang = Math.sin(p.x * 0.008 + frame * 0.012) * Math.cos(p.y * 0.008) * 1.2;
+                p.vx = lerp(p.vx, Math.cos(ang) * 2.2 + 0.8, 0.05);
+                p.vy = lerp(p.vy, Math.sin(ang) * 2.2 + 0.6, 0.05);
+                if (hold) {
+                  const dx = p.x - mx, dy = p.y - my;
+                  const d = Math.hypot(dx, dy);
+                  if (d < 130 && d > 1) {
+                    p.vx += (dx / d) * 3.5;
+                    p.vy += (dy / d) * 3.5;
+                  }
+                }
+                p.x += p.vx; p.y += p.vy;
+                if (p.x > 805) p.x = -5; if (p.x < -5) p.x = 805;
+                if (p.y > 805) p.y = -5; if (p.y < -5) p.y = 805;
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#08101c';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              for (let k = 8; k >= 1; k--) {
+                const s = k * 84;
+                const hue = (195 + k * 9 + frame * 0.25) % 360;
+                ctx.strokeStyle = hsbToCss(hue, 55, 65, 0.45);
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(400 - s / 2, 400 - s / 2, s, s);
+              }
+
+              if (hold) {
+                const hue = (195 + frame * 0.8) % 360;
+                ctx.beginPath();
+                ctx.arc(mx, my, 95 + Math.sin(frame * 0.2) * 8, 0, TWO_PI);
+                ctx.strokeStyle = hsbToCss(hue, 75, 100, 0.85);
+                ctx.lineWidth = 3;
+                ctx.stroke();
+              }
+
+              ctx.fillStyle = 'rgba(235,248,255,0.85)';
+              for (const p of parts) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, TWO_PI);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-04: Star Blazing ----
+        if (id === 'PF-04') {
+          let charge = 0, meteors = [], bursts = [];
+          function drawStar5(ctx, x, y, r, rot) {
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+              const a = -HALF_PI + rot + (i * TWO_PI) / 10;
+              const rr = i % 2 === 0 ? r : r * 0.42;
+              if (i === 0) ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+              else ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+          function spawnMeteor(tx, ty) {
+            const hue = (frame * 7 + Math.random() * 120) % 360;
+            meteors.push({ x: tx - 260, y: ty - 260, tx, ty, hue, rot: 0, speed: 15 });
+          }
+          spawnMeteor(420, 420);
+
+          return {
+            reset() { charge = 0; meteors = []; bursts = []; spawnMeteor(420, 420); },
+            onPointerDown(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, 800, 800);
+              spawnMeteor(p.x, p.y);
+            },
+            update() {
+              frame++;
+              if (frame % 75 === 0) spawnMeteor(220 + Math.random() * 360, 220 + Math.random() * 360);
+              for (let i = meteors.length - 1; i >= 0; i--) {
+                const m = meteors[i];
+                m.x += m.speed; m.y += m.speed; m.rot += 0.14;
+                if (m.x >= m.tx) {
+                  charge++;
+                  const mega = charge >= 5;
+                  if (mega) charge = 0;
+                  bursts.push({ x: m.tx, y: m.ty, r: 10, maxR: mega ? 340 : 185, hue: m.hue, rot: 0, mega });
+                  meteors.splice(i, 1);
+                }
+              }
+              for (let i = bursts.length - 1; i >= 0; i--) {
+                const b = bursts[i];
+                b.r += b.mega ? 6.5 : 5;
+                b.rot += 0.06;
+                if (b.r > b.maxR) bursts.splice(i, 1);
+              }
+            },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#070512';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              // Psychedelic radial streaks
+              for (let i = 0; i < (isThumb ? 18 : 36); i++) {
+                const ang = (i / (isThumb ? 18 : 36)) * TWO_PI + frame * 0.012;
+                const dist = ((frame * 5 + i * 37) % 440);
+                ctx.strokeStyle = hsbToCss((i * 15 + frame * 3) % 360, 80, 90, 0.32);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(400 + Math.cos(ang) * dist, 400 + Math.sin(ang) * dist);
+                ctx.lineTo(400 + Math.cos(ang) * (dist + 28), 400 + Math.sin(ang) * (dist + 28));
+                ctx.stroke();
+              }
+
+              for (const b of bursts) {
+                const alpha = 1 - b.r / b.maxR;
+                const layers = b.mega ? 3 : 1;
+                for (let l = 0; l < layers; l++) {
+                  const rr = b.r * (1 - l * 0.25);
+                  const n = b.mega ? 12 : 8;
+                  for (let k = 0; k < n; k++) {
+                    const a = b.rot * (l % 2 === 0 ? 1 : -1) + (k * TWO_PI) / n;
+                    ctx.fillStyle = hsbToCss((b.hue + k * 24 + l * 45) % 360, 85, 100, alpha);
+                    drawStar5(ctx, b.x + Math.cos(a) * rr, b.y + Math.sin(a) * rr, b.mega ? 18 : 13, a * 2);
+                  }
+                }
+              }
+
+              for (const m of meteors) {
+                ctx.fillStyle = hsbToCss(m.hue, 80, 100, 0.95);
+                drawStar5(ctx, m.x, m.y, 44, m.rot);
+              }
+
+              if (!isThumb) {
+                ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                ctx.font = '600 18px "JetBrains Mono", monospace';
+                ctx.fillText(`CHARGE ${charge}/5`, 28, 42);
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-05: City Gaps (Bauhaus Manhattanhenge) ----
+        if (id === 'PF-05') {
+          let seedVal = 2026;
+          let sunYRatio = 0.42;
+          let bars = [];
+          function buildCity() {
+            const rng = makeRng(seedVal);
+            const palette = ['#0f172a', '#1e293b', '#1e3a5f', '#334155', '#e2e8f0', '#f59e0b', '#dc2626', '#2563eb'];
+            bars = [];
+            let x = 0;
+            while (x < 800) {
+              const bw = 22 + Math.floor(rng() * 68);
+              const bh = 220 + rng() * 480;
+              const isGap = x > 320 && x < 460 && rng() < 0.65;
+              bars.push({
+                x, w: bw, h: isGap ? 140 + rng() * 140 : bh,
+                color: palette[Math.floor(rng() * palette.length)],
+                accent: rng() < 0.35
+              });
+              x += bw + 4;
+            }
+          }
+          buildCity();
+
+          return {
+            reset() { seedVal = 2026; sunYRatio = 0.42; buildCity(); },
+            onPointerDown() { seedVal += 37; buildCity(); },
+            onPointerMove(px, py, w, h) { sunYRatio = constrain(py / Math.max(1, h), 0.18, 0.72); },
+            update() { frame++; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#0b101b';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              const grad = ctx.createLinearGradient(0, 0, 0, 800);
+              grad.addColorStop(0, '#10203a');
+              grad.addColorStop(0.55, '#c2593f');
+              grad.addColorStop(1, '#f4b860');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, 800, 800);
+
+              const sunY = sunYRatio * 800 + Math.sin(frame * 0.015) * 8;
+              const sunGlow = ctx.createRadialGradient(400, sunY, 15, 400, sunY, 175);
+              sunGlow.addColorStop(0, 'rgba(255,244,200,0.98)');
+              sunGlow.addColorStop(0.35, 'rgba(255,140,66,0.75)');
+              sunGlow.addColorStop(1, 'rgba(255,140,66,0)');
+              ctx.fillStyle = sunGlow;
+              ctx.beginPath();
+              ctx.arc(400, sunY, 175, 0, TWO_PI);
+              ctx.fill();
+
+              ctx.fillStyle = '#fff3c4';
+              ctx.beginPath();
+              ctx.arc(400, sunY, 64, 0, TWO_PI);
+              ctx.fill();
+
+              for (const b of bars) {
+                ctx.fillStyle = b.color;
+                ctx.fillRect(b.x, 800 - b.h, b.w, b.h);
+                if (b.accent) {
+                  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+                  ctx.fillRect(b.x + 5, 800 - b.h + 18, b.w - 10, 6);
+                  ctx.fillRect(b.x + 5, 800 - b.h + 34, b.w - 10, 6);
+                }
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-06: Vortex (Op-Art Interactive Swirl) ----
+        if (id === 'PF-06') {
+          let mode = 0, mx = 0, my = 0, hold = false, t = 0;
+          return {
+            reset() { mode = 0; t = 0; mx = 0; my = 0; },
+            onPointerDown() { hold = true; mode = (mode + 1) % 3; },
+            onPointerMove(px, py, w, h) {
+              mx = (px / Math.max(1, w) - 0.5) * 2;
+              my = (py / Math.max(1, h) - 0.5) * 2;
+            },
+            onPointerUp() { hold = false; },
+            update() { t += hold ? 0.065 : 0.024; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#06080f';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox + 400 * tf.scale, tf.oy + 400 * tf.scale);
+              ctx.scale(tf.scale, tf.scale);
+
+              const rings = isThumb ? 18 : 34;
+              const segs = isThumb ? 64 : 110;
+              for (let i = 1; i <= rings; i++) {
+                const baseR = i * (370 / rings);
+                ctx.beginPath();
+                for (let j = 0; j <= segs; j++) {
+                  const a = (j / segs) * TWO_PI;
+                  const twist = mode === 0 ? 5 : (mode === 1 ? 8 : 3);
+                  const wave = Math.sin(a * twist + t * 2.2 - i * 0.28) * (14 + Math.hypot(mx, my) * 18);
+                  const r = baseR + wave;
+                  const x = Math.cos(a + i * 0.06 + mx * 0.4) * r;
+                  const y = Math.sin(a + i * 0.06 + my * 0.4) * r;
+                  if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = hsbToCss((155 + i * 5 + mode * 55) % 360, 65, 95, 0.28 + (i / rings) * 0.58);
+                ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.1;
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          };
+        }
+
+        // ---- PF-07: Mental Image (3 Consciousness States) ----
+        if (id === 'PF-07') {
+          const labels = ['OVERTHINKING', 'DISTORTION', 'MENTAL CHAOS'];
+          let state = 0, mx = 0, my = 0, t = 0;
+          return {
+            reset() { state = 0; t = 0; },
+            onPointerDown() { state = (state + 1) % 3; },
+            onPointerMove(px, py, w, h) {
+              mx = (px / Math.max(1, w) - 0.5) * 140;
+              my = (py / Math.max(1, h) - 0.5) * 140;
+            },
+            update() { t += state === 2 ? 0.055 : 0.025; },
+            draw(ctx, w, h) {
+              ctx.fillStyle = '#090910';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox + (400 + mx * 0.45) * tf.scale, tf.oy + (400 + my * 0.45) * tf.scale);
+              ctx.scale(tf.scale, tf.scale);
+
+              const lines = isThumb ? 16 : 30;
+              for (let i = 0; i < lines; i++) {
+                ctx.beginPath();
+                const baseR = 55 + i * 8.5;
+                for (let j = 0; j <= 96; j++) {
+                  const a = (j / 96) * TWO_PI;
+                  let offset = 0;
+                  if (state === 0) offset = Math.sin(a * 6 + t + i * 0.25) * 18;
+                  else if (state === 1) offset = Math.sin(a * 11 - t * 1.8) * Math.cos(i * 0.4 + t) * 32;
+                  else offset = Math.sin(a * 19 + t * 3.5 + i) * 26 + Math.cos(a * 7 - t * 4) * 22;
+                  const r = baseR + offset;
+                  const x = Math.cos(a) * r;
+                  const y = Math.sin(a) * r;
+                  if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                const hue = state === 0 ? 175 + i * 2 : (state === 1 ? 280 + i * 2.5 : (345 + i * 3) % 360);
+                ctx.strokeStyle = hsbToCss(hue, 75, 95, 0.45);
+                ctx.lineWidth = 1.6;
                 ctx.stroke();
               }
               ctx.restore();
 
               if (!isThumb) {
-                const names = ['逐階生長', '階數停頓', '滿階停頓', '彩色擴充', '淡化歸白', '0.92 黑線留白', '吞噬歸零', '純黑停頓'];
-                ctx.fillStyle = (state === 4 || state === 5) ? 'rgba(15,23,42,0.85)' : 'rgba(226,232,240,0.8)';
-                ctx.font = '11px "JetBrains Mono", monospace';
-                ctx.fillText(`ORDER ${order}/${maxOrder} ‧ STATE ${state}/7: ${names[state]}`, 14, h - 16);
+                ctx.fillStyle = 'rgba(255,255,255,0.72)';
+                ctx.font = '600 13px "JetBrains Mono", monospace';
+                ctx.fillText(`STATE // ${labels[state]}`, 20, 30);
               }
             }
           };
         }
 
-        // PF-02: 冬季的節奏
-        if (artworkId === 'PF-02') {
-          const N = 800, gridSize = isThumb ? 80 : 40, pCount = isThumb ? 150 : 600;
-          let frame = 0, startingHue = Math.random() * 360;
-          let obstacles = [], particles = [], rings = [], shockwaves = [];
-          let pointerDown = false, mx = 400, my = 400;
-
-          function reset() {
-            frame = 0; startingHue = Math.random() * 360;
-            obstacles = []; particles = []; rings = []; shockwaves = [];
-            for (let j = 0; j < 4; j++) {
-              const rowHue = (startingHue + j * 90) % 360;
-              for (let i = 0; i < 4; i++) {
-                obstacles.push({
-                  x: i * 200 + 100, y: j * 200 + 100, size: 60,
-                  vx: (i === 0 && j % 2 === 0) ? 4 : 0,
-                  baseHue: rowHue, hueVal: (rowHue + (Math.random() * 30 - 15) + 360) % 360
-                });
-              }
-            }
-            for (let i = 0; i < pCount; i++) {
-              particles.push({ x: Math.random() * N, y: Math.random() * N, vx: 0, vy: 0.5 + Math.random() });
-            }
-          }
-          reset();
-
-          function toLocal(x, y, w, h) {
-            const s = Math.min(w, h) / N;
-            return { lx: (x - (w - N * s) * 0.5) / s, ly: (y - (h - N * s) * 0.5) / s };
-          }
-
-          return {
-            reset,
-            onPointerDown(x, y, w, h) {
-              pointerDown = true;
-              const { lx, ly } = toLocal(x, y, w, h); mx = lx; my = ly;
-              for (const ob of obstacles) {
-                if (Math.abs(lx - ob.x) <= ob.size * 0.5 && Math.abs(ly - ob.y) <= ob.size * 0.5) {
-                  ob.vx = ob.vx === 0 ? (Math.random() < 0.5 ? 4 : -4) : 0;
-                  break;
-                }
-              }
-              rings.push({ x: lx, y: ly, radius: 0, alpha: 100, hue: (((lx * 0.2 + ly * 0.2 - frame * 0.5) % 360) + 360) % 360 });
-            },
-            onPointerMove(x, y, w, h) { const p = toLocal(x, y, w, h); mx = p.lx; my = p.ly; },
-            onPointerUp() { pointerDown = false; },
-            update() {
-              frame++;
-              for (let i = shockwaves.length - 1; i >= 0; i--) {
-                shockwaves[i].radius += 15; shockwaves[i].alpha -= 4;
-                if (shockwaves[i].alpha <= 0) shockwaves.splice(i, 1);
-              }
-              for (let i = 0; i < obstacles.length; i++) {
-                const a = obstacles[i]; a.x += a.vx;
-                if (a.x - a.size * 0.5 < 0) {
-                  a.x = a.size * 0.5; a.vx = Math.abs(a.vx);
-                  a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360;
-                  shockwaves.push({ x: 0, y: a.y, radius: 0, alpha: 100, thickness: 60 });
-                } else if (a.x + a.size * 0.5 > N) {
-                  a.x = N - a.size * 0.5; a.vx = -Math.abs(a.vx);
-                  a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360;
-                  shockwaves.push({ x: N, y: a.y, radius: 0, alpha: 100, thickness: 60 });
-                }
-                for (let j = i + 1; j < obstacles.length; j++) {
-                  const b = obstacles[j];
-                  if (Math.abs(a.y - b.y) < 1 && Math.abs(a.x - b.x) < a.size) {
-                    const tmp = a.vx; a.vx = b.vx; b.vx = tmp;
-                    const overlap = (a.size - Math.abs(a.x - b.x)) * 0.5;
-                    if (a.x < b.x) { a.x -= overlap; b.x += overlap; } else { a.x += overlap; b.x -= overlap; }
-                    a.hueVal = (a.baseHue + (Math.random() * 100 - 50) + 360) % 360;
-                    b.hueVal = (b.baseHue + (Math.random() * 100 - 50) + 360) % 360;
-                    shockwaves.push({ x: (a.x + b.x) * 0.5, y: a.y, radius: 0, alpha: 100, thickness: 60 });
-                  }
-                }
-              }
-              for (const p of particles) {
-                p.vy += 0.05; p.vx += (Math.random() - 0.5) * 0.2;
-                if (pointerDown) {
-                  const d = Math.hypot(p.x - mx, p.y - my);
-                  if (d < 200 && d > 1) { p.vx += ((p.x - mx) / d) * 2.5; p.vy += ((p.y - my) / d) * 2.5; }
-                }
-                p.vx *= 0.95; p.vy *= 0.95; p.x += p.vx; p.y += p.vy;
-                for (const ob of obstacles) {
-                  const half = ob.size * 0.5;
-                  if (Math.abs(p.x - ob.x) < half && Math.abs(p.y - ob.y) < half) {
-                    p.vy = -Math.abs(p.vy) - 0.8; p.vx += (p.x < ob.x ? -1.2 : 1.2);
-                  }
-                }
-                if (p.y > N) { p.y = 0; p.x = Math.random() * N; }
-                if (p.x < 0) p.x = N; if (p.x > N) p.x = 0;
-              }
-              for (let i = rings.length - 1; i >= 0; i--) {
-                rings[i].radius += 13; rings[i].alpha -= 1.5;
-                if (rings[i].alpha <= 0) rings.splice(i, 1);
-              }
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#05060b'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / N, ox = (w - N * s) * 0.5, oy = (h - N * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              for (let x = 0; x < N; x += gridSize) {
-                for (let y = 0; y < N; y += gridSize) {
-                  const hue = (((x * 0.2 + y * 0.2 - frame * 0.5) % 360) + 360) % 360;
-                  let sat = 60, bri = 20;
-                  for (const sw of shockwaves) {
-                    const d = Math.hypot(x + gridSize * 0.5 - sw.x, y + gridSize * 0.5 - sw.y);
-                    if (Math.abs(d - sw.radius) < sw.thickness) {
-                      const f = (1 - Math.abs(d - sw.radius) / sw.thickness) * (sw.alpha / 100);
-                      bri = Math.min(100, bri + 80 * f); sat = Math.max(0, sat - 5 * f);
-                    }
-                  }
-                  ctx.fillStyle = hsbToCss(hue, sat, bri);
-                  ctx.fillRect(x, y, gridSize + 0.5, gridSize + 0.5);
-                }
-              }
-              for (const ob of obstacles) {
-                ctx.fillStyle = hsbToCss(ob.hueVal, 80, 100);
-                ctx.fillRect(ob.x - ob.size * 0.5, ob.y - ob.size * 0.5, ob.size, ob.size);
-              }
-              ctx.fillStyle = 'rgba(255,255,255,0.85)';
-              for (const p of particles) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, TWO_PI); ctx.fill(); }
-              ctx.lineWidth = 4;
-              for (const r of rings) {
-                ctx.strokeStyle = hsbToCss(r.hue, 80, 100, r.alpha / 100);
-                ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, TWO_PI); ctx.stroke();
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // PF-03: 冬季的秩序
-        if (artworkId === 'PF-03') {
-          const N = 800, gridSize = isThumb ? 80 : 40, pCount = isThumb ? 150 : 600;
-          let frame = 0, obstacles = [], particles = [], rings = [];
-          let pointerDown = false, mx = 400, my = 400;
-
-          function reset() {
-            frame = 0; obstacles = []; particles = []; rings = [];
-            for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) obstacles.push({ x: i * 200 + 100, y: j * 200 + 100, size: 60 });
-            for (let i = 0; i < pCount; i++) particles.push({ x: Math.random() * N, y: Math.random() * N, vx: 0, vy: 0 });
-          }
-          reset();
-
-          function toLocal(x, y, w, h) {
-            const s = Math.min(w, h) / N;
-            return { lx: (x - (w - N * s) * 0.5) / s, ly: (y - (h - N * s) * 0.5) / s };
-          }
-
-          return {
-            reset,
-            onPointerDown(x, y, w, h) {
-              pointerDown = true;
-              const { lx, ly } = toLocal(x, y, w, h); mx = lx; my = ly;
-              rings.push({ x: lx, y: ly, radius: 0, alpha: 100, hue: (((lx * 0.2 + ly * 0.2 - frame * 0.5) % 360) + 360) % 360 });
-            },
-            onPointerMove(x, y, w, h) { const p = toLocal(x, y, w, h); mx = p.lx; my = p.ly; },
-            onPointerUp() { pointerDown = false; },
-            update() {
-              frame++;
-              const t = frame * 0.01;
-              for (const p of particles) {
-                p.vx += Math.sin(p.x * 0.012 + t) * Math.cos(p.y * 0.012 - t * 0.7) * 0.16;
-                p.vy += Math.cos(p.x * 0.012 - t * 0.8) * Math.sin(p.y * 0.012 + t) * 0.16;
-                if (pointerDown) {
-                  const d = Math.hypot(p.x - mx, p.y - my);
-                  if (d < 200 && d > 1) { p.vx += ((p.x - mx) / d) * 2.0; p.vy += ((p.y - my) / d) * 2.0; }
-                }
-                p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy;
-                for (const ob of obstacles) {
-                  const half = ob.size * 0.52, dx = p.x - ob.x, dy = p.y - ob.y;
-                  if (Math.abs(dx) < half && Math.abs(dy) < half) {
-                    if (Math.abs(dx) > Math.abs(dy)) { p.vx = -p.vx; p.x = ob.x + Math.sign(dx || 1) * half; }
-                    else { p.vy = -p.vy; p.y = ob.y + Math.sign(dy || 1) * half; }
-                  }
-                }
-                if (p.x < 0) p.x = N; if (p.x > N) p.x = 0;
-                if (p.y < 0) p.y = N; if (p.y > N) p.y = 0;
-              }
-              for (let i = rings.length - 1; i >= 0; i--) {
-                rings[i].radius += 13; rings[i].alpha -= 1.5;
-                if (rings[i].alpha <= 0) rings.splice(i, 1);
-              }
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#05060b'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / N, ox = (w - N * s) * 0.5, oy = (h - N * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              for (let x = 0; x < N; x += gridSize) {
-                for (let y = 0; y < N; y += gridSize) {
-                  ctx.fillStyle = hsbToCss((((x * 0.2 + y * 0.2 - frame * 0.5) % 360) + 360) % 360, 60, 20);
-                  ctx.fillRect(x, y, gridSize + 0.5, gridSize + 0.5);
-                }
-              }
-              const steps = isThumb ? 6 : 15;
-              for (const ob of obstacles) {
-                const lh = (((ob.x * 0.2 + ob.y * 0.2 - frame * 0.5) % 360) + 360) % 360;
-                for (let i = 0; i < steps; i++) {
-                  const k = i / (steps - 1), sz = lerp(ob.size, ob.size * 0.15, k);
-                  ctx.fillStyle = hsbToCss(lh, lerp(0, 60, k), lerp(100, 80, k));
-                  ctx.fillRect(ob.x - sz * 0.5, ob.y - sz * 0.5, sz, sz);
-                }
-              }
-              ctx.fillStyle = 'rgba(255,255,255,0.85)';
-              for (const p of particles) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, TWO_PI); ctx.fill(); }
-              ctx.lineWidth = 4;
-              for (const r of rings) {
-                ctx.strokeStyle = hsbToCss(r.hue, 80, 100, r.alpha / 100);
-                ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, TWO_PI); ctx.stroke();
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // PF-04: Star Blazing
-        if (artworkId === 'PF-04') {
-          const N = 1000;
-          let frame = 0, globalHue = 0, clickCount = 0;
-          let bgRects = [], giantStars = [], starParticles = [];
-
-          function spawnGiant(tx, ty, isSuper) {
-            giantStars.push({
-              x: tx + Math.cos(-Math.PI / 4) * 1200, y: ty + Math.sin(-Math.PI / 4) * 1200,
-              tx, ty, isSuper, rot: 0, speed: isSuper ? 10 : 16, innerR: isSuper ? 80 : 40, outerR: isSuper ? 200 : 100
-            });
-          }
-          function explodeStars(x, y, isSuper) {
-            (isSuper ? [6, 12, 18] : [6]).forEach((n, layer) => {
-              const orbitSpd = (layer % 2 === 0 ? 1 : -1) * (0.04 - layer * 0.006);
-              const expSpd = 3.0 + layer * 1.8;
-              for (let i = 0; i < n; i++) {
-                starParticles.push({
-                  cx: x, cy: y, angle: (TWO_PI * i) / n, radius: 0, expSpd, orbitSpd, selfRot: 0,
-                  hue: (globalHue + layer * 40 + i * 20) % 360, alpha: 100
-                });
-              }
-            });
-          }
-          function reset() {
-            frame = 0; globalHue = 0; clickCount = 0; bgRects = []; giantStars = []; starParticles = [];
-            spawnGiant(500, 500, false);
-          }
-          reset();
-
-          return {
-            reset,
-            onPointerDown(x, y, w, h) {
-              const s = Math.min(w, h) / N;
-              const tx = (x - (w - N * s) * 0.5) / s, ty = (y - (h - N * s) * 0.5) / s;
-              clickCount++;
-              const isSuper = clickCount >= 5;
-              if (isSuper) clickCount = 0;
-              spawnGiant(constrain(tx, 60, 940), constrain(ty, 60, 940), isSuper);
-            },
-            update() {
-              frame++; globalHue = (globalHue + 1) % 360;
-              if (frame % 3 === 0) {
-                bgRects.push({
-                  x: 500, y: Math.random() * N, w: 20 + Math.random() * 60, h: 100 + Math.random() * 400,
-                  vx: (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 5), hue: globalHue
-                });
-              }
-              if (isThumb && frame % 110 === 0) {
-                spawnGiant(260 + Math.random() * 480, 260 + Math.random() * 480, frame % 330 === 0);
-              }
-              for (let i = bgRects.length - 1; i >= 0; i--) {
-                bgRects[i].x += bgRects[i].vx;
-                if (bgRects[i].x < -100 || bgRects[i].x > 1100) bgRects.splice(i, 1);
-              }
-              for (let i = giantStars.length - 1; i >= 0; i--) {
-                const gs = giantStars[i]; gs.rot -= 0.05;
-                const d = Math.hypot(gs.tx - gs.x, gs.ty - gs.y);
-                if (d <= gs.speed) { explodeStars(gs.tx, gs.ty, gs.isSuper); giantStars.splice(i, 1); }
-                else { gs.x += ((gs.tx - gs.x) / d) * gs.speed; gs.y += ((gs.ty - gs.y) / d) * gs.speed; }
-              }
-              for (let i = starParticles.length - 1; i >= 0; i--) {
-                const sp = starParticles[i];
-                sp.radius += sp.expSpd; sp.angle += sp.orbitSpd; sp.selfRot += 0.12; sp.alpha -= 1.2;
-                if (sp.alpha <= 0) starParticles.splice(i, 1);
-              }
-            },
-            draw(ctx, w, h) {
-              ctx.fillStyle = hsbToCss(globalHue, 60, 20); ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / N, ox = (w - N * s) * 0.5, oy = (h - N * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              for (const r of bgRects) {
-                ctx.fillStyle = hsbToCss(r.hue, 80, 90, 0.4);
-                ctx.fillRect(r.x - r.w * 0.5, r.y - r.h * 0.5, r.w, r.h);
-              }
-              for (const sp of starParticles) {
-                drawFivePointStar(ctx, sp.cx + Math.cos(sp.angle) * sp.radius, sp.cy + Math.sin(sp.angle) * sp.radius, 25, 10, sp.selfRot, hsbToCss(sp.hue, 85, 100, sp.alpha / 100), `rgba(0,0,0,${sp.alpha / 100})`, 2);
-              }
-              for (const gs of giantStars) drawFivePointStar(ctx, gs.x, gs.y, gs.outerR, gs.innerR, gs.rot, '#ffffff', '#000000', 3);
-              ctx.restore();
-              if (!isThumb) {
-                ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '12px "JetBrains Mono", monospace';
-                ctx.fillText(`SUPER CHARGE: ${clickCount} / 5`, 14, h - 16);
-              }
-            }
-          };
-        }
-
-        // PF-05: 城市縫隙 (Exact 600x600 Bauhaus)
-        if (artworkId === 'PF-05') {
-          return {
-            reset() {}, update() {},
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#0a0c12'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              ctx.fillStyle = 'rgb(240,235,220)'; ctx.fillRect(0, 0, 600, 600);
-              [
-                ['rgb(190,55,45)', 40, 150, 35, 300], ['rgb(40,85,145)', 100, 70, 55, 420],
-                ['rgb(225,175,55)', 190, 190, 30, 270], ['rgb(35,35,35)', 260, 40, 45, 400],
-                ['rgb(190,55,45)', 350, 120, 60, 350], ['rgb(40,85,145)', 460, 180, 35, 280],
-                ['rgb(225,175,55)', 530, 80, 30, 390]
-              ].forEach(([c, x, y, rw, rh]) => { ctx.fillStyle = c; ctx.fillRect(x, y, rw, rh); });
-              [
-                ['rgba(225,175,55,0.824)', 170, 250, 85],
-                ['rgba(190,55,45,0.745)', 260, 300, 75],
-                ['rgba(40,85,145,0.706)', 340, 260, 65]
-              ].forEach(([c, cx, cy, r]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TWO_PI); ctx.fill(); });
-              ctx.fillStyle = 'rgb(35,35,35)'; ctx.fillRect(80, 450, 180, 45);
-              ctx.fillStyle = 'rgb(190,55,45)'; ctx.fillRect(300, 500, 200, 35);
-              ctx.lineWidth = 4;
-              ctx.strokeStyle = 'rgb(35,35,35)'; ctx.beginPath(); ctx.arc(450, 120, 50, 0, TWO_PI); ctx.stroke();
-              ctx.strokeStyle = 'rgb(190,55,45)'; ctx.beginPath(); ctx.arc(450, 120, 32.5, 0, TWO_PI); ctx.stroke();
-              ctx.strokeStyle = 'rgb(225,175,55)'; ctx.beginPath(); ctx.arc(130, 520, 45, 0, TWO_PI); ctx.stroke();
-              ctx.fillStyle = 'rgb(40,85,145)'; ctx.beginPath(); ctx.arc(520, 350, 17.5, 0, TWO_PI); ctx.fill();
-              ctx.strokeStyle = 'rgba(35,35,35,0.843)'; ctx.lineWidth = 2.2;
-              [[0, 100, 600, 500], [0, 400, 600, 150], [50, 550, 500, 50], [250, 0, 550, 600]].forEach(([x1, y1, x2, y2]) => {
-                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-              });
-              ctx.restore();
-            }
-          };
-        }
-
-        // PF-06: 渦動 (Exact 600x600 Op-Art Vortex)
-        if (artworkId === 'PF-06') {
-          let angle = 0, pulse = 0, mode = 0, pointerDown = false, mx = -999, my = -999;
-          function toLocal(x, y, w, h) {
-            const s = Math.min(w, h) / 600;
-            return { lx: (x - (w - 600 * s) * 0.5) / s, ly: (y - (h - 600 * s) * 0.5) / s };
-          }
-          return {
-            reset() { angle = 0; pulse = 0; mode = 0; },
-            onPointerDown(x, y, w, h) { pointerDown = true; mode = 1 - mode; const p = toLocal(x, y, w, h); mx = p.lx; my = p.ly; },
-            onPointerMove(x, y, w, h) { const p = toLocal(x, y, w, h); mx = p.lx; my = p.ly; },
-            onPointerUp() { pointerDown = false; },
-            update() { angle += pointerDown ? 0.04 : 0.008; pulse += 0.04; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              ctx.save(); ctx.translate(300, 300); ctx.rotate(angle);
-              const rings = isThumb ? 12 : 18, count = isThumb ? 30 : 48;
-              const cosA = Math.cos(angle), sinA = Math.sin(angle);
-              for (let r = 0; r < rings; r++) {
-                const radius = 20 + r * 21;
-                const dotR = (14 + Math.sin(pulse + r * 0.4) * 5) * 0.5;
-                for (let i = 0; i < count; i++) {
-                  const a = (TWO_PI * i) / count;
-                  const rad = radius + Math.sin(a * 6 + pulse + r * 0.3) * 12;
-                  let x = Math.cos(a) * rad, y = Math.sin(a) * rad;
-                  if (mode === 1) { x += Math.sin(a * 8 + pulse) * 20; y += Math.cos(a * 8 + pulse) * 20; }
-                  const wx = 300 + x * cosA - y * sinA, wy = 300 + x * sinA + y * cosA;
-                  const d = Math.hypot(wx - mx, wy - my);
-                  if (d < 180) { const f = ((180 - d) / 180) * 35; x += Math.cos(a) * f; y += Math.sin(a) * f; }
-                  ctx.fillStyle = (r + i) % 2 === 0 ? '#fff' : '#000';
-                  ctx.beginPath(); ctx.arc(x, y, dotR, 0, TWO_PI); ctx.fill();
-                }
-              }
-              ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 15, 0, TWO_PI); ctx.fill();
-              ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, TWO_PI); ctx.fill();
-              ctx.restore();
-              if (!isThumb) {
-                ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '12px "JetBrains Mono", monospace';
-                ctx.fillText(`MOVE: DISTORT ‧ HOLD: SPEED UP ‧ MODE ${mode}`, 16, 26);
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // PF-07: 心象 (600x600 3-state inner consciousness)
-        if (artworkId === 'PF-07') {
-          let state = 0, t = 0, mx = 300, my = 300;
-          function toLocal(x, y, w, h) {
-            const s = Math.min(w, h) / 600;
-            return { lx: (x - (w - 600 * s) * 0.5) / s, ly: (y - (h - 600 * s) * 0.5) / s };
-          }
-          return {
-            reset() { state = 0; t = 0; mx = 300; my = 300; },
-            onPointerDown(x, y, w, h) { state = (state + 1) % 3; const p = toLocal(x, y, w, h); mx = p.lx; my = p.ly; },
-            onPointerMove(x, y, w, h) { const p = toLocal(x, y, w, h); mx = p.lx; my = p.ly; },
-            update() { t += 0.03; },
-            draw(ctx, w, h) {
-              ctx.fillStyle = 'rgb(8,10,18)'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600, ox = (w - 600 * s) * 0.5, oy = (h - 600 * s) * 0.5;
-              const nmx = constrain((mx - 300) / 300, -1, 1), nmy = constrain((my - 300) / 300, -1, 1);
-              const stress = Math.hypot(mx - 300, my - 300) / 300;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              ctx.save(); ctx.translate(300, 300);
-              const rings = isThumb ? 12 : 22, stepDeg = isThumb ? 8 : 3;
-              for (let i = 0; i < rings; i++) {
-                const baseR = 26 + i * 11, a = Math.max(0.08, (170 - i * 4.5) / 255);
-                ctx.strokeStyle = state === 0 ? `rgba(110,210,200,${a})` : (state === 1 ? `rgba(180,130,255,${a})` : `rgba(255,95,125,${a})`);
-                ctx.lineWidth = state === 2 ? 1.8 : 1.2;
-                ctx.beginPath();
-                for (let deg = 0; deg <= 180; deg += stepDeg) {
-                  const rad = (deg * 2 * Math.PI) / 180;
-                  let wave = state === 0
-                    ? Math.sin(rad * 6 + t * 2 + i * 0.35) * (8 + stress * 12)
-                    : (state === 1
-                      ? Math.sin(rad * 9 - t * 3 + nmx * 4) * Math.cos(rad * 4 + i * 0.25) * (16 + stress * 18)
-                      : Math.sin(rad * 14 + t * 5 + i) * 14 + Math.cos(rad * 7 - t * 4 + nmy * 5) * (12 + stress * 20));
-                  const r = baseR + wave;
-                  const px = Math.cos(rad) * r, py = Math.sin(rad) * r;
-                  if (deg === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                }
-                ctx.closePath(); ctx.stroke();
-              }
-              ctx.fillStyle = 'rgba(255,255,255,0.88)';
-              ctx.beginPath(); ctx.arc(nmx * 16, nmy * 16, (18 + Math.sin(t * 4) * 5) * 0.5, 0, TWO_PI); ctx.fill();
-              ctx.restore();
-              if (!isThumb) {
-                const labels = ['STATE: OVERTHINKING', 'STATE: DISTORTION', 'STATE: MENTAL CHAOS'];
-                ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = '12px "JetBrains Mono", monospace';
-                ctx.fillText(`${labels[state]}  (CLICK TO SWITCH)`, 18, 28);
-              }
-              ctx.restore();
-            }
-          };
-        }
-
-        // PF-08: key infinity (100% EXACT port of key infinity.txt)
-        if (artworkId === 'PF-08') {
-          const layers = isThumb ? 15 : 26, amount = 28, twist = 5.0, maxRadius = 630;
-          const speed = -0.0005, strength = 0.8, echo = 0.5, echoCount = isThumb ? 1 : 3;
-          const waveCount = 7, waveSpeed = 0.28, waveRadius = 570;
+        // ---- PF-08: key infinity (Faithful from key infinity.txt) ----
+        if (id === 'PF-08') {
+          const layers = isThumb ? 16 : 26;
+          const amount = 28;
+          const twist = 5.0;
+          const maxRadius = 630;
+          const strength = 0.8;
+          const echo = 0.5;
+          const echoCount = isThumb ? 1 : 3;
+          const waveCount = 7;
+          const waveSpeed = 0.28;
+          const waveRadius = 570;
           const blackPattern = [true, true, false, true, true, true, false];
-          const radius = new Float32Array(layers + 1), offset = new Float32Array(layers + 1), phaseOffset = new Float32Array(layers);
-          const vibration = Array.from({ length: layers }, () => new Float32Array(amount));
-          const displacement = Array.from({ length: layers }, () => new Float32Array(amount));
+
+          const radius = new Float32Array(layers + 1);
+          const offset = new Float32Array(layers + 1);
+          const phaseOffset = new Float32Array(layers);
           for (let i = 0; i <= layers; i++) {
             const p = i / layers;
             radius[i] = maxRadius * Math.pow(p, 2.2);
             offset[i] = p * twist;
+            if (i < layers) phaseOffset[i] = i * 0.65;
           }
-          for (let i = 0; i < layers; i++) phaseOffset[i] = i * 0.65;
+          const vib = Array.from({ length: layers }, () => new Float32Array(amount));
+          const disp = Array.from({ length: layers }, () => new Float32Array(amount));
           let rotation = 0, time = 0;
-          const segs = isThumb ? 4 : 8;
 
-          function drawKeyPath(ctx, i, a1, a2, r1, r2, shift) {
+          function drawKey(ctx, i, a1, a2, r1, r2, shift) {
+            const steps = isThumb ? 4 : 8;
             ctx.beginPath();
-            for (let k = 0; k <= segs; k++) {
-              const a = lerp(a1, a2, k / segs) + offset[i + 1] + shift;
+            for (let k = 0; k <= steps; k++) {
+              const a = lerp(a1, a2, k / steps) + offset[i + 1] + shift;
               const x = Math.cos(a) * r2, y = Math.sin(a) * r2;
               if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
-            for (let k = segs; k >= 0; k--) {
-              const a = lerp(a1, a2, k / segs) + offset[i] + shift;
+            for (let k = steps; k >= 0; k--) {
+              const a = lerp(a1, a2, k / steps) + offset[i] + shift;
               ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
             }
             ctx.closePath();
@@ -1482,102 +1438,127 @@
           return {
             reset() { rotation = 0; time = 0; },
             update() {
+              rotation -= 0.0005;
+              time += 1 / 60;
               for (let i = 0; i < layers; i++) {
                 for (let j = 0; j < amount; j++) {
                   const wave = Math.sin(time * 5 - phaseOffset[i] + j * 0.23);
                   const res = Math.pow((1 + Math.sin(time * 8 - i * 0.45 + j * 0.8)) / 2, 5);
-                  vibration[i][j] = constrain(strength * (0.28 * (wave + 1) + 0.28 * res), 0, 0.85);
-                  displacement[i][j] = Math.sin(time * 4 - i * 0.6 + j * 0.3) * 0.055 * strength;
+                  vib[i][j] = constrain(strength * (0.28 * (wave + 1) + 0.28 * res), 0, 0.85);
+                  disp[i][j] = Math.sin(time * 4 - i * 0.6 + j * 0.3) * 0.055 * strength;
                 }
               }
-              rotation += speed;
-              time += 1 / 60;
             },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 800;
-              ctx.save(); ctx.translate(w * 0.5, h * 0.5); ctx.scale(s, s); ctx.rotate(rotation);
-              const unit = TWO_PI / amount, gap = unit * 0.035, keyW = unit * 0.27;
+              ctx.fillStyle = '#000';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox + 400 * tf.scale, tf.oy + 400 * tf.scale);
+              ctx.scale(tf.scale, tf.scale);
+              ctx.rotate(rotation);
+
+              const unit = TWO_PI / amount;
+              const gap = unit * 0.035;
+              const keyWidth = unit * 0.27;
+
               for (let i = layers - 1; i >= 0; i--) {
                 const r1 = radius[i], r2 = radius[i + 1], len = r2 - r1;
-                if (len < 0.8) continue;
                 for (let j = 0; j < amount; j++) {
                   const a1 = unit * j, a2 = unit * (j + 1);
-                  for (let hc = echoCount; hc >= 1; hc--) {
-                    const er1 = r1 + hc * len * 0.09;
-                    const er2 = Math.max(er1, r1 + len * (1 - vibration[i][j]) + hc * len * 0.12);
-                    ctx.fillStyle = `rgba(255,255,255,${(echo * 0.13) / hc})`;
-                    drawKeyPath(ctx, i, a1 + gap, a2 - gap, er1, er2, displacement[i][j] + hc * 0.035);
+                  for (let hh = echoCount; hh >= 1; hh--) {
+                    const er1 = r1 + hh * len * 0.09;
+                    const er2 = Math.max(er1, r1 + len * (1 - vib[i][j]) + hh * len * 0.12);
+                    ctx.fillStyle = `rgba(255,255,255,${(echo * 0.13) / hh})`;
+                    drawKey(ctx, i, a1 + gap, a2 - gap, er1, er2, disp[i][j] + hh * 0.035);
                   }
                 }
                 ctx.fillStyle = '#ffffff';
                 for (let j = 0; j < amount; j++) {
                   const a1 = unit * j, a2 = unit * (j + 1);
-                  drawKeyPath(ctx, i, a1 + gap, a2 - gap, r1, r1 + len * (1 - vibration[i][j]), displacement[i][j]);
+                  drawKey(ctx, i, a1 + gap, a2 - gap, r1, r1 + len * (1 - vib[i][j]), disp[i][j]);
                 }
                 ctx.fillStyle = '#000000';
                 for (let j = 0; j < amount; j++) {
                   if (!blackPattern[j % 7]) continue;
                   const center = unit * (j + 1);
-                  const blen = len * 0.62 * (1 - vibration[i][j] * 0.7);
-                  const shift = (displacement[i][j] + displacement[i][(j + 1) % amount]) * 0.5;
-                  drawKeyPath(ctx, i, center - keyW, center + keyW, r1, r1 + blen, shift);
+                  const blen = len * 0.62 * (1 - vib[i][j] * 0.7);
+                  const shift = (disp[i][j] + disp[i][(j + 1) % amount]) * 0.5;
+                  drawKey(ctx, i, center - keyWidth, center + keyWidth, r1, r1 + blen, shift);
                 }
               }
-              const wSegs = isThumb ? 72 : 180;
+
+              // 7 Sound waves
               ctx.lineWidth = 1.5;
-              for (let hw = 0; hw < waveCount; hw++) {
-                const prog = (time * waveSpeed + hw / waveCount) % 1;
+              const segs = isThumb ? 90 : 180;
+              for (let hh = 0; hh < waveCount; hh++) {
+                const prog = (time * waveSpeed + hh / waveCount) % 1.0;
                 const rad = 12 + prog * waveRadius;
-                const alpha = constrain(((1 - prog) * 115 * strength) / 255, 0, 1);
+                const alpha = constrain((1 - prog) * 115 * strength / 255, 0, 1);
                 ctx.strokeStyle = `rgba(180,180,180,${alpha})`;
                 ctx.beginPath();
-                for (let k = 0; k <= wSegs; k++) {
-                  const a = (k / wSegs) * TWO_PI;
-                  const w1 = strength * (1 - prog) * 10 * Math.sin(a * 18 - time * 9 + hw);
+                for (let k = 0; k <= segs; k++) {
+                  const a = (k / segs) * TWO_PI;
+                  const w1 = strength * (1 - prog) * 10 * Math.sin(a * 18 - time * 9 + hh);
                   const w2 = strength * 5 * Math.sin(a * 7 + time * 3);
                   const rr = rad + w1 + w2;
                   const x = Math.cos(a) * rr, y = Math.sin(a) * rr;
                   if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                 }
-                ctx.closePath(); ctx.stroke();
+                ctx.closePath();
+                ctx.stroke();
               }
               ctx.restore();
             }
           };
         }
 
-        // PF-09: 和諧的不和諧 (100% EXACT port of 和諧的不和諧.txt)
-        if (artworkId === 'PF-09') {
-          const rows = isThumb ? 20 : 40, cols = isThumb ? 20 : 40, step = 800 / cols;
-          const waveNumber = 0.072, distortion = 1.8, minLen = 3, maxLen = 20;
+        // ---- PF-09: Harmonious Dissonance (Faithful from 和諧的不和諧.txt) ----
+        if (id === 'PF-09') {
+          const rows = isThumb ? 24 : 40;
+          const cols = isThumb ? 24 : 40;
           let t = 0;
           return {
             reset() { t = 0; },
             update() { t += 1 / 60; },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#101C30'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 800, ox = (w - 800 * s) * 0.5, oy = (h - 800 * s) * 0.5;
-              const sx0 = 250 + Math.sin(t) * 81.25, sy0 = 400 + Math.cos(t * 0.8) * 128.57;
-              const sx1 = 550 + Math.cos(t * 0.7) * 81.25, sy1 = 400 + Math.sin(t * 0.9) * 128.57;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              ctx.lineCap = 'round'; ctx.lineWidth = 2.2;
+              ctx.fillStyle = '#101C30';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+              ctx.lineCap = 'round';
+              ctx.lineWidth = isThumb ? 2.6 : 2.2;
+
+              const sx0 = 250 + Math.sin(t) * 81.25;
+              const sy0 = 400 + Math.cos(t * 0.8) * 128.57;
+              const sx1 = 550 + Math.cos(t * 0.7) * 81.25;
+              const sy1 = 400 + Math.sin(t * 0.9) * 128.57;
+              const step = 800 / cols;
+
               for (let i = 0; i < rows; i++) {
-                const gy = i * step + step * 0.5;
+                const y = i * step + step * 0.5;
                 for (let j = 0; j < cols; j++) {
-                  const gx = j * step + step * 0.5;
-                  const d1 = Math.hypot(gx - sx0, gy - sy0);
-                  const d2 = Math.hypot(gx - sx1, gy - sy1);
-                  const w1 = Math.sin(d1 * waveNumber - t * 6.0);
-                  const w2 = Math.sin(d2 * waveNumber - t * 6.5);
-                  const v = (w1 + w2) * 0.5;
+                  const x = j * step + step * 0.5;
+                  const d1 = Math.hypot(x - sx0, y - sy0);
+                  const d2 = Math.hypot(x - sx1, y - sy1);
+                  const wave1 = Math.sin(d1 * 0.072 - t * 6.0);
+                  const wave2 = Math.sin(d2 * 0.072 - t * 6.5);
+                  const v = (wave1 + wave2) * 0.5;
                   const amp = Math.abs(v);
-                  const ang = Math.atan2(gy - sy0, gx - sx0) + v * distortion;
-                  const half = lerp(minLen, maxLen, amp) * 0.5;
-                  const r = Math.round(150 + w1 * 65), g = Math.round(175 + w2 * 35);
-                  ctx.strokeStyle = `rgba(${r},${g},210,${0.18 + amp * 0.82})`;
-                  const dx = Math.cos(ang) * half, dy = Math.sin(ang) * half;
-                  ctx.beginPath(); ctx.moveTo(gx - dx, gy - dy); ctx.lineTo(gx + dx, gy + dy); ctx.stroke();
+                  const ang = Math.atan2(y - sy0, x - sx0) + v * 1.8;
+                  const len = lerp(3, 20, amp) * 0.5;
+                  const r = Math.round(150 + wave1 * 65);
+                  const g = Math.round(175 + wave2 * 35);
+                  const alpha = 0.18 + amp * 0.82;
+
+                  const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len;
+                  ctx.strokeStyle = `rgba(${r},${g},210,${alpha})`;
+                  ctx.beginPath();
+                  ctx.moveTo(x - dx, y - dy);
+                  ctx.lineTo(x + dx, y + dy);
+                  ctx.stroke();
                 }
               }
               ctx.restore();
@@ -1585,117 +1566,133 @@
           };
         }
 
-        // PF-10: 好球帶的雜訊 (100% EXACT port of 好球帶的雜訊.txt)
-        if (artworkId === 'PF-10') {
-          const N = 800, pitchCount = isThumb ? 12 : 30, pitchDuration = 200;
+        // ---- PF-10: Strike Zone Noise (Faithful from 好球帶的雜訊.txt) ----
+        if (id === 'PF-10') {
+          const pitchCount = isThumb ? 14 : 30;
+          const pitchDuration = 12; // ~0.2s at 60fps
           const trailCanvas = document.createElement('canvas');
-          trailCanvas.width = N; trailCanvas.height = N;
+          trailCanvas.width = 800;
+          trailCanvas.height = 800;
           const tctx = trailCanvas.getContext('2d');
-          let pitches = [], lastBatchTime = performance.now(), totalBatches = 0;
+          let pitches = [], stepFrame = 0, batchCount = 0;
 
-          function randomEdge() {
+          function randomStart() {
             const side = Math.floor(Math.random() * 4);
-            if (side === 0) return [0, Math.random() * N];
-            if (side === 1) return [N, Math.random() * N];
-            if (side === 2) return [Math.random() * N, 0];
-            return [Math.random() * N, N];
+            if (side === 0) return [0, Math.random() * 800];
+            if (side === 1) return [800, Math.random() * 800];
+            if (side === 2) return [Math.random() * 800, 0];
+            return [Math.random() * 800, 800];
           }
           function createPitches() {
-            pitches = [];
-            for (let i = 0; i < pitchCount; i++) {
-              pitches.push({
-                a: randomEdge(), b: [Math.random() * N, Math.random() * N], c: [Math.random() * N, Math.random() * N],
-                color: hsbToCss(Math.random() * 360, 65 + Math.random() * 35, 75 + Math.random() * 25, 33 / 255)
-              });
+            pitches = Array.from({ length: pitchCount }, () => ({
+              a: randomStart(),
+              b: [Math.random() * 800, Math.random() * 800],
+              c: [Math.random() * 800, Math.random() * 800],
+              color: hsbToCss(Math.random() * 360, 65 + Math.random() * 35, 75 + Math.random() * 25, 33 / 255)
+            }));
+          }
+          function bakePitches() {
+            tctx.lineWidth = 8;
+            tctx.lineCap = 'round';
+            for (const p of pitches) {
+              tctx.strokeStyle = p.color;
+              tctx.beginPath();
+              tctx.moveTo(p.a[0], p.a[1]);
+              tctx.quadraticCurveTo(p.b[0], p.b[1], p.c[0], p.c[1]);
+              tctx.stroke();
             }
           }
-          function drawCurve(c2d, p, prog) {
-            c2d.strokeStyle = p.color; c2d.lineWidth = 8; c2d.lineCap = 'round';
-            c2d.beginPath();
-            const steps = isThumb ? 16 : 36;
-            for (let j = 0; j <= steps; j++) {
-              const t = (prog * j) / steps, u = 1 - t;
-              const x = u * u * p.a[0] + 2 * u * t * p.b[0] + t * t * p.c[0];
-              const y = u * u * p.a[1] + 2 * u * t * p.b[1] + t * t * p.c[1];
-              if (j === 0) c2d.moveTo(x, y); else c2d.lineTo(x, y);
-            }
-            c2d.stroke();
-          }
-          function reset() {
-            tctx.clearRect(0, 0, N, N);
-            totalBatches = 0;
-            createPitches();
-            lastBatchTime = performance.now();
-          }
-          reset();
+          createPitches();
 
           return {
-            reset,
-            onPointerDown() { reset(); },
+            reset() { tctx.clearRect(0, 0, 800, 800); stepFrame = 0; batchCount = 0; createPitches(); },
+            onPointerDown() { this.reset(); },
             update() {
-              const now = performance.now();
-              if (now - lastBatchTime >= pitchDuration) {
-                for (const p of pitches) drawCurve(tctx, p, 1);
-                totalBatches++;
-                if (totalBatches > (isThumb ? 24 : 90)) {
-                  tctx.fillStyle = 'rgba(23,32,43,0.18)';
-                  tctx.fillRect(0, 0, N, N);
-                }
+              stepFrame++;
+              if (stepFrame >= pitchDuration) {
+                bakePitches();
+                batchCount++;
+                if (batchCount > 45) { tctx.clearRect(0, 0, 800, 800); batchCount = 0; }
                 createPitches();
-                lastBatchTime = now;
+                stepFrame = 0;
               }
             },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#17202B'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / N, ox = (w - N * s) * 0.5, oy = (h - N * s) * 0.5;
-              const prog = constrain((performance.now() - lastBatchTime) / pitchDuration, 0, 1);
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+              ctx.fillStyle = '#17202B';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 800, 800);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
               ctx.drawImage(trailCanvas, 0, 0);
-              for (const p of pitches) drawCurve(ctx, p, prog);
-              // Central Strike Zone (260x320)
-              const zw = 260, zh = 320, zx = (N - zw) * 0.5, zy = (N - zh) * 0.5;
-              ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(zx, zy, zw, zh);
-              ctx.strokeStyle = 'rgba(255,255,255,0.255)'; ctx.lineWidth = 1;
+
+              const prog = constrain(stepFrame / pitchDuration, 0, 1);
+              ctx.lineWidth = 8;
+              ctx.lineCap = 'round';
+              for (const p of pitches) {
+                ctx.strokeStyle = p.color;
+                ctx.beginPath();
+                for (let j = 0; j <= 16; j++) {
+                  const t = (prog * j) / 16;
+                  const u = 1 - t;
+                  const x = u * u * p.a[0] + 2 * u * t * p.b[0] + t * t * p.c[0];
+                  const y = u * u * p.a[1] + 2 * u * t * p.b[1] + t * t * p.c[1];
+                  if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+              }
+
+              // Strike zone 260x320
+              const zx = 400 - 130, zy = 400 - 160;
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(zx, zy, 260, 320);
+
+              ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+              ctx.lineWidth = 1;
               for (let i = 1; i < 3; i++) {
-                ctx.beginPath(); ctx.moveTo(zx + (zw * i) / 3, zy); ctx.lineTo(zx + (zw * i) / 3, zy + zh); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(zx, zy + (zh * i) / 3); ctx.lineTo(zx + zw, zy + (zh * i) / 3); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(zx + (260 * i) / 3, zy); ctx.lineTo(zx + (260 * i) / 3, zy + 320);
+                ctx.moveTo(zx, zy + (320 * i) / 3); ctx.lineTo(zx + 260, zy + (320 * i) / 3);
+                ctx.stroke();
               }
               ctx.restore();
             }
           };
         }
 
-        // PF-11: 公共共振 Public Resonance (100% EXACT port)
-        if (artworkId === 'PF-11') {
-          const W = 1000, H = 700, count = isThumb ? 65 : 160;
-          let particles = [], ripples = [], frame = 0, nextRipple = 90;
-
+        // ---- PF-11: Public Resonance (Faithful from 公共共振Public_Resonance.txt) ----
+        if (id === 'PF-11') {
+          const pCount = isThumb ? 68 : 160;
+          let particles = [], ripples = [], nextRipple = 90;
           function addRipple(x, y, strength) {
-            const maxR = Math.hypot(x - (x < W * 0.5 ? W : 0), y - (y < H * 0.5 ? H : 0)) + 114;
-            ripples.push({ x, y, radius: 0, maxRadius: maxR, strength });
+            const maxRadius = Math.hypot(x - (x < 500 ? 1000 : 0), y - (y < 350 ? 700 : 0)) + 114;
+            ripples.push({ x, y, radius: 0, maxRadius, strength });
           }
-          function reset() {
-            frame = 0; nextRipple = 90; particles = []; ripples = [];
-            for (let i = 0; i < count; i++) {
-              const ax = Math.random() * W, ay = Math.random() * H;
-              particles.push({ ax, ay, x: ax, y: ay, vx: 0, vy: 0, size: 1.5 + Math.random() * 3.5, phase: Math.random() * TWO_PI, energy: 0 });
-            }
-            addRipple(W * 0.5, H * 0.5, 1);
+          function init() {
+            frame = 0; nextRipple = 90; ripples = [];
+            particles = Array.from({ length: pCount }, () => {
+              const ax = Math.random() * 1000, ay = Math.random() * 700;
+              return { ax, ay, x: ax, y: ay, vx: 0, vy: 0, dotSize: 1.5 + Math.random() * 3.5, phase: Math.random() * TWO_PI, energy: 0 };
+            });
+            addRipple(500, 350, 1);
           }
-          reset();
+          init();
 
           return {
-            reset,
-            onPointerDown(x, y, w, h) {
-              const s = Math.min(w / W, h / H);
-              const lx = (x - (w - W * s) * 0.5) / s, ly = (y - (h - H * s) * 0.5) / s;
-              addRipple(constrain(lx, 0, W), constrain(ly, 0, H), 1.35);
+            reset() { init(); },
+            onPointerDown(px, py, w, h) {
+              const p = toVirtualPoint(px, py, w, h, 1000, 700);
+              addRipple(p.x, p.y, 1.35);
             },
-            onKeyDown(key) { if (key === ' ') addRipple(W * 0.5, H * 0.5, 1.8); },
+            onKeyDown(key) {
+              if (key === ' ') addRipple(500, 350, 1.8);
+            },
             update() {
               frame++;
               if (frame >= nextRipple) {
-                addRipple(W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.7), 0.8 + Math.random() * 0.4);
+                addRipple(150 + Math.random() * 700, 105 + Math.random() * 490, 0.8 + Math.random() * 0.4);
                 nextRipple = frame + Math.floor(150 + Math.random() * 90);
               }
               for (let i = ripples.length - 1; i >= 0; i--) {
@@ -1704,43 +1701,54 @@
               }
               const time = frame * 0.012;
               for (const p of particles) {
-                const tx = p.ax + Math.sin(time + p.phase) * 9, ty = p.ay + Math.cos(time * 0.8 + p.phase) * 9;
-                p.vx += (tx - p.x) * 0.025; p.vy += (ty - p.y) * 0.025;
-                let rMax = 0;
+                const tx = p.ax + Math.sin(time + p.phase) * 9;
+                const ty = p.ay + Math.cos(time * 0.8 + p.phase) * 9;
+                p.vx += (tx - p.x) * 0.025;
+                p.vy += (ty - p.y) * 0.025;
+                let responseMax = 0;
                 for (const r of ripples) {
-                  const dx = p.ax - r.x, dy = p.ay - r.y, d = Math.hypot(dx, dy);
-                  const off = d - r.radius;
+                  const dx = p.ax - r.x, dy = p.ay - r.y;
+                  const dist = Math.hypot(dx, dy);
+                  const offset = dist - r.radius;
                   const life = Math.max(0, 1 - r.radius / r.maxRadius);
-                  const resp = Math.exp(-0.5 * (off / 38) * (off / 38)) * r.strength * life;
-                  if (d > 0.001) {
-                    const push = (resp * Math.cos(off * 0.065) * 0.85) / d;
-                    p.vx += dx * push; p.vy += dy * push;
+                  const response = Math.exp(-0.5 * Math.pow(offset / 38, 2)) * r.strength * life;
+                  if (dist > 0.001) {
+                    const force = (response * Math.cos(offset * 0.065) * 0.85) / dist;
+                    p.vx += dx * force; p.vy += dy * force;
                   }
-                  if (resp > rMax) rMax = Math.min(1, resp);
+                  responseMax = Math.max(responseMax, Math.min(1, response));
                 }
-                p.vx *= 0.9; p.vy *= 0.9;
+                p.vx *= 0.90; p.vy *= 0.90;
                 const spd = Math.hypot(p.vx, p.vy);
                 if (spd > 5) { p.vx = (p.vx / spd) * 5; p.vy = (p.vy / spd) * 5; }
                 p.x += p.vx; p.y += p.vy;
-                p.energy = Math.max(p.energy * 0.94, rMax);
+                p.energy = Math.max(p.energy * 0.94, responseMax);
               }
             },
             draw(ctx, w, h) {
-              ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w / W, h / H), ox = (w - W * s) * 0.5, oy = (h - H * s) * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 1000, 700);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
               for (let i = 0; i < particles.length; i++) {
                 const a = particles[i];
                 for (let j = i + 1; j < particles.length; j++) {
-                  const b = particles[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+                  const b = particles[j];
+                  const d = Math.hypot(a.x - b.x, a.y - b.y);
                   if (d < 145) {
-                    const en = Math.max(a.energy, b.energy);
-                    ctx.strokeStyle = `rgba(255,255,255,${((1 - d / 145) * (55 + en * 130)) / 255})`;
-                    ctx.lineWidth = 0.45 + en * 0.9;
-                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    const e = Math.max(a.energy, b.energy);
+                    ctx.strokeStyle = `rgba(255,255,255,${((1 - d / 145) * (55 + e * 130)) / 255})`;
+                    ctx.lineWidth = 0.45 + e * 0.9;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
                   }
                 }
               }
+
               ctx.lineWidth = 0.8;
               for (const r of ripples) {
                 const life = Math.max(0, 1 - r.radius / r.maxRadius);
@@ -1751,92 +1759,123 @@
                   ctx.beginPath(); ctx.arc(r.x, r.y, r.radius - 22, 0, TWO_PI); ctx.stroke();
                 }
               }
+
               for (const p of particles) {
-                const diam = p.size * (1 + p.energy * 0.65);
+                const dia = p.dotSize * (1 + p.energy * 0.65);
                 ctx.fillStyle = `rgba(255,255,255,${(8 + p.energy * 20) / 255})`;
-                ctx.beginPath(); ctx.arc(p.x, p.y, diam * 2.5, 0, TWO_PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(p.x, p.y, dia * 2.5, 0, TWO_PI); ctx.fill();
                 ctx.fillStyle = `rgba(255,255,255,${(15 + p.energy * 35) / 255})`;
-                ctx.beginPath(); ctx.arc(p.x, p.y, diam * 1.25, 0, TWO_PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(p.x, p.y, dia * 1.25, 0, TWO_PI); ctx.fill();
                 ctx.fillStyle = `rgba(255,255,255,${(170 + p.energy * 85) / 255})`;
-                ctx.beginPath(); ctx.arc(p.x, p.y, diam * 0.5, 0, TWO_PI); ctx.fill();
+                ctx.beginPath(); ctx.arc(p.x, p.y, dia * 0.5, 0, TWO_PI); ctx.fill();
               }
               ctx.restore();
             }
           };
         }
 
-        // PF-12: 集體思潮 (100% EXACT port of 集體思潮.txt)
-        if (artworkId === 'PF-12') {
-          const W = 1000, H = 700, CYCLE = 900, LAYERS = isThumb ? 8 : 24, WH = 220, WS = 760;
-          const steps = isThumb ? 40 : 90;
-          let frame = isThumb ? 300 : 0;
+        // ---- PF-12: Collective Tide (Faithful from 集體思潮.txt) ----
+        if (id === 'PF-12') {
+          const CYCLE_FRAMES = 900;
+          const SOFT_LAYERS = isThumb ? 10 : 22;
+          const WAVE_HEIGHT = 220, WAVE_SPAN = 760;
+          let fCount = isThumb ? 260 : 0;
 
-          function drawWave(ctx, cx, cy, span, thick, time, phase, rgb, vis) {
-            for (let l = 0; l < LAYERS; l++) {
-              const depth = l / (LAYERS - 1);
+          function drawWave(ctx, cx, cy, span, thickness, time, phase, rgb, vis) {
+            const steps = isThumb ? 40 : 80;
+            for (let layer = 0; layer < SOFT_LAYERS; layer++) {
+              const depth = layer / (SOFT_LAYERS - 1);
               const lSpan = span * lerp(1.22, 0.86, depth);
-              const lThick = thick * lerp(1.36, 0.26, depth);
-              const alpha = (lerp(5, 27, depth) * vis * (isThumb ? 2.4 : 1)) / 255;
-              ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
+              const lThick = thickness * lerp(1.36, 0.26, depth);
+              ctx.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(lerp(5, 27, depth) * vis) / 255})`;
               ctx.beginPath();
               for (let i = 0; i <= steps; i++) {
-                const u = i / steps, x = cx + (u - 0.5) * lSpan;
+                const u = i / steps;
+                const x = cx + (u - 0.5) * lSpan;
                 const env = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.85);
-                const y = cy + (Math.sin(x * 0.01 - time * 1.15 + phase) * 68 + Math.sin(x * 0.005 - time * 0.57 + phase) * 34) * env;
+                const rise = Math.sin(x * 0.01 - time * 1.15 + phase) * 68;
+                const swell = Math.sin(x * 0.005 - time * 0.57 + phase) * 34;
+                const y = cy + (rise + swell) * env;
                 const body = lThick * env * (0.45 + 0.12 * Math.sin(TWO_PI * u - time + phase));
                 if (i === 0) ctx.moveTo(x, y - body); else ctx.lineTo(x, y - body);
               }
               for (let i = steps; i >= 0; i--) {
-                const u = i / steps, x = cx + (u - 0.5) * lSpan;
+                const u = i / steps;
+                const x = cx + (u - 0.5) * lSpan;
                 const env = Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.85);
-                const y = cy + (Math.sin(x * 0.01 - time * 1.15 + phase) * 68 + Math.sin(x * 0.005 - time * 0.57 + phase) * 34) * env;
+                const rise = Math.sin(x * 0.01 - time * 1.15 + phase) * 68;
+                const swell = Math.sin(x * 0.005 - time * 0.57 + phase) * 34;
+                const y = cy + (rise + swell) * env;
                 const body = lThick * env * (0.45 + 0.12 * Math.sin(TWO_PI * u - time + phase));
                 ctx.lineTo(x, y + body);
               }
-              ctx.closePath(); ctx.fill();
+              ctx.closePath();
+              ctx.fill();
             }
           }
 
           return {
-            reset() { frame = 0; },
-            onPointerDown() { frame = 0; },
-            onKeyDown(k) { if (k === 'r' || k === 'R') frame = 0; },
-            update() { frame = (frame + 1) % CYCLE; },
+            reset() { fCount = 0; },
+            onPointerDown() { fCount = 0; },
+            onKeyDown(key) { if (key === 'r' || key === 'R') fCount = 0; },
+            update() { fCount = (fCount + 1) % CYCLE_FRAMES; },
             draw(ctx, w, h) {
-              ctx.fillStyle = 'rgb(3,9,24)'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w / W, h / H), ox = (w - W * s) * 0.5, oy = (h - H * s) * 0.5;
-              const prog = frame / (CYCLE - 1);
-              const cx = lerp(W * 0.12, W * 0.92, prog);
-              const gathering = smoothStep(0.12, 0.66, prog);
-              const vis = smoothStep(0, 0.10, prog) * (1 - smoothStep(0.84, 1, prog));
-              const time = prog * 10;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              drawWave(ctx, cx - 34, H * 0.57, WS * 1.12, WH * 1.12, time, 0.2, [15, 43, 125], vis);
-              drawWave(ctx, cx + 28, H * 0.53 - lerp(100, 20, gathering), WS, WH * lerp(0.48, 0.78, gathering), time, lerp(1.6, 0.45, gathering), [23, 87, 170], vis * 0.88);
-              drawWave(ctx, cx - 18, H * 0.54 + lerp(104, 33, gathering), WS * 0.94, WH * lerp(0.42, 0.72, gathering), time, lerp(-1.1, 0.05, gathering), [27, 110, 186], vis * 0.72);
-              drawWave(ctx, cx + 40, H * 0.49, WS * 0.88, WH * 0.30, time, 0.42, [88, 188, 225], vis * gathering * 0.66);
+              ctx.fillStyle = 'rgb(3,9,24)';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 1000, 700);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              const progress = fCount / (CYCLE_FRAMES - 1);
+              const centerX = lerp(120, 920, progress);
+              const gathering = smoothStep(0.12, 0.66, progress);
+              const vis = smoothStep(0, 0.10, progress) * (1 - smoothStep(0.84, 1, progress));
+              const time = progress * 10;
+
+              drawWave(ctx, centerX - 34, 700 * 0.57, WAVE_SPAN * 1.12, WAVE_HEIGHT * 1.12, time, 0.2, [15, 43, 125], vis);
+              drawWave(ctx, centerX + 28, 700 * 0.53 - lerp(100, 20, gathering), WAVE_SPAN, WAVE_HEIGHT * lerp(0.48, 0.78, gathering), time, lerp(1.6, 0.45, gathering), [23, 87, 170], vis * 0.88);
+              drawWave(ctx, centerX - 18, 700 * 0.54 + lerp(104, 33, gathering), WAVE_SPAN * 0.94, WAVE_HEIGHT * lerp(0.42, 0.72, gathering), time, lerp(-1.1, 0.05, gathering), [27, 110, 186], vis * 0.72);
+              drawWave(ctx, centerX + 40, 700 * 0.49, WAVE_SPAN * 0.88, WAVE_HEIGHT * 0.30, time, 0.42, [88, 188, 225], vis * gathering * 0.66);
               ctx.restore();
             }
           };
         }
 
-        // PF-13: 勇氣星星 (100% EXACT port of 勇氣星星.txt)
-        if (artworkId === 'PF-13') {
-          const W = 1000, H = 700, MERGE = 5.0, BIG_R = 185, TOTAL = 9.0;
-          const rand = createSeededRandom(2026);
-          const stars = [];
-          for (let i = 0; i < 54; i++) {
-            const dir = rand() < 0.5 ? -1 : 1;
-            stars.push({
-              sx: ((i % 9) + 0.3 + rand() * 0.4) * (W / 9),
-              sy: (Math.floor(i / 9) + 0.3 + rand() * 0.4) * (H / 6),
-              r: 4 + rand() * 13, phase: rand() * TWO_PI,
-              or: 9 + rand() * 19, os: (2.8 + rand() * 2.0) * dir, ss: (1.2 + rand() * 1.4) * dir,
-              st: 0.9 + rand() * 1.0, at: 4.0 + rand() * (MERGE - 4.0),
-              sway: (45 + rand() * 80) * dir, turns: 0.8 + rand() * 0.7
-            });
+        // ---- PF-13: Courage Stars (Faithful from 勇氣星星.txt) ----
+        if (id === 'PF-13') {
+          const MERGE_TIME = 5.0, BIG_STAR_RADIUS = 185, TOTAL_TIME = 9.0;
+          const rng = makeRng(2026);
+          const stars = Array.from({ length: 54 }, (_, i) => {
+            const x = ((i % 9) + 0.3 + rng() * 0.4) * (1000 / 9);
+            const y = (Math.floor(i / 9) + 0.3 + rng() * 0.4) * (700 / 6);
+            const dir = rng() < 0.5 ? -1 : 1;
+            return {
+              sx: x, sy: y,
+              radius: 4 + rng() * 13,
+              phase: rng() * TWO_PI,
+              orbitR: 9 + rng() * 19,
+              orbitSpd: (2.8 + rng() * 2.0) * dir,
+              spinSpd: (1.2 + rng() * 1.4) * dir,
+              startT: 0.9 + rng() * 1.0,
+              arriveT: 4.0 + rng() * (MERGE_TIME - 4.0),
+              sway: (45 + rng() * 80) * dir,
+              turns: 0.8 + rng() * 0.7
+            };
+          });
+          let simTime = isThumb ? 3.5 : 0;
+
+          function drawSmallStar(ctx, x, y, r, rot) {
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+              const a = -HALF_PI + rot + (i * TWO_PI) / 10;
+              const pr = i % 2 === 0 ? r : r * 0.46;
+              if (i === 0) ctx.moveTo(x + Math.cos(a) * pr, y + Math.sin(a) * pr);
+              else ctx.lineTo(x + Math.cos(a) * pr, y + Math.sin(a) * pr);
+            }
+            ctx.closePath();
+            ctx.fill();
           }
-          let time = isThumb ? 4.8 : 0;
 
           function drawRoundedStar(ctx, x, y, r, rot) {
             ctx.beginPath();
@@ -1844,72 +1883,90 @@
               const a = -HALF_PI + rot + (i * TWO_PI) / 10;
               const pr = i % 2 === 0 ? r : r * 0.61;
               const nr = i % 2 === 0 ? r * 0.61 : r;
-              const tx = x + Math.cos(a) * pr, ty = y + Math.sin(a) * pr;
+              const tipX = x + Math.cos(a) * pr, tipY = y + Math.sin(a) * pr;
               const pa = a - TWO_PI / 10, na = a + TWO_PI / 10;
-              const ix = lerp(tx, x + Math.cos(pa) * nr, 0.22), iy = lerp(ty, y + Math.sin(pa) * nr, 0.22);
-              const ox = lerp(tx, x + Math.cos(na) * nr, 0.22), oy = lerp(ty, y + Math.sin(na) * nr, 0.22);
-              if (i === 0) ctx.moveTo(ix, iy); else ctx.lineTo(ix, iy);
-              ctx.quadraticCurveTo(tx, ty, ox, oy);
+              const inX = lerp(tipX, x + Math.cos(pa) * nr, 0.22);
+              const inY = lerp(tipY, y + Math.sin(pa) * nr, 0.22);
+              const outX = lerp(tipX, x + Math.cos(na) * nr, 0.22);
+              const outY = lerp(tipY, y + Math.sin(na) * nr, 0.22);
+              if (i === 0) ctx.moveTo(inX, inY); else ctx.lineTo(inX, inY);
+              ctx.quadraticCurveTo(tipX, tipY, outX, outY);
             }
-            ctx.closePath(); ctx.fill();
+            ctx.closePath();
+            ctx.fill();
           }
 
           return {
-            reset() { time = 0; },
-            onPointerDown() { time = 0; },
-            update() { time = (time + 1 / 60) % TOTAL; },
+            reset() { simTime = 0; },
+            onPointerDown() { simTime = 0; },
+            update() { simTime = (simTime + 1 / 60) % TOTAL_TIME; },
             draw(ctx, w, h) {
-              ctx.fillStyle = 'rgb(8,10,22)'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w / W, h / H), ox = (w - W * s) * 0.5, oy = (h - H * s) * 0.5;
-              const cx = W * 0.5, cy = H * 0.5;
-              ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-              for (const st of stars) {
-                if (time >= st.at) continue;
-                const tr = constrain((time - st.st) / (st.at - st.st), 0, 1);
-                const gather = smoothStep(0, 1, tr), oFade = 1 - smoothStep(0, 0.55, tr);
-                const oa = time * st.os + st.phase;
-                const dx = cx - st.sx, dy = cy - st.sy, dist = Math.max(1, Math.hypot(dx, dy));
-                const drift = st.sway * Math.sin(Math.PI * tr) * Math.sin(TWO_PI * st.turns * tr + st.phase);
-                const x = lerp(st.sx, cx, gather) + Math.cos(oa) * st.or * oFade - (dy / dist) * drift;
-                const y = lerp(st.sy, cy, gather) + Math.sin(oa) * st.or * 0.75 * oFade + (dx / dist) * drift;
-                const beat = Math.sin(time * 5.5 + st.phase), tw = 0.78 + 0.22 * beat;
-                const op = 1 - smoothStep(0.88, 1, tr);
-                const vr = st.r * lerp(1, 0.55, gather) * (1 + 0.26 * beat * oFade);
-                ctx.fillStyle = `rgba(255,178,40,${(35 * tw * op) / 255})`;
+              ctx.fillStyle = 'rgb(8,10,22)';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 1000, 700);
+              ctx.save();
+              ctx.translate(tf.ox, tf.oy);
+              ctx.scale(tf.scale, tf.scale);
+
+              const cx = 500, cy = 350;
+              for (const s of stars) {
+                if (simTime >= s.arriveT) continue;
+                const travel = constrain((simTime - s.startT) / (s.arriveT - s.startT), 0, 1);
+                const gather = smoothStep(0, 1, travel);
+                const orbitFade = 1 - smoothStep(0, 0.55, travel);
+                const oa = simTime * s.orbitSpd + s.phase;
+                const ox = Math.cos(oa) * s.orbitR * orbitFade;
+                const oy = Math.sin(oa) * s.orbitR * 0.75 * orbitFade;
+                const dx = cx - s.sx, dy = cy - s.sy;
+                const dist = Math.max(1, Math.hypot(dx, dy));
+                const drift = s.sway * Math.sin(Math.PI * travel) * Math.sin(TWO_PI * s.turns * travel + s.phase);
+                const x = lerp(s.sx, cx, gather) + ox - (dy / dist) * drift;
+                const y = lerp(s.sy, cy, gather) + oy + (dx / dist) * drift;
+                const beat = Math.sin(simTime * 5.5 + s.phase);
+                const twinkle = 0.78 + 0.22 * beat;
+                const opacity = 1 - smoothStep(0.88, 1, travel);
+                const vr = s.radius * lerp(1, 0.55, gather) * (1 + 0.26 * beat * orbitFade);
+
+                ctx.fillStyle = `rgba(255,178,40,${(35 * twinkle * opacity) / 255})`;
                 ctx.beginPath(); ctx.arc(x, y, vr * 1.75, 0, TWO_PI); ctx.fill();
-                drawFivePointStar(ctx, x, y, vr, vr * 0.46, time * st.ss + st.phase, `rgba(255,220,92,${tw * op})`, null, 0);
+                ctx.fillStyle = `rgba(255,220,92,${twinkle * opacity})`;
+                drawSmallStar(ctx, x, y, vr, simTime * s.spinSpd + s.phase);
               }
-              const form = smoothStep(MERGE - 0.55, MERGE, time);
-              if (form > 0) {
-                const age = Math.max(0, time - MERGE);
+
+              const formation = smoothStep(MERGE_TIME - 0.55, MERGE_TIME, simTime);
+              if (formation > 0) {
+                const age = Math.max(0, simTime - MERGE_TIME);
                 const jolt = Math.sin(age * 34) * (1 - smoothStep(0, 0.30, age));
                 const impact = smoothStep(0, 0.08, age) * (1 - smoothStep(0.08, 0.35, age));
-                const rad = lerp(18, BIG_R, form) * (1 + 0.08 * impact);
+                const rad = lerp(18, BIG_STAR_RADIUS, formation) * (1 + 0.08 * impact);
                 const bx = cx + jolt * 8, by = cy - jolt * 4, rot = jolt * 0.035;
-                const glowStr = form * (0.85 + 0.15 * (0.5 + 0.5 * Math.sin(age * 3)) + 0.5 * impact);
-                const gLayers = isThumb ? 18 : 48;
+                const pulse = 0.5 + 0.5 * Math.sin(age * 3.0);
+                const glowStr = formation * (0.85 + 0.15 * pulse + 0.5 * impact);
+
+                const gLayers = isThumb ? 16 : 36;
                 for (let l = gLayers; l >= 1; l--) {
                   const frac = l / gLayers;
-                  const a = (20 * (1 - frac) * (1 - frac) * glowStr * (isThumb ? 2.5 : 1)) / 255;
+                  const a = (20 * Math.pow(1 - frac, 2) * glowStr) / 255;
                   ctx.fillStyle = `rgba(255,176,48,${a})`;
                   ctx.beginPath(); ctx.arc(bx, by, rad * 1.6 * frac, 0, TWO_PI); ctx.fill();
                 }
-                if (time >= MERGE && age < 0.9) {
-                  const spr = smoothStep(0, 0.9, age);
+
+                if (simTime >= MERGE_TIME && age < 0.9) {
+                  const spread = smoothStep(0, 0.9, age);
                   const fade = smoothStep(0, 0.09, age) * (1 - smoothStep(0.22, 0.9, age));
                   for (let i = 0; i < 28; i++) {
-                    const ang = (i * TWO_PI) / 28 + 0.15 * Math.sin(i * 4.3);
-                    const dist = BIG_R * 0.88 + spr * (95 + 55 * Math.sin(i * 2.4 + 1));
-                    const sz = (2.5 + 1.5 * Math.sin(i * 3.1)) * (1 - 0.5 * spr);
+                    const a = (i * TWO_PI) / 28 + 0.15 * Math.sin(i * 4.3);
+                    const d = BIG_STAR_RADIUS * 0.88 + spread * (95 + 55 * Math.sin(i * 2.4 + 1));
+                    const sz = (2.5 + 1.5 * Math.sin(i * 3.1)) * (1 - 0.5 * spread);
                     ctx.fillStyle = `rgba(255,215,109,${(220 * fade) / 255})`;
-                    ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, sz * 0.5, 0, TWO_PI); ctx.fill();
+                    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, sz * 0.5, 0, TWO_PI); ctx.fill();
                   }
                 }
-                const bLayers = isThumb ? 10 : 28;
-                for (let l = 0; l < bLayers; l++) {
-                  const ratio = l / (bLayers - 1), k = smoothStep(0, 1, ratio);
-                  const rC = Math.round(lerp(246, 255, k)), gC = Math.round(lerp(176, 249, k)), bC = Math.round(lerp(55, 218, k));
-                  ctx.fillStyle = `rgba(${rC},${gC},${bC},${form})`;
+
+                const sLayers = isThumb ? 10 : 24;
+                for (let l = 0; l < sLayers; l++) {
+                  const ratio = l / (sLayers - 1);
+                  ctx.fillStyle = lerpRgbCss([246, 176, 55], [255, 249, 218], smoothStep(0, 1, ratio), formation);
                   drawRoundedStar(ctx, bx, by, rad * lerp(1, 0.16, ratio), rot);
                 }
               }
@@ -1918,110 +1975,140 @@
           };
         }
 
-        // PF-14: Pulse (100% EXACT port of Pulse.txt)
-        if (artworkId === 'PF-14') {
+        // ---- PF-14: Pulse (Faithful from Pulse.txt) ----
+        if (id === 'PF-14') {
           let t = 0;
-          function beat(sec) {
-            const q = sec % 1.2;
-            return Math.exp(-Math.pow((q - 0.18) / 0.075, 2)) + 0.55 * Math.exp(-Math.pow((q - 0.39) / 0.09, 2));
-          }
           return {
             reset() { t = 0; },
             update() { t += 1 / 60; },
             draw(ctx, w, h) {
-              ctx.fillStyle = 'rgb(19,14,29)'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600, p = beat(t);
-              ctx.save(); ctx.translate(w * 0.5, h * 0.5); ctx.scale(s, s);
+              ctx.fillStyle = 'rgb(19,14,29)';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 600, 600);
+              ctx.save();
+              ctx.translate(tf.ox + 300 * tf.scale, tf.oy + 300 * tf.scale);
+              ctx.scale(tf.scale, tf.scale);
+
+              const q = t % 1.2;
+              const p = Math.exp(-Math.pow((q - 0.18) / 0.075, 2)) + 0.55 * Math.exp(-Math.pow((q - 0.39) / 0.09, 2));
+
+              // 5 expanding waves
               ctx.lineWidth = 1.3;
               for (let i = 0; i < 5; i++) {
-                const u = (t / 1.2 + i / 5) % 1, r = 65 + 205 * u;
+                const u = (t / 1.2 + i / 5) % 1;
                 ctx.strokeStyle = `rgba(220,115,160,${(100 * (1 - u)) / 255})`;
-                ctx.beginPath(); ctx.arc(0, 0, r, 0, TWO_PI); ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, 65 + 205 * u, 0, TWO_PI);
+                ctx.stroke();
               }
+
+              // 24 petal curves
               ctx.lineWidth = 1.5;
-              const segs = isThumb ? 90 : 180;
+              const steps = isThumb ? 90 : 180;
               for (let i = 0; i < 24; i++) {
                 const k = i / 23;
-                const rC = Math.round(lerp(123, 246, k)), gC = Math.round(lerp(82, 112, k)), bC = Math.round(lerp(156, 145, k));
-                const aC = lerp(125, 205, k) / 255;
-                ctx.strokeStyle = `rgba(${rC},${gC},${bC},${aC})`;
+                const a = lerp(125, 205, k) / 255;
+                ctx.strokeStyle = lerpRgbCss([123, 82, 156], [246, 112, 145], k, a);
                 ctx.beginPath();
-                for (let j = 0; j <= segs; j++) {
-                  const a = (TWO_PI * j) / segs;
-                  const rad = (43 + i * 4.2) * (1 + 0.24 * p) + (11 + i * 0.65) * Math.sin(5 * a + t * 0.7 + i * 0.12);
-                  const ang = a + i * 0.035 + t * 0.12;
-                  const px = rad * Math.cos(ang), py = rad * Math.sin(ang);
-                  if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                for (let j = 0; j <= steps; j++) {
+                  const ang0 = (TWO_PI * j) / steps;
+                  const r = (43 + i * 4.2) * (1 + 0.24 * p) + (11 + i * 0.65) * Math.sin(5 * ang0 + t * 0.7 + i * 0.12);
+                  const ang = ang0 + i * 0.035 + t * 0.12;
+                  const x = r * Math.cos(ang), y = r * Math.sin(ang);
+                  if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                 }
-                ctx.closePath(); ctx.stroke();
+                ctx.closePath();
+                ctx.stroke();
               }
-              ctx.fillStyle = 'rgba(255,180,199,0.824)';
-              ctx.beginPath(); ctx.arc(0, 0, (24 + 32 * p) * 0.5, 0, TWO_PI); ctx.fill();
+
+              // Center pulsing circle
+              ctx.fillStyle = `rgba(255,180,199,${210 / 255})`;
+              ctx.beginPath();
+              ctx.arc(0, 0, (24 + 32 * p) * 0.5, 0, TWO_PI);
+              ctx.fill();
               ctx.restore();
             }
           };
         }
 
-        // PF-15: 侵蝕 (100% EXACT port of 侵蝕.txt)
-        if (artworkId === 'PF-15') {
-          const num = isThumb ? 550 : 2000;
-          const rand = createSeededRandom(81);
-          const pts = [];
-          for (let i = 0; i < num; i++) {
-            const a = rand() * TWO_PI, r = Math.sqrt(rand());
-            pts.push({
-              x: Math.cos(a) * 180 * r, y: Math.sin(a) * 205 * r,
-              s: 1.5 + rand() * 3.0, spd: 18 + rand() * 22, phase: rand() * TWO_PI, tone: Math.round(120 + rand() * 70)
-            });
-          }
-          let t = isThumb ? 6.5 : 0;
+        // ---- PF-15: Erosion (Faithful from 侵蝕.txt) ----
+        if (id === 'PF-15') {
+          const num = isThumb ? 650 : 2000;
+          const rng = makeRng(81);
+          const pts = Array.from({ length: num }, () => {
+            const a = rng() * TWO_PI;
+            const r = Math.sqrt(rng());
+            return {
+              x: Math.cos(a) * 180 * r,
+              y: Math.sin(a) * 205 * r,
+              s: 1.5 + rng() * 3.0,
+              speed: 18 + rng() * 22,
+              phase: rng() * TWO_PI,
+              tone: Math.round(120 + rng() * 70)
+            };
+          });
+          let simTime = isThumb ? 6.5 : 0;
+
           return {
-            reset() { t = 0; },
-            onPointerDown() { t = 0; },
-            update() { t = (t + 1 / 60) % 15; },
+            reset() { simTime = 0; },
+            onPointerDown() { simTime = 0; },
+            update() { simTime = (simTime + 1 / 60) % 15; },
             draw(ctx, w, h) {
-              ctx.fillStyle = 'rgb(16,22,25)'; ctx.fillRect(0, 0, w, h);
-              const s = Math.min(w, h) / 600;
-              const burn = -240 + 480 * constrain((t - 2) / 11, 0, 1);
-              ctx.save(); ctx.translate(w * 0.5, h * 0.5); ctx.scale(s, s);
+              ctx.fillStyle = 'rgb(16,22,25)';
+              ctx.fillRect(0, 0, w, h);
+              const tf = getFitTransform(w, h, 600, 600);
+              ctx.save();
+              ctx.translate(tf.ox + 300 * tf.scale, tf.oy + 300 * tf.scale);
+              ctx.scale(tf.scale, tf.scale);
+
+              const burn = -240 + 480 * constrain((simTime - 2) / 11, 0, 1);
               for (const p of pts) {
-                const edge = burn + 16 * Math.sin(p.x * 0.035 + t * 0.8);
+                const edge = burn + 16 * Math.sin(p.x * 0.035 + simTime * 0.8);
                 const d = edge - p.y;
-                let px = p.x + 3 * Math.sin(t * 1.7 + p.phase);
-                let py = p.y + 3 * Math.cos(t * 1.5 + p.phase);
-                let sz = p.s;
+                let px = p.x + 3 * Math.sin(simTime * 1.7 + p.phase);
+                let py = p.y + 3 * Math.cos(simTime * 1.5 + p.phase);
+                let size = p.s;
+
                 if (d < -12) {
-                  ctx.fillStyle = `rgba(104,${p.tone},158,0.824)`;
+                  ctx.fillStyle = `rgba(104,${p.tone},158,${210 / 255})`;
                 } else if (d < 12) {
-                  ctx.fillStyle = 'rgba(255,155,77,0.941)'; sz *= 1.35;
+                  ctx.fillStyle = `rgba(255,155,77,${240 / 255})`;
+                  size *= 1.35;
                 } else {
                   const age = (d - 12) / 43.6;
                   px += Math.sin(age * 1.7 + p.phase) * age * 10 + age * 7;
-                  py -= age * p.spd;
-                  sz *= 1 + age * 0.22;
-                  const a = Math.max(0, 165 - age * 23) / 255;
-                  if (a <= 0.005) continue;
-                  ctx.fillStyle = `rgba(169,174,177,${a})`;
+                  py -= age * p.speed;
+                  size *= 1 + age * 0.22;
+                  const alpha = Math.max(0, 165 - age * 23) / 255;
+                  if (alpha <= 0.01) continue;
+                  ctx.fillStyle = `rgba(169,174,177,${alpha})`;
                 }
-                ctx.beginPath(); ctx.arc(px, py, sz * 0.5, 0, TWO_PI); ctx.fill();
+                ctx.beginPath();
+                ctx.arc(px, py, size * 0.5, 0, TWO_PI);
+                ctx.fill();
               }
               ctx.restore();
             }
           };
         }
 
-        // PF-16: 裂痕 Fracture (100% EXACT port of Fracture.txt)
-        let t = isThumb ? 9.5 : 0;
+        // ---- PF-16: Fracture (Faithful from Fracture.txt) ----
+        let fracTime = isThumb ? 6.0 : 0;
         return {
-          reset() { t = 0; },
-          onPointerDown() { t = 0; },
-          update() { t = (t + 1 / 60) % 15; },
+          reset() { fracTime = 0; },
+          onPointerDown() { fracTime = 0; },
+          update() { fracTime = (fracTime + 1 / 60) % 15; },
           draw(ctx, w, h) {
-            ctx.fillStyle = 'rgb(21,20,23)'; ctx.fillRect(0, 0, w, h);
-            const s = Math.min(w, h) / 600;
-            const damage = smoothStep(2, 6, t) * (1 - smoothStep(8, 13, t));
-            const healing = smoothStep(8, 13, t);
-            ctx.save(); ctx.translate(w * 0.5, h * 0.5); ctx.scale(s, s);
+            ctx.fillStyle = 'rgb(21,20,23)';
+            ctx.fillRect(0, 0, w, h);
+            const tf = getFitTransform(w, h, 600, 600);
+            ctx.save();
+            ctx.translate(tf.ox + 300 * tf.scale, tf.oy + 300 * tf.scale);
+            ctx.scale(tf.scale, tf.scale);
+
+            const damage = smoothStep(2, 6, fracTime) * (1 - smoothStep(8, 13, fracTime));
+            const healing = smoothStep(8, 13, fracTime);
+
             for (let y = -8; y <= 8; y++) {
               for (let x = -8; x <= 8; x++) {
                 const r = Math.hypot(x, y);
@@ -2031,18 +2118,21 @@
                 const n = seed - Math.floor(seed);
                 const crack = Math.abs(x - 0.65 * y - 0.7 * Math.sin(y * 0.9)) < 1;
                 const shift = damage * (20 + 85 * n);
-                const px = x * 24 + Math.cos(a) * shift, py = y * 24 + Math.sin(a) * shift;
+                const px = x * 24 + Math.cos(a) * shift;
+                const py = y * 24 + Math.sin(a) * shift;
                 const k = constrain(damage * 0.8 + (crack ? 0.65 : 0.08), 0, 1);
-                const rC = Math.round(lerp(195, 142, k)), gC = Math.round(lerp(187, 37, k)), bC = Math.round(lerp(174, 48, k));
-                const sz = 20 - damage * 8 * n;
+                const s = 20 - damage * 8 * n;
+
                 ctx.save();
                 ctx.translate(px, py);
-                ctx.rotate(damage * (n - 0.5) * 2.3 + 0.03 * Math.sin(t * 2 + r));
-                ctx.fillStyle = `rgb(${rC},${gC},${bC})`;
-                ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
+                ctx.rotate(damage * (n - 0.5) * 2.3 + 0.03 * Math.sin(fracTime * 2 + r));
+                ctx.fillStyle = lerpRgbCss([195, 187, 174], [142, 37, 48], k, 1);
+                ctx.fillRect(-s / 2, -s / 2, s, s);
                 ctx.restore();
               }
             }
+
+            // Golden Kintsugi repair line & 11 stitches
             if (healing > 0.01) {
               ctx.strokeStyle = `rgba(225,190,125,${(healing * 230) / 255})`;
               ctx.lineWidth = 1.6;
@@ -2052,9 +2142,14 @@
                 if (y === -8) ctx.moveTo(x * 24, y * 24); else ctx.lineTo(x * 24, y * 24);
               }
               ctx.stroke();
+
               for (let i = -5; i <= 5; i++) {
-                const y = i * 30, x = 0.65 * y + 0.7 * Math.sin((y / 24) * 0.9) * 24;
-                ctx.beginPath(); ctx.moveTo(x - 12, y + 7); ctx.lineTo(x + 12, y - 7); ctx.stroke();
+                const y = i * 30;
+                const x = 0.65 * y + 0.7 * Math.sin((y / 24) * 0.9) * 24;
+                ctx.beginPath();
+                ctx.moveTo(x - 12, y + 7);
+                ctx.lineTo(x + 12, y - 7);
+                ctx.stroke();
               }
             }
             ctx.restore();
@@ -2063,61 +2158,63 @@
       }
 
       /* ---------------------------------------------------
-         4. HERO 5-FREQUENCY INTERACTIVE WAVE CANVAS
+         4. INTERACTIVE 5-FREQUENCY HERO WAVE CANVAS
          --------------------------------------------------- */
       function initHeroCanvas() {
         const canvas = document.getElementById('heroCanvas');
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const waves = [
-          { color: 'rgba(56, 189, 248, 0.45)', amp: 28, freq: 0.0085, spd: 0.022, yOff: -45 },
-          { color: 'rgba(52, 211, 153, 0.40)', amp: 24, freq: 0.0065, spd: 0.015, yOff: -20 },
-          { color: 'rgba(251, 191, 36, 0.45)', amp: 32, freq: 0.0110, spd: 0.028, yOff: 0 },
-          { color: 'rgba(192, 132, 252, 0.40)', amp: 26, freq: 0.0075, spd: 0.018, yOff: 22 },
-          { color: 'rgba(251, 113, 133, 0.42)', amp: 22, freq: 0.0055, spd: 0.012, yOff: 46 }
+          { color: 'rgba(56,189,248,0.42)', amp: 34, freq: 0.0065, speed: 0.018, phase: 0.0 },
+          { color: 'rgba(52,211,153,0.36)', amp: 28, freq: 0.0080, speed: 0.014, phase: 1.2 },
+          { color: 'rgba(251,191,36,0.38)', amp: 24, freq: 0.0105, speed: 0.022, phase: 2.5 },
+          { color: 'rgba(192,132,252,0.36)', amp: 32, freq: 0.0055, speed: 0.012, phase: 3.8 },
+          { color: 'rgba(251,113,133,0.40)', amp: 26, freq: 0.0090, speed: 0.016, phase: 5.0 }
         ];
-        let phase = 0, mx = 0.5, my = 0.5, hoverEnergy = 0;
+        let w = 0, h = 0, mx = 0.5, my = 0.5, t = 0;
 
         function resize() {
-          canvas.width = canvas.clientWidth || window.innerWidth;
-          canvas.height = canvas.clientHeight || 600;
+          w = canvas.width = canvas.clientWidth || window.innerWidth;
+          h = canvas.height = canvas.clientHeight || window.innerHeight;
         }
         resize();
         window.addEventListener('resize', resize);
 
-        function onMove(clientX, clientY) {
-          const rect = canvas.getBoundingClientRect();
-          mx = constrain((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
-          my = constrain((clientY - rect.top) / Math.max(1, rect.height), 0, 1);
-          hoverEnergy = 1;
-        }
-        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => {
+          mx = e.clientX / Math.max(1, window.innerWidth);
+          my = e.clientY / Math.max(1, window.innerHeight);
+        });
         window.addEventListener('touchmove', e => {
-          if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+          if (e.touches[0]) {
+            mx = e.touches[0].clientX / Math.max(1, window.innerWidth);
+            my = e.touches[0].clientY / Math.max(1, window.innerHeight);
+          }
         }, { passive: true });
 
         function loop() {
-          if (!isModalOpen) {
-            const w = canvas.width, h = canvas.height;
-            ctx.fillStyle = '#06080f';
-            ctx.fillRect(0, 0, w, h);
-            phase += 1;
-            hoverEnergy *= 0.96;
+          t += 1;
+          ctx.fillStyle = '#06080f';
+          ctx.fillRect(0, 0, w, h);
 
-            const focusX = mx * w;
-            waves.forEach((wv, idx) => {
-              ctx.beginPath();
-              ctx.strokeStyle = wv.color;
-              ctx.lineWidth = 1.8;
-              const baseY = h * 0.5 + wv.yOff + (my - 0.5) * 28 * hoverEnergy;
-              for (let x = 0; x <= w; x += 8) {
-                const distFactor = Math.exp(-Math.pow((x - focusX) / 220, 2)) * hoverEnergy;
-                const amp = wv.amp + distFactor * 42;
-                const y = baseY + Math.sin(x * wv.freq + phase * wv.spd + idx) * amp
-                  + Math.cos(x * wv.freq * 0.5 - phase * wv.spd * 0.6) * (amp * 0.35);
-                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-              }
-              ctx.stroke();
-            });
+          const baseY = h * 0.52;
+          const focusX = mx * w;
+          const pointerLift = (my - 0.5) * 90;
+
+          for (let i = 0; i < waves.length; i++) {
+            const wv = waves[i];
+            ctx.beginPath();
+            ctx.strokeStyle = wv.color;
+            ctx.lineWidth = 2;
+            const yShift = (i - 2) * 26 + pointerLift * (0.3 + i * 0.12);
+            for (let x = 0; x <= w; x += 12) {
+              const dist = Math.abs(x - focusX);
+              const boost = Math.exp(-Math.pow(dist / 240, 2)) * 38;
+              const y = baseY + yShift +
+                Math.sin(x * wv.freq + t * wv.speed + wv.phase) * (wv.amp + boost) +
+                Math.cos(x * wv.freq * 0.5 - t * wv.speed * 0.7) * 14;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
           }
           requestAnimationFrame(loop);
         }
@@ -2125,61 +2222,133 @@
       }
 
       /* ---------------------------------------------------
-         5. WEB AUDIO API 442.0 Hz AMBIENT SYNTHESIZER
+         5. BACKGROUND MUSIC CONTROLLER (./assets/audio/bgm.mp3)
+            With smooth fade-in/out, video ducking & 442Hz fallback
          --------------------------------------------------- */
-      let audioCtx = null, masterGain = null, isSoundOn = false;
+      const bgmAudio = document.getElementById('bgmAudio');
+      const BGM_NORMAL_VOL = 0.45;
+      const BGM_DUCKED_VOL = 0.12;
+      let audioCtx = null, masterGain = null;
+      let isSoundOn = false, isUsingFallback = false;
+      let bgmFadeRaf = null;
 
-      function toggleAmbientSound() {
+      // Smoothly ramp HTML5 audio volume to target without harsh clicks
+      function fadeBgmVolume(targetVol, durationMs, onComplete) {
+        if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
+        const startVol = bgmAudio.volume;
+        const startTime = performance.now();
+
+        function step(now) {
+          const progress = constrain((now - startTime) / durationMs, 0, 1);
+          bgmAudio.volume = constrain(lerp(startVol, targetVol, progress), 0, 1);
+          if (progress < 1) {
+            bgmFadeRaf = requestAnimationFrame(step);
+          } else {
+            bgmFadeRaf = null;
+            if (onComplete) onComplete();
+          }
+        }
+        bgmFadeRaf = requestAnimationFrame(step);
+      }
+
+      // Lower BGM volume automatically if an unmuted artwork video is playing
+      function updateBgmDucking() {
+        if (!isSoundOn || isUsingFallback) return;
+        const vid = document.querySelector('#mediaStage video');
+        const videoHasAudio = Boolean(isModalOpen && activeTab === 'artwork' && vid && !vid.paused && !vid.muted);
+        fadeBgmVolume(videoHasAudio ? BGM_DUCKED_VOL : BGM_NORMAL_VOL, 350);
+      }
+
+      // Update header toggle button appearance
+      function updateSoundButtonUI() {
         const dot = document.getElementById('soundDot');
         const label = document.getElementById('soundLabel');
+        if (!isSoundOn) {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+          label.textContent = '背景音樂：關';
+        } else if (isUsingFallback) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+          label.textContent = '442.0 Hz 模擬音：開';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+          label.textContent = '背景音樂：播放中';
+        }
+      }
+
+      // Fallback Web Audio 442.0 Hz ambient synth (used if ./assets/audio/bgm.mp3 is not found in preview)
+      function toggleFallbackSynth(turnOn) {
+        if (!audioCtx) {
+          const AudioContextCls = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextCls();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 920;
+
+          [221.0, 442.0, 663.0].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = i === 0 ? 'triangle' : 'sine';
+            osc.frequency.value = freq;
+            g.gain.value = i === 0 ? 0.14 : (i === 1 ? 0.10 : 0.045);
+            osc.connect(g);
+            g.connect(filter);
+            osc.start();
+          });
+
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          lfo.frequency.value = 0.22;
+          lfoGain.gain.value = 180;
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+          lfo.start();
+
+          filter.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.linearRampToValueAtTime(turnOn ? 0.25 : 0.0, now + 0.5);
+      }
+
+      async function toggleAmbientSound() {
         try {
-          if (!audioCtx) {
-            const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioContextCls();
-            masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0;
-
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.value = 920;
-
-            // 442.0 Hz orchestral standard pitch harmonic triad (A3=221, A4=442, E5=663)
-            [221.0, 442.0, 663.0].forEach((freq, i) => {
-              const osc = audioCtx.createOscillator();
-              const g = audioCtx.createGain();
-              osc.type = i === 0 ? 'triangle' : 'sine';
-              osc.frequency.value = freq;
-              g.gain.value = i === 0 ? 0.14 : (i === 1 ? 0.10 : 0.045);
-              osc.connect(g);
-              g.connect(filter);
-              osc.start();
-            });
-
-            // Gentle pulse LFO
-            const lfo = audioCtx.createOscillator();
-            const lfoGain = audioCtx.createGain();
-            lfo.frequency.value = 0.22;
-            lfoGain.gain.value = 180;
-            lfo.connect(lfoGain);
-            lfoGain.connect(filter.frequency);
-            lfo.start();
-
-            filter.connect(masterGain);
-            masterGain.connect(audioCtx.destination);
+          if (isSoundOn) {
+            isSoundOn = false;
+            if (isUsingFallback) {
+              toggleFallbackSynth(false);
+            } else {
+              fadeBgmVolume(0, 450, () => {
+                if (!isSoundOn) bgmAudio.pause();
+              });
+            }
+            updateSoundButtonUI();
+            return;
           }
 
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          isSoundOn = !isSoundOn;
-          const now = audioCtx.currentTime;
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.linearRampToValueAtTime(isSoundOn ? 0.28 : 0.0, now + 0.5);
-
-          dot.className = isSoundOn
-            ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse'
-            : 'w-2 h-2 rounded-full bg-slate-500';
-          label.textContent = isSoundOn ? '442.0 Hz 環境音：開' : '442.0 Hz 環境音：關';
+          // Try playing ./assets/audio/bgm.mp3 first
+          isSoundOn = true;
+          isUsingFallback = false;
+          bgmAudio.volume = 0;
+          try {
+            await bgmAudio.play();
+            updateSoundButtonUI();
+            updateBgmDucking();
+          } catch (mp3Err) {
+            // Gracefully fall back to 442.0 Hz synth when MP3 file is absent (e.g. single-file preview)
+            console.warn('BGM MP3 unavailable, falling back to 442.0 Hz synth:', mp3Err);
+            isUsingFallback = true;
+            toggleFallbackSynth(true);
+            updateSoundButtonUI();
+          }
         } catch (err) {
-          console.error('Audio init failed:', err);
+          console.error('Audio toggle failed:', err);
+          isSoundOn = false;
+          updateSoundButtonUI();
         }
       }
 
@@ -2342,6 +2511,9 @@
           video.playsInline = true;
           video.className = 'w-full max-h-[62vh] rounded-xl bg-black';
           video.onerror = showFallback;
+          video.addEventListener('volumechange', updateBgmDucking);
+          video.addEventListener('play', updateBgmDucking);
+          video.addEventListener('pause', updateBgmDucking);
           stage.appendChild(video);
         }
       }
@@ -2439,6 +2611,7 @@
           if (tabName === 'artwork') vid.play().catch(() => {});
           else vid.pause();
         }
+        updateBgmDucking();
 
         if (tabName === 'translation') {
           resizeLiveCanvas();
@@ -2483,6 +2656,7 @@
         if (modalAnimId) cancelAnimationFrame(modalAnimId);
         const vid = document.querySelector('#mediaStage video');
         if (vid) vid.pause();
+        updateBgmDucking();
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         document.body.style.overflow = '';
